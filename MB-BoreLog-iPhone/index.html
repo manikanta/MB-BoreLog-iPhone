@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="MB Bore Log">
+<meta name="theme-color" content="#1B4D42">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Manikanta Borewells – Bore Log</title>
+<style>
+:root{--g:#1B4D42;--gl:#DDEBE6;--y:#FFF2CC;--bg:#F4F6F5;--card:#FFFFFF;--tx:#1A1A1A;--mu:#5A6B66;--bd:#C9D6D1;--bad:#B3261E;--ok:#2E7D32}
+@media (prefers-color-scheme: dark){:root{--bg:#101614;--card:#18211E;--tx:#ECF2EF;--mu:#9DB0A9;--bd:#2E3D38;--gl:#22332D;--y:#3A3420;--bad:#EF7A6D;--ok:#6FCF8A}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Telugu",sans-serif;background:var(--bg);color:var(--tx);font-size:16px;-webkit-text-size-adjust:100%}
+header{background:var(--g);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;position:sticky;inset-block-start:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:8px}
+header h1{font-size:17px;margin:0}
+.hbtns{display:flex;gap:8px;flex:none}
+.gear{padding:6px 10px;border-radius:8px;border:1px solid #fff;background:transparent;color:#fff;font-size:14px;font-weight:700;white-space:nowrap}
+.gear.round{border-radius:50%;inline-size:36px;block-size:36px;padding:0;font-size:18px}
+.gear.on{background:#fff;color:var(--g)}
+nav{display:flex;flex-direction:column;gap:6px;padding:8px 12px;background:var(--card);border-block-end:1px solid var(--bd);position:sticky;inset-block-start:calc(env(safe-area-inset-top) + 60px);z-index:4}
+.secrow,.tabrow{display:flex;gap:6px}
+nav button{flex:1;padding:10px 4px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-weight:600;font-size:14px}
+nav .secrow button{padding:7px 4px;border-radius:20px}
+nav button.on{background:var(--g);color:#fff;border-color:var(--g)}
+main{padding:12px 12px calc(env(safe-area-inset-bottom) + 30px);max-width:640px;margin-inline:auto}
+section.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-block-end:12px}
+section.card h2{margin:0 0 10px;font-size:15px;color:var(--g)}
+@media (prefers-color-scheme: dark){section.card h2,.big2{color:#8FD1BC}}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.f{margin-block-end:10px}
+label{display:block;font-size:13px;color:var(--mu);margin-block-end:4px}
+.req{color:var(--bad)}
+input,select{width:100%;padding:12px;font-size:17px;border:1px solid var(--bd);border-radius:10px;background:var(--y);color:var(--tx);font-family:inherit}
+input[readonly]{background:var(--gl)}
+.qwrap{position:relative}.qwrap input{padding-inline-end:40px}.qx{position:absolute;inset-inline-end:6px;inset-block-start:50%;transform:translateY(-50%);border:0;background:none;font-size:20px;color:var(--mu);padding:4px 8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;padding:11px 10px;border:1px solid var(--bd);border-radius:10px;background:var(--card);color:var(--tx);font-size:15px}
+.seg button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-block-start:10px}
+.btn{padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:700;background:var(--g);color:#fff;font-family:inherit}
+.btn.alt{background:var(--card);color:var(--g);border:2px solid var(--g)}
+.btn.wa{background:#1fa855;color:#fff}
+.btn.wide{grid-column:1/-1;width:100%}
+.btn.sm{padding:6px 11px;font-size:13px;border-radius:8px}
+.btn.del{background:var(--card);color:var(--bad);border:2px solid var(--bad)}
+.hint{font-size:12px;color:var(--mu);margin-block:4px 8px}
+.info{font-size:13px;color:var(--mu);margin-block:6px 8px}
+.info b.due{color:var(--bad)}
+.rtiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-block:8px}
+.rt{background:var(--gl);border-radius:10px;padding:8px 4px;text-align:center;min-width:0;overflow:hidden}
+.rt b{display:block;font-size:clamp(14px,4.4vw,19px);color:var(--g);white-space:nowrap}
+.rt span{font-size:11px;color:var(--mu)}
+.rt.big{grid-column:1/-1;background:var(--g)}.rt.big b{color:#fff;font-size:clamp(20px,6.5vw,26px)}.rt.big span{color:#dfe}
+.rt.red b{color:var(--bad)}
+@media (prefers-color-scheme: dark){.rt b{color:#8FD1BC}.rt.red b{color:var(--bad)}}
+.vrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 2px;border-block-end:1px solid var(--bd);cursor:pointer}
+.vrow .nm{font-weight:700;font-size:15px}
+.vrow small{display:block;font-size:12px;color:var(--mu);line-height:1.4}
+.amt{font-weight:800;white-space:nowrap}
+.due{color:var(--bad)}.adv{color:#B26A00}.clr{color:var(--ok)}
+.dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.dhead h2{font-size:17px!important}
+details.fold{margin-block:10px}
+details.fold summary{font-size:17px;font-weight:700;color:var(--g);cursor:pointer;display:flex;justify-content:space-between;align-items:center;list-style-position:inside}
+details.fold summary small{font-size:12px;font-weight:400;color:var(--mu)}
+.line{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-block-end:1px dashed var(--bd);font-size:14px}
+.line small{display:block;color:var(--mu);font-size:12px}
+.sub{font-weight:700;margin-block:12px 2px;font-size:14px}
+.it{display:grid;grid-template-columns:2.3fr .9fr 1.1fr auto;gap:6px;align-items:center;margin-block-end:4px}
+.it input{padding:10px 8px;font-size:16px}
+.ithead{font-size:12px;color:var(--mu);margin-block-end:2px}
+.itamt{grid-column:1/-1;text-align:end;font-size:12px;color:var(--mu);margin-block:-2px 4px}
+.rm{border:0;background:none;color:var(--bad);font-size:18px;padding:4px 6px}
+.tot{display:flex;justify-content:space-between;padding:6px 0;border-block-end:1px dashed var(--bd);font-size:15px}
+.tot.big{font-size:20px;font-weight:700;color:var(--g);border:none;padding-block-start:10px}
+.tot.big .due{color:var(--bad)}
+.hdate{font-weight:700;color:var(--g);font-size:13px;margin:10px 2px 6px;border-block-end:1px solid var(--bd);padding-block-end:3px}
+.hcard{background:var(--card);border:1px solid var(--bd);border-inline-start:6px solid #888;border-radius:10px;padding:8px 10px;margin-block-end:8px}
+.hrow{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.hrow b{font-size:16px}
+.hmeta{font-size:14px;line-height:1.5;margin-block:4px}
+.hmeta .mode{font-weight:700;color:var(--ok)}
+.hacts{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;border-block-start:1px dashed var(--bd);padding-block-start:7px;margin-block-start:4px}
+.hacts a{font-size:13px;color:var(--g)}
+.hacts .sp{display:flex;gap:5px;margin-inline-start:auto}
+.mail{font-size:11px;color:var(--mu)}
+.empty{padding:14px;text-align:center;color:var(--mu)}
+.hidden{display:none!important}
+.toast{position:fixed;inset-inline:16px;inset-block-end:calc(env(safe-area-inset-bottom) + 20px);background:#1A1A1A;color:#fff;border-radius:10px;padding:12px 14px;text-align:center;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.rt.big.pend{background:#B3261E}
+details.ent{border:1px solid var(--bd);border-radius:10px;margin-block:6px;background:var(--card)}
+details.ent summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;cursor:pointer;list-style:none}
+details.ent summary::-webkit-details-marker{display:none}
+details.ent summary small{display:block;font-size:12px;color:var(--mu)}
+details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(--gl);border-radius:10px 10px 0 0}
+.entbody{padding:8px 10px;font-size:14px;line-height:1.6}
+.itab{width:100%;border-collapse:collapse;font-size:13px;margin-block-end:6px}
+.itab th{background:var(--g);color:#fff;padding:5px 6px;text-align:start;font-weight:600}
+.itab td{padding:5px 6px;border-block-end:1px solid var(--bd)}
+.itab .r{text-align:end}.itab .tr td{font-weight:700;border-block-start:2px solid var(--g)}
+.editing{background:var(--y);border-radius:8px;padding:8px;font-size:13px;margin-block-end:8px}
+.rt.red b.adv{color:#B26A00}
+#pDir button{font-weight:700}
+
+nav .tabrow button{font-size:15px}
+.line b{text-align:end;overflow-wrap:anywhere}
+#lKm .tot small{font-weight:400}
+details.fold summary{font-size:15px}
+.qrow{display:flex;gap:6px;margin-block-start:6px}.qrow input{flex:1;padding:9px;font-size:15px}
+#lDrillerC button,#lRDrvC button,#lSDrvC button{flex:0 1 auto}
+.seg.pf button{font-weight:700;font-size:17px}
+#lRes button[data-v=Pass].on{background:#2E7D32;border-color:#2E7D32;color:#fff}
+#lRes button[data-v=Fail].on{background:#B3261E;border-color:#B3261E;color:#fff}
+#lRes button[data-v=Pass]{color:#2E7D32;border-color:#2E7D32}
+#lRes button[data-v=Fail]{color:#B3261E;border-color:#B3261E}
+.pfb{font-size:12px;font-weight:700;padding:1px 7px;border-radius:10px;color:#fff}.pfb.pass{background:#2E7D32}.pfb.fail{background:#B3261E}
+.rt.pass b{color:#2E7D32}
+</style>
+</head>
+<body>
+<header>
+  <h1 data-t="Manikanta Borewells – Bore Log">Manikanta Borewells – Bore Log</h1>
+  <div class="hbtns"><button class="gear" id="btnLang" type="button">తెలుగు</button><button class="gear round" id="btnSet" type="button" aria-label="Settings">⚙</button></div>
+</header>
+<nav>
+  <div class="tabrow" id="tabrow">
+    <button type="button" data-tab="entry">📝 <span data-t="Entry">Entry</span></button>
+    <button type="button" data-tab="hist">📋 <span data-t="History">History</span></button>
+    <button type="button" data-tab="diesel">⛽ <span data-t="Diesel">Diesel</span></button>
+    <button type="button" data-tab="casing">🧱 <span data-t="Casing">Casing</span></button>
+  </div>
+</nav>
+<main>
+<!-- ============ ENTRY ============ -->
+<div id="view-entry">
+  <button class="btn alt wide" id="lNew" type="button" style="margin-block-end:12px" data-t="+ New bore log">+ New bore log</button>
+  <div class="editing hidden" id="lEditing"></div>
+  <section class="card">
+    <h2 data-t="Bore">Bore</h2>
+    <div class="hint" data-t="Fill this right after the bore is drilled – the bill is made later with the same Bore ID.">Fill this right after the bore is drilled – the bill is made later with the same Bore ID.</div>
+    <div class="f"><label><span data-t="Driller(s) – who drilled this bore">Driller(s) – who drilled this bore</span> <span class="req">*</span></label><input type="hidden" id="lDriller"><div class="seg" id="lDrillerC"></div></div>
+    <div class="row">
+      <div class="f"><label><span data-t="Date">Date</span> <span class="req">*</span></label><input id="lDate" type="date"></div>
+      <div class="f"><label data-t="Finished at">Finished at</label><input id="lTime" type="time"></div>
+    </div>
+    <div class="row">
+      <div class="f"><label><span data-t="Job no.">Job no.</span> <span class="req">*</span></label><input id="lJob" type="number" inputmode="numeric" min="1" step="1"></div>
+      <div class="f"><label><span data-t="Bore ID (auto)">Bore ID (auto)</span></label><input id="lBore" autocomplete="off" autocapitalize="characters" placeholder="BW-26Dec18-A1"></div>
+    </div>
+    <div class="hint" data-t="Enter the job no. – the Bore ID is made the same way as the Bill app (date + device code + job no.).">Enter the job no. – the Bore ID is made the same way as the Bill app (date + device code + job no.).</div>
+    <div class="info" id="lIdInfo"></div>
+    <div class="row">
+      <div class="f"><label><span data-t="Customer name (optional)">Customer name (optional)</span></label><input id="lCust" autocomplete="off"></div>
+      <div class="f"><label><span data-t="Contact number (optional)">Contact number (optional)</span></label><input id="lPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="98xxxxxxxx"></div>
+    </div>
+    <button class="btn alt wide hidden" id="lPick" type="button" style="margin-block-end:10px" data-t="📇 Pick from phone contacts">📇 Pick from phone contacts</button>
+    <div class="f"><label data-t="Village">Village</label><input id="lVil" autocomplete="off"></div>
+  </section>
+
+  <section class="card">
+    <h2 data-t="Drilling & casing">Drilling &amp; casing</h2>
+    <div class="f"><label><span data-t="Bore result">Bore result</span> <span class="req">*</span></label><div class="seg pf" id="lRes"></div></div>
+    <div class="row">
+      <div class="f"><label><span data-t="Drilling depth ft">Drilling depth ft</span> <span class="req">*</span></label><input id="lDepth" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div class="f"><label data-t="Drill rods used">Drill rods used</label><input id="lRods" type="number" inputmode="numeric" min="0" step="1"></div>
+    </div>
+    <div class="row">
+      <div class="f" style="grid-column:1/-1"><label id="lCasL" data-t="Total casing ft">Total casing ft</label><input id="lCas" type="number" inputmode="decimal" min="0" step="any"></div>
+    </div>
+    <div class="row" id="lCasSplit">
+      <div class="f"><label data-t="Company casing ft">Company casing ft</label><input id="lCasCo" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div class="f"><label data-t="Customer casing ft">Customer casing ft</label><input id="lCasCu" type="number" inputmode="decimal" min="0" step="any"></div>
+    </div>
+    <div class="hint" id="lCasInfo"></div>
+    <div class="f"><label data-t="Support casing done?">Support casing done?</label><div class="seg" id="lSup"></div></div>
+    <div id="lSupW" class="hidden">
+      <div class="f"><label data-t="Support casing ft">Support casing ft</label><input id="lSupFt" type="number" inputmode="decimal" min="0" step="any"></div>
+    </div>
+    <div class="f"><label data-t="Filter casing done? (on customer demand)">Filter casing done? (on customer demand)</label><div class="seg" id="lFilt"></div></div>
+    <div id="lFiltW" class="hidden">
+      <div class="f"><label><span data-t="Number of filter pipes">Number of filter pipes</span> <span class="req">*</span></label><input id="lFiltN" type="number" inputmode="numeric" min="1" step="1"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2 data-t="Hammers & bits">Hammers &amp; bits</h2>
+    <div class="sub" data-t="Drilling">Drilling</div>
+    <div class="row">
+      <div class="f"><label data-t="Drilling hammer ID">Drilling hammer ID</label><input id="lDH" list="hamL" autocomplete="off" autocapitalize="characters"></div>
+      <div class="f"><label data-t="Drilling bit ID">Drilling bit ID</label><input id="lDB" list="bitL" autocomplete="off" autocapitalize="characters"></div>
+    </div>
+    <div class="sub" data-t="Casing">Casing</div>
+    <div class="row">
+      <div class="f"><label data-t="Casing hammer ID">Casing hammer ID</label><input id="lCH" list="hamL" autocomplete="off" autocapitalize="characters"></div>
+      <div class="f"><label data-t="Casing bit ID">Casing bit ID</label><input id="lCB" list="bitL" autocomplete="off" autocapitalize="characters"></div>
+    </div>
+    <div id="lSupHB" class="hidden">
+    <div class="sub" data-t="Support casing">Support casing</div>
+    <div class="row">
+      <div class="f"><label data-t="Support hammer ID">Support hammer ID</label><input id="lSH" list="hamL" autocomplete="off" autocapitalize="characters"></div>
+      <div class="f"><label data-t="Support bit ID">Support bit ID</label><input id="lSB" list="bitL" autocomplete="off" autocapitalize="characters"></div>
+    </div>
+    </div>
+    <div class="hint" data-t="Hammer and bit IDs are filled from the last bore – change them only when a hammer or bit is changed.">Hammer and bit IDs are filled from the last bore – change them only when a hammer or bit is changed.</div>
+  </section>
+
+  <section class="card">
+    <h2 data-t="Diesel level after the bore (litres)">Diesel level after the bore (litres)</h2>
+    <div class="row">
+      <div class="f"><label data-t="Rig truck">Rig truck</label><input id="lDRig" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div class="f"><label data-t="Support truck">Support truck</label><input id="lDSup" type="number" inputmode="decimal" min="0" step="any"></div>
+    </div>
+    <div class="f"><label data-t="Storage tank (compressor runs from this)">Storage tank (compressor runs from this)</label><input id="lDTank" type="number" inputmode="decimal" min="0" step="any"></div>
+    <div id="lDLvl"></div>
+    <div class="hint" data-t="Check the diesel left in each tank after the bore. The change from the previous bore is shown (− = gone down, + = filled).">Check the diesel left in each tank after the bore. The change from the previous bore is shown (− = gone down, + = filled).</div>
+  </section>
+
+  <section class="card">
+    <h2><span data-t="Compressor hours">Compressor hours</span> <span class="req">*</span></h2>
+    <div class="hint" data-t="Enter the start and end time – or only the total hours.">Enter the start and end time – or only the total hours.</div>
+    <div class="row">
+      <div class="f"><label data-t="Start time">Start time</label><div class="qwrap"><input id="lCS" type="time"><button class="qx" id="lCSx" type="button">×</button></div></div>
+      <div class="f"><label data-t="End time">End time</label><div class="qwrap"><input id="lCE" type="time"><button class="qx" id="lCEx" type="button">×</button></div></div>
+    </div>
+    <div class="f"><label id="lCHInL" data-t="Total hours (if no start/end time)">Total hours (if no start/end time)</label><input id="lCHIn" type="number" inputmode="decimal" min="0" step="any" placeholder="4.5"></div>
+    <div class="tot big"><span data-t="Total hours">Total hours</span><span id="lCHrs">–</span></div>
+    <div class="hint" data-t="With times, an end time after midnight is counted into the next day. Total hours can have decimals (4.5 = 4 h 30 min).">With times, an end time after midnight is counted into the next day. Total hours can have decimals (4.5 = 4 h 30 min).</div>
+  </section>
+
+  <section class="card">
+    <h2 data-t="Trucks: drivers & odometer">Trucks: drivers &amp; odometer</h2>
+    <div class="f"><label><span data-t="Rig truck driver(s)">Rig truck driver(s)</span></label><input type="hidden" id="lRDrv"><div class="seg" id="lRDrvC"></div></div>
+    <div class="f"><label><span data-t="Support truck driver(s)">Support truck driver(s)</span></label><input type="hidden" id="lSDrv"><div class="seg" id="lSDrvC"></div></div>
+    <div class="row">
+      <div class="f"><label data-t="Rig truck odometer">Rig truck odometer</label><input id="lORig" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div class="f"><label data-t="Support truck odometer">Support truck odometer</label><input id="lOSup" type="number" inputmode="decimal" min="0" step="any"></div>
+    </div>
+    <div id="lKm"></div>
+  </section>
+
+  <section class="card">
+    <h2><span data-t="GPS location">GPS location</span> <span class="req">*</span></h2>
+    <div class="info" id="lGpsInfo" style="font-size:15px"></div>
+    <div class="hint" data-t="Taken automatically – nothing to tap. The bore log cannot be saved without it, so keep Location (GPS) on.">Taken automatically – nothing to tap. The bore log cannot be saved without it, so keep Location (GPS) on.</div>
+  </section>
+
+  <section class="card" id="lFlexCard">
+    <h2 data-t="More details">More details</h2>
+    <div id="lFlex"></div>
+    <div class="f"><label data-t="Note">Note</label><input id="lNote" autocomplete="off"></div>
+  </section>
+  <div class="hint" id="lErr" style="color:var(--bad);font-weight:700"></div>
+  <button class="btn wide" id="lSave" type="button" data-t="Save bore log">Save bore log</button>
+</div>
+
+<!-- ============ HISTORY ============ -->
+<div id="view-hist" class="hidden">
+  <section class="card">
+    <h2 data-t="Bore logs (this phone)">Bore logs (this phone)</h2>
+    <div class="f"><label data-t="Show month">Show month</label><select id="hMon"></select></div>
+    <div class="f"><label data-t="Search bore ID, customer, village, hammer or bit">Search bore ID, customer, village, hammer or bit</label>
+      <div class="qwrap"><input id="hQ" autocomplete="off"><button class="qx" id="hQx" type="button">×</button></div></div>
+    <div class="rtiles" id="hTiles"></div>
+    <div class="btns">
+      <button class="btn alt" id="hPdf" type="button" data-t="📄 Report PDF">📄 Report PDF</button>
+      <button class="btn alt" id="hMail" type="button" data-t="✉️ Email report">✉️ Email report</button>
+    </div>
+    <details class="fold" id="hUseF"><summary><span data-t="Hammer & bit usage">Hammer &amp; bit usage</span><small id="hUseS"></small></summary><div id="hUse"></div></details>
+    <div id="hList"></div>
+  </section>
+</div>
+
+<!-- ============ DIESEL LOG ============ -->
+<div id="view-diesel" class="hidden">
+  <button class="btn alt wide" id="fNew" type="button" style="margin-block-end:12px" data-t="+ New diesel fill">+ New diesel fill</button>
+  <div class="editing hidden" id="fEditing"></div>
+  <section class="card">
+    <h2 data-t="Diesel fill">Diesel fill</h2>
+    <div class="hint" data-t="Log every diesel filling – when a tank runs low and the truck goes to fill.">Log every diesel filling – when a tank runs low and the truck goes to fill.</div>
+    <div class="row">
+      <div class="f"><label><span data-t="Date">Date</span> <span class="req">*</span></label><input id="fDate" type="date"></div>
+      <div class="f"><label><span data-t="Time">Time</span> <span class="req">*</span></label><input id="fTime" type="time"></div>
+    </div>
+    <div class="f"><label><span data-t="Filled into">Filled into</span> <span class="req">*</span></label><div class="seg" id="fTank"></div></div>
+    <div class="row">
+      <div class="f"><label><span data-t="Litres filled">Litres filled</span> <span class="req">*</span></label><input id="fLit" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div class="f"><label data-t="Odometer (km)">Odometer (km)</label><input id="fOdo" type="number" inputmode="decimal" min="0" step="any"></div>
+    </div>
+    <div class="row">
+      <div class="f"><label data-t="Rate ₹/L (optional)">Rate ₹/L (optional)</label><input id="fRate" type="number" inputmode="decimal" min="0" step="any"></div>
+      <div class="f"><label data-t="Amount ₹ (optional)">Amount ₹ (optional)</label><input id="fAmt" type="number" inputmode="decimal" min="0" step="any"></div>
+    </div>
+    <div class="f"><label data-t="Vendor / bunk (optional)">Vendor / bunk (optional)</label><input id="fVen" list="venL" autocomplete="off"></div>
+    <div class="f"><label data-t="Filled by">Filled by</label><input type="hidden" id="fBy"><div class="seg" id="fByC"></div></div>
+    <div class="f"><label data-t="Note">Note</label><input id="fNote" autocomplete="off"></div>
+    <div class="hint" id="fErr" style="color:var(--bad);font-weight:700"></div>
+    <button class="btn wide" id="fSave" type="button" data-t="Save diesel fill">Save diesel fill</button>
+  </section>
+  <section class="card">
+    <h2 data-t="Diesel log">Diesel log</h2>
+    <div class="f"><label data-t="Show month">Show month</label><select id="fMon"></select></div>
+    <div class="rtiles" id="fTiles"></div>
+    <div class="hint" data-t="Used = previous bore level + filled − level after this bore (from the bore logs).">Used = previous bore level + filled − level after this bore (from the bore logs).</div>
+    <div id="fList"></div>
+  </section>
+</div>
+
+<!-- ============ CASING LOG ============ -->
+<div id="view-casing" class="hidden">
+  <button class="btn alt wide" id="cNew" type="button" style="margin-block-end:12px" data-t="+ New casing load">+ New casing load</button>
+  <div class="editing hidden" id="cEditing"></div>
+  <section class="card">
+    <h2 data-t="Casing pipes loaded">Casing pipes loaded</h2>
+    <div class="row">
+      <div class="f"><label><span data-t="Date">Date</span> <span class="req">*</span></label><input id="cDate" type="date"></div>
+      <div class="f"><label><span data-t="Time">Time</span> <span class="req">*</span></label><input id="cTime" type="time"></div>
+    </div>
+    <div class="f"><label><span data-t="Loaded from">Loaded from</span> <span class="req">*</span></label><div class="seg" id="cSrc"></div></div>
+    <div class="f hidden" id="cVenW"><label data-t="Vendor name">Vendor name</label><input id="cVen" list="venL" autocomplete="off"></div>
+    <div class="f hidden" id="cCustW"><label data-t="Customer name">Customer name</label><input id="cCust" autocomplete="off"></div>
+    <div class="f"><label data-t="Pipe size">Pipe size</label><div class="seg" id="cSize"></div></div>
+    <div class="row">
+      <div class="f"><label><span data-t="Number of pipes">Number of pipes</span> <span class="req">*</span></label><input id="cPipes" type="number" inputmode="numeric" min="1" step="1"></div>
+      <div class="f"><label data-t="Feet per pipe">Feet per pipe</label><input id="cPft" type="number" inputmode="decimal" min="0" step="any"></div>
+    </div>
+    <div class="tot big"><span data-t="Total feet loaded">Total feet loaded</span><span id="cTot">0 ft</span></div>
+    <div class="f"><label data-t="Loaded by">Loaded by</label><input type="hidden" id="cBy"><div class="seg" id="cByC"></div></div>
+    <div class="f"><label data-t="Note">Note</label><input id="cNote" autocomplete="off"></div>
+    <div class="hint" id="cErr" style="color:var(--bad);font-weight:700"></div>
+    <button class="btn wide" id="cSave" type="button" data-t="Save casing load">Save casing load</button>
+  </section>
+  <section class="card">
+    <h2 data-t="Casing log">Casing log</h2>
+    <div class="rtiles" id="cStock"></div>
+    <div class="hint" data-t="Company casing on the truck = pipes loaded from Company + Vendor − company casing used in the bore logs (all time). Customer pipes are counted separately.">Company casing on the truck = pipes loaded from Company + Vendor − company casing used in the bore logs (all time). Customer pipes are counted separately.</div>
+    <div class="f"><label data-t="Show month">Show month</label><select id="cMon"></select></div>
+    <div class="rtiles" id="cTiles"></div>
+    <div id="cList"></div>
+  </section>
+</div>
+
+<!-- ============ SETTINGS ============ -->
+<div id="view-set" class="hidden">
+  <section class="card">
+    <h2 data-t="This phone">This phone</h2>
+    <div class="row">
+      <div class="f"><label data-t="Device code (same as Bill app)">Device code (same as Bill app)</label><input id="sDev" maxlength="2" autocapitalize="characters" autocomplete="off"></div>
+    </div>
+    <div class="hint" data-t="The device code is the letter the Bill app puts in the Bore ID (BW-26Dec18-A1 → A). Leave empty if the Bill app has none.">The device code is the letter the Bill app puts in the Bore ID (BW-26Dec18-A1 → A). Leave empty if the Bill app has none.</div>
+  </section>
+  <section class="card">
+    <h2 data-t="Lists & extra fields (from Google Sheet)">Lists &amp; extra fields (from Google Sheet)</h2>
+    <div class="hint" data-t="Drillers and drivers are the people still working in the Employees app with Work = Driller or Driver. Hammer IDs, bit IDs and the extra fields come from the “Bore Log Settings” tab of the Google Sheet. Every phone loads them when the app opens.">Drillers and drivers are the people still working in the Employees app with Work = Driller or Driver. Hammer IDs, bit IDs and the extra fields come from the “Bore Log Settings” tab of the Google Sheet. Every phone loads them when the app opens.</div>
+    <div id="shView"></div>
+    <button class="btn alt wide" id="shLoad" type="button" data-t="⤓ Load latest from Google Sheet">⤓ Load latest from Google Sheet</button>
+    <div class="hint" id="shMsg"></div>
+  </section>
+  <section class="card">
+    <h2 data-t="Automatic email">Automatic email</h2>
+    <div class="hint" data-t="Every bore log, diesel fill and casing load you save, change or delete is emailed (changes are listed in the email), and restores and backups are emailed too. Everything is kept in the Google Sheet. No internet? It waits and sends when you are back online.">Every bore log, diesel fill and casing load you save, change or delete is emailed (changes are listed in the email), and restores and backups are emailed too. Everything is kept in the Google Sheet. No internet? It waits and sends when you are back online.</div>
+    <div class="hint" id="mailInfo" style="font-weight:700"></div>
+    <div class="btns" style="grid-template-columns:1fr">
+      <button class="btn alt" id="mNow" type="button" data-t="Send waiting emails now">Send waiting emails now</button>
+      <button class="btn alt" id="mSync" type="button" data-t="Send everything to the Google Sheet">Send everything to the Google Sheet</button>
+      <button class="btn alt" id="mRestore" type="button" data-t="⤓ Restore from Google Sheet">⤓ Restore from Google Sheet</button>
+    </div>
+  </section>
+  <section class="card">
+    <h2 data-t="Email settings">Email settings</h2>
+    <div class="f"><label data-t="Email link (same Google script link as the Bill app)">Email link (same Google script link as the Bill app)</label><input id="sUrl" autocomplete="off"></div>
+    <div class="f"><label data-t="Email key (same as the Bill app)">Email key (same as the Bill app)</label><input id="sKey" type="password" autocomplete="off"></div>
+    <button class="btn wide" id="sSaveSet" type="button" data-t="Save settings">Save settings</button>
+  </section>
+  <section class="card">
+    <h2 data-t="Phone storage & backup">Phone storage &amp; backup</h2>
+    <div class="btns">
+      <button class="btn alt" id="bkExport" type="button" data-t="Export backup">Export backup</button>
+      <button class="btn alt" id="bkImport" type="button" data-t="Import backup">Import backup</button>
+      <button class="btn alt wide" id="bkCsv" type="button" data-t="Export for Excel (CSV)">Export for Excel (CSV)</button>
+    </div>
+    <div class="hint" id="stoInfo" style="font-weight:700"></div>
+    <input type="file" id="bkFile" accept=".json,application/json" class="hidden">
+    <div class="hint" data-t="Everything is saved on this phone. The Google Sheet and the emails keep a full copy.">Everything is saved on this phone. The Google Sheet and the emails keep a full copy.</div>
+  </section>
+</div>
+</main>
+<div class="toast" id="toast"></div>
+<datalist id="venL"></datalist><datalist id="hamL"></datalist><datalist id="bitL"></datalist>
+<script>
+(function(){
+'use strict';
+var KEY='mb_borelog_v1',SKEY='mb_bl_settings',QKEY='mb_bl_mailq',EKEY='mb_bl_mailerr',LKEY='mb_bl_lang',SHKEY='mb_bl_shared',BKEY='mb_bl_billbores';
+var APPVER='2.4 · 19-Dec-2026';
+var COMPANY='MANIKANTA BOREWELLS PVT LTD';
+var DEF={autoMail:'Yes',mailUrl:'https://script.google.com/macros/s/AKfycbzPbLxHSnNRd4hTyZ98Xjr0BYrgDhpABCywbIvF5fcPChPRHxSz9MOXS4IZVarpleXP/exec',mailKey:'',devCode:''};
+/* Shared lists + extra (flex) fields. Come from the "Bore Log Settings" tab of the Google Sheet (Sheet -> phone only).
+   flexN = "Label | type | options"  (type: text, number, list, yesno, date) */
+var SHDEF={drillers:'',drivers:'',casingSizes:'7 inch, 10 inch',pipeFt:'20',hammers:'H-01, H-02, H-03, H-04',bits:'B-01, B-02, B-03, B-04',
+  flex1:'Water yield (inches) | number',flex2:'Water found at (ft) | number',flex3:'Rock / soil type | list | Red soil, Black soil, Soft rock, Hard rock, Mixed, Boulders',
+  flex4:'',flex5:'',flex6:'',flex7:'',flex8:'',flex9:'',flex10:'',flex11:'',flex12:'',flex13:'',flex14:'',flex15:''};
+var NFLEX=15;
+var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+var TE={"(will retry)": "(మళ్లీ ప్రయత్నిస్తుంది)", "+ New bore log": "+ కొత్త బోర్ లాగ్", "Accuracy": "ఖచ్చితత్వం", "Add the email link and key in Settings first.": "ముందుగా సెట్టింగ్స్‌లో ఈమెయిల్ లింక్ మరియు కీ ఇవ్వండి.", "Add the email link in Settings first.": "ముందుగా సెట్టింగ్స్‌లో ఈమెయిల్ లింక్ ఇవ్వండి.", "All bores": "అన్ని బోర్లు", "All months": "అన్ని నెలలు", "All saved bore logs have been emailed ✓": "సేవ్ చేసిన అన్ని బోర్ లాగ్‌లు ఈమెయిల్ అయ్యాయి ✓", "Already logged": "ఇప్పటికే నమోదైనవి", "Automatic email": "ఆటోమేటిక్ ఈమెయిల్", "Automatic email is off (add the email link below).": "ఆటోమేటిక్ ఈమెయిల్ ఆఫ్‌లో ఉంది (క్రింద ఈమెయిల్ లింక్ ఇవ్వండి).", "BORE LOG": "బోర్ లాగ్", "BORE LOG REPORT": "బోర్ లాగ్ రిపోర్ట్", "Backup restored": "బ్యాకప్ తిరిగి వచ్చింది", "Basic storage (about 5 MB)": "సాధారణ స్టోరేజ్ (సుమారు 5 MB)", "Bit": "బిట్", "Bit ID": "బిట్ ID", "Bit IDs": "బిట్ IDలు", "Black soil": "నల్ల రేగడి", "Bore": "బోర్", "Bore ID": "బోర్ ID", "Bore ID (same as Bill app)": "బోర్ ID (బిల్ యాప్‌లో ఉన్నదే)", "Bore ID is needed": "బోర్ ID అవసరం", "Bore Log app": "బోర్ లాగ్ యాప్", "Bore logs (this phone)": "బోర్ లాగ్‌లు (ఈ ఫోన్)", "Bores": "బోర్లు", "Boulders": "బండరాళ్లు", "Bring back bore logs from the Google Sheet? Nothing on this phone is deleted.": "గూగుల్ షీట్ నుండి బోర్ లాగ్‌లు తిరిగి తేవాలా? ఈ ఫోన్‌లో ఏదీ తొలగించబడదు.", "Casing": "కేసింగ్", "Casing bit ID": "కేసింగ్ బిట్ ID", "Casing depth": "కేసింగ్ లోతు", "Casing depth ft": "కేసింగ్ లోతు (అడుగులు)", "Casing ft": "కేసింగ్ అడుగులు", "Casing hammer ID": "కేసింగ్ హామర్ ID", "Choose a bore from the Bill app": "బిల్ యాప్ నుండి బోర్ ఎంచుకోండి", "Comp h": "కంప్రె. గం.", "Compressor": "కంప్రెసర్", "Compressor hours": "కంప్రెసర్ గంటలు", "Compressor time (optional)": "కంప్రెసర్ సమయం (ఐచ్ఛికం)", "Customer": "కస్టమర్", "Customer / village": "కస్టమర్ / గ్రామం", "Date": "తేదీ", "Date is needed": "తేదీ అవసరం", "Delete bore log": "బోర్ లాగ్ తొలగించాలా", "Deleted": "తొలగించబడింది", "Device code (same as Bill app)": "డివైస్ కోడ్ (బిల్ యాప్‌లో ఉన్నదే)", "Diesel L": "డీజిల్ లీ.", "Diesel used (litres)": "వాడిన డీజిల్ (లీటర్లు)", "Downloading…": "డౌన్‌లోడ్ అవుతోంది…", "Drill rods used": "వాడిన డ్రిల్ రాడ్లు", "Drilling": "డ్రిల్లింగ్", "Drilling & casing": "డ్రిల్లింగ్ & కేసింగ్", "Drilling bit ID": "డ్రిల్లింగ్ బిట్ ID", "Drilling depth": "డ్రిల్లింగ్ లోతు", "Drilling depth ft": "డ్రిల్లింగ్ లోతు (అడుగులు)", "Drilling depth is needed": "డ్రిల్లింగ్ లోతు అవసరం", "Drilling ft": "డ్రిల్లింగ్ అడుగులు", "Drilling hammer ID": "డ్రిల్లింగ్ హామర్ ID", "Email each entry automatically (Yes/No)": "ప్రతి నమోదు ఆటోమేటిక్‌గా ఈమెయిల్ (అవును/లేదు)", "Email key (same as the Bill app)": "ఈమెయిల్ కీ (బిల్ యాప్‌లో ఉన్నదే)", "Email link (same Google script link as the Bill app)": "ఈమెయిల్ లింక్ (బిల్ యాప్ గూగుల్ స్క్రిప్ట్ లింకే)", "Email not sent:": "ఈమెయిల్ వెళ్లలేదు:", "Email settings": "ఈమెయిల్ సెట్టింగ్స్", "Emailed": "ఈమెయిల్ చేయబడింది", "End time": "ముగింపు సమయం", "Enter both compressor times or clear them": "కంప్రెసర్ రెండు సమయాలు ఇవ్వండి లేదా తీసివేయండి", "Enter the date and job no. first": "ముందుగా తేదీ మరియు జాబ్ నం. ఇవ్వండి", "Entry": "నమోదు", "Every bore log you save, change or delete is emailed to the company Gmail with a PDF and a CSV, and kept in the “Bore Logs” tab of the Google Sheet. No internet? It waits and sends when you are back online.": "మీరు సేవ్, మార్పు లేదా తొలగించిన ప్రతి బోర్ లాగ్ PDF మరియు CSV తో కంపెనీ Gmail కు ఈమెయిల్ అవుతుంది, గూగుల్ షీట్ “Bore Logs” ట్యాబ్‌లో ఉంటుంది. ఇంటర్నెట్ లేకపోతే, ఆన్‌లైన్ వచ్చాక పంపుతుంది.", "Everything is saved on this phone. The Google Sheet and the emails keep a full copy.": "అన్నీ ఈ ఫోన్‌లో సేవ్ అవుతాయి. గూగుల్ షీట్ మరియు ఈమెయిల్స్‌లో పూర్తి కాపీ ఉంటుంది.", "Export backup": "బ్యాకప్ ఎగుమతి", "Export for Excel (CSV)": "Excel కోసం ఎగుమతి (CSV)", "Extra fields": "అదనపు వివరాలు", "Feet": "అడుగులు", "Fill this after the bore is drilled. Use the same Bore ID as the Bill app.": "బోర్ వేసిన తర్వాత ఇది నింపండి. బిల్ యాప్‌లోని అదే బోర్ ID వాడండి.", "Finished at": "పూర్తయిన సమయం", "From": "నుండి", "From the bill": "బిల్ నుండి", "GPS location": "GPS లొకేషన్", "GPS location added ✓": "GPS లొకేషన్ జోడించబడింది ✓", "GPS not found:": "GPS దొరకలేదు:", "Generated": "తయారైనది", "Get GPS on new log": "కొత్త లాగ్‌కు GPS తీసుకో", "Getting location…": "లొకేషన్ తీసుకుంటోంది…", "Google Sheet updated ✓": "గూగుల్ షీట్ అప్‌డేట్ అయింది ✓", "Hammer": "హామర్", "Hammer & bit usage": "హామర్ & బిట్ వాడకం", "Hammer / bit": "హామర్ / బిట్", "Hammer ID": "హామర్ ID", "Hammer IDs": "హామర్ IDలు", "Hammer IDs, bit IDs and the extra fields come from the “Bore Log Settings” tab of the Google Sheet. Change them there – every phone loads them when the app opens.": "హామర్ IDలు, బిట్ IDలు మరియు అదనపు వివరాలు గూగుల్ షీట్ “Bore Log Settings” ట్యాబ్ నుండి వస్తాయి. అక్కడే మార్చండి – యాప్ తెరిచినప్పుడు ప్రతి ఫోన్ వాటిని తెచ్చుకుంటుంది.", "Hammer and bit IDs are filled from the last bore – change them only when a hammer or bit is changed.": "హామర్, బిట్ IDలు గత బోర్ నుండి నింపబడతాయి – హామర్ లేదా బిట్ మార్చినప్పుడు మాత్రమే మార్చండి.", "Hammers & bits": "హామర్లు & బిట్లు", "Hard rock": "గట్టి రాయి", "History": "చరిత్ర", "IDs": "IDలు", "Import backup": "బ్యాకప్ దిగుమతి", "Job no. (to make the ID)": "జాబ్ నం. (ID తయారీకి)", "Last loaded": "చివరిగా తెచ్చినది", "Last used": "చివరి వాడకం", "Latitude, longitude": "అక్షాంశం, రేఖాంశం", "Leave empty if not noted. If the end time is after midnight it is counted into the next day.": "నోట్ చేయకపోతే ఖాళీగా వదలండి. ముగింపు సమయం అర్ధరాత్రి తర్వాత అయితే మరుసటి రోజుగా లెక్కిస్తుంది.", "Lists & extra fields (from Google Sheet)": "జాబితాలు & అదనపు వివరాలు (గూగుల్ షీట్ నుండి)", "Litres": "లీటర్లు", "Litres per 100 ft": "100 అడుగులకు లీటర్లు", "Loaded from the Google Sheet ✓": "గూగుల్ షీట్ నుండి తెచ్చింది ✓", "Lower than the previous bore – please check the odometer.": "గత బోర్ కంటే తక్కువ – ఓడోమీటర్ సరిచూడండి.", "Make ID": "ID తయారు చేయి", "Manikanta Borewells – Bore Log": "మణికంఠ బోర్‌వెల్స్ – బోర్ లాగ్", "Map": "మ్యాప్", "Matches the bill": "బిల్‌తో సరిపోయింది", "Mixed": "మిశ్రమం", "More details": "ఇతర వివరాలు", "No": "లేదు", "No bore logs yet.": "ఇంకా బోర్ లాగ్‌లు లేవు.", "No emails waiting.": "పంపాల్సిన ఈమెయిల్స్ లేవు.", "No extra fields set up. Add them in the “Bore Log Settings” tab of the Google Sheet (flex1 … flex15).": "అదనపు వివరాలు సెట్ చేయలేదు. గూగుల్ షీట్ “Bore Log Settings” ట్యాబ్‌లో జోడించండి (flex1 … flex15).", "No hammer or bit IDs yet.": "ఇంకా హామర్ లేదా బిట్ IDలు లేవు.", "No internet. Try again when online.": "ఇంటర్నెట్ లేదు. ఆన్‌లైన్ వచ్చాక మళ్లీ ప్రయత్నించండి.", "No internet. Will send when online.": "ఇంటర్నెట్ లేదు. ఆన్‌లైన్ వచ్చాక పంపుతుంది.", "Not a valid backup file": "ఇది సరైన బ్యాకప్ ఫైల్ కాదు", "Not found in the Bill sheet yet (bill not saved, or tap Load bores).": "బిల్ షీట్‌లో ఇంకా లేదు (బిల్ సేవ్ కాలేదు, లేదా బోర్లు తెచ్చు నొక్కండి).", "Not loaded:": "తేలేదు:", "Not logged yet": "ఇంకా నమోదు కానివి", "Not restored:": "తిరిగి రాలేదు:", "Not sent:": "పంపలేదు:", "Note": "గమనిక", "Odometer": "ఓడోమీటర్", "Odometer (km)": "ఓడోమీటర్ (కి.మీ)", "Open in Maps": "మ్యాప్‌లో చూడు", "Operator": "ఆపరేటర్", "Page": "పేజీ", "Phone database (large storage)": "ఫోన్ డేటాబేస్ (పెద్ద స్టోరేజ్)", "Phone storage & backup": "ఫోన్ స్టోరేజ్ & బ్యాకప్", "Previous bore": "గత బోర్", "Previous odometer": "గత ఓడోమీటర్", "Red soil": "ఎర్ర మట్టి", "Replace the data on this phone with this backup": "ఈ ఫోన్‌లోని డేటాను ఈ బ్యాకప్‌తో మార్చాలా", "Report email queued ✓": "రిపోర్ట్ ఈమెయిల్ పంపడానికి సిద్ధం ✓", "Restored": "తిరిగి వచ్చినవి", "Rig km": "రిగ్ కి.మీ", "Rig truck": "రిగ్ లారీ", "Rig truck km from previous bore": "గత బోర్ నుండి రిగ్ లారీ కి.మీ", "Rig truck odometer": "రిగ్ లారీ ఓడోమీటర్", "Rock / soil type": "రాయి / మట్టి రకం", "Save anyway?": "అయినా సేవ్ చేయాలా?", "Save bore log": "బోర్ లాగ్ సేవ్ చేయి", "Save settings": "సెట్టింగ్స్ సేవ్ చేయి", "Saved": "సేవ్ అయింది", "Search bore ID, customer, village, hammer or bit": "బోర్ ID, కస్టమర్, గ్రామం, హామర్ లేదా బిట్ వెతకండి", "Send everything to the Google Sheet": "అన్నీ గూగుల్ షీట్‌కు పంపు", "Send waiting emails now": "మిగిలిన ఈమెయిల్స్ ఇప్పుడే పంపు", "Sending to the Google Sheet…": "గూగుల్ షీట్‌కు పంపుతోంది…", "Show month": "నెల చూపు", "Soft rock": "మెత్తని రాయి", "Start time": "ప్రారంభ సమయం", "Starting list – not loaded from the Google Sheet yet.": "మొదటి జాబితా – ఇంకా గూగుల్ షీట్ నుండి తేలేదు.", "Storage tank": "స్టోరేజ్ ట్యాంక్", "Sup km": "సపో. కి.మీ", "Support bit ID": "సపోర్ట్ బిట్ ID", "Support casing": "సపోర్ట్ కేసింగ్", "Support casing done?": "సపోర్ట్ కేసింగ్ చేశారా?", "Support casing ft": "సపోర్ట్ కేసింగ్ అడుగులు", "Support hammer ID": "సపోర్ట్ హామర్ ID", "Support km": "సపోర్ట్ కి.మీ", "Support truck": "సపోర్ట్ లారీ", "Support truck km from previous bore": "గత బోర్ నుండి సపోర్ట్ లారీ కి.మీ", "Support truck odometer": "సపోర్ట్ లారీ ఓడోమీటర్", "Taken at": "తీసుకున్న సమయం", "Tap “Load bores from Bill sheet” first": "ముందుగా “బిల్ షీట్ నుండి బోర్లు తెచ్చు” నొక్కండి", "The device code is the letter the Bill app puts in the Bore ID (BW-26Dec18-A1 → A). Leave empty if the Bill app has none.": "డివైస్ కోడ్ అంటే బిల్ యాప్ బోర్ IDలో పెట్టే అక్షరం (BW-26Dec18-A1 → A). బిల్ యాప్‌లో లేకపోతే ఖాళీగా వదలండి.", "This Bore ID already has a bore log.": "ఈ బోర్ IDకి ఇప్పటికే బోర్ లాగ్ ఉంది.", "This does not look like a Bill app Bore ID (BW-26Dec18-A1).": "ఇది బిల్ యాప్ బోర్ ID లాగా లేదు (BW-26Dec18-A1).", "This phone": "ఈ ఫోన్", "Total": "మొత్తం", "Total diesel": "మొత్తం డీజిల్", "Total ft": "మొత్తం అడుగులు", "Total hours": "మొత్తం గంటలు", "Update": "అప్‌డేట్", "Update bore log": "బోర్ లాగ్ అప్‌డేట్ చేయి", "Update the Google script first.": "ముందుగా గూగుల్ స్క్రిప్ట్ అప్‌డేట్ చేయండి.", "Updated": "అప్‌డేట్ అయింది", "Updating": "అప్‌డేట్ చేస్తున్నారు", "Vehicle": "వాహనం", "Village": "గ్రామం", "Water found at (ft)": "నీరు పడిన లోతు (అడుగులు)", "Water yield (inches)": "నీటి దిగుబడి (అంగుళాలు)", "Work": "పని", "Yes": "అవును", "already has a bore log. Open it to update?": "కి ఇప్పటికే బోర్ లాగ్ ఉంది. అప్‌డేట్ కోసం తెరవాలా?", "already has a bore log. Replace it?": "కి ఇప్పటికే బోర్ లాగ్ ఉంది. మార్చాలా?", "bore logs": "బోర్ లాగ్‌లు", "bores": "బోర్లు", "bores from the Bill sheet": "బిల్ షీట్ బోర్లు", "bores loaded from the Bill sheet ✓": "బోర్లు బిల్ షీట్ నుండి వచ్చాయి ✓", "casing": "కేసింగ్", "email waiting": "ఈమెయిల్ వేచి ఉంది", "email(s) waiting": "ఈమెయిల్(లు) వేచి ఉన్నాయి", "emailed": "ఈమెయిల్ అయింది", "enter both times": "రెండు సమయాలు ఇవ్వండి", "first reading": "మొదటి రీడింగ్", "more bore logs": "మరిన్ని బోర్ లాగ్‌లు", "no longer in settings": "సెట్టింగ్స్‌లో ఇప్పుడు లేదు", "not available on this phone": "ఈ ఫోన్‌లో అందుబాటులో లేదు", "odometer": "ఓడోమీటర్", "permission not given": "అనుమతి ఇవ్వలేదు", "previous bore": "గత బోర్", "room for about": "ఇంకా సుమారు", "since": "నుండి", "support casing": "సపోర్ట్ కేసింగ్", "tap “+ New bore log” to cancel": "రద్దు చేయడానికి “+ కొత్త బోర్ లాగ్” నొక్కండి", "used": "వాడినది", "— choose a bore —": "— బోర్ ఎంచుకోండి —", "✉️ Email report": "✉️ రిపోర్ట్ ఈమెయిల్", "⤓ Load bores from Bill sheet": "⤓ బిల్ షీట్ నుండి బోర్లు తెచ్చు", "⤓ Load latest from Google Sheet": "⤓ గూగుల్ షీట్ నుండి తాజావి తెచ్చు", "⤓ Restore from Google Sheet": "⤓ గూగుల్ షీట్ నుండి తిరిగి తెచ్చు", "📄 Report PDF": "📄 రిపోర్ట్ PDF", "📍 Get GPS location": "📍 GPS లొకేషన్ తీసుకో", "Job no.": "జాబ్ నం.", "Bore ID (auto)": "బోర్ ID (ఆటో)", "Enter the job no.": "జాబ్ నం. ఇవ్వండి", "Enter the job no. – the Bore ID is made the same way as the Bill app (date + device code + job no.).": "జాబ్ నం. ఇవ్వండి – బోర్ ID బిల్ యాప్ లాగే తయారవుతుంది (తేదీ + డివైస్ కోడ్ + జాబ్ నం.).", "Diesel level after the bore (litres)": "బోర్ తర్వాత డీజిల్ లెవెల్ (లీటర్లు)", "Diesel level after the bore": "బోర్ తర్వాత డీజిల్ లెవెల్", "Check the diesel left in each tank after the bore. The change from the previous bore is shown (− = gone down, + = filled).": "బోర్ తర్వాత ప్రతి ట్యాంక్‌లో మిగిలిన డీజిల్ చూసి రాయండి. గత బోర్ నుండి మార్పు చూపబడుతుంది (− = తగ్గింది, + = నింపారు).", "Storage tank (compressor runs from this)": "స్టోరేజ్ ట్యాంక్ (కంప్రెసర్ దీని నుండే నడుస్తుంది)", "Storage tank (compressor)": "స్టోరేజ్ ట్యాంక్ (కంప్రెసర్)", "Tank": "ట్యాంక్", "Level now (L)": "ఇప్పటి లెవెల్ (లీ.)", "Previous (L)": "గతది (లీ.)", "Change": "మార్పు", "Months": "నెల", "All": "అన్నీ", "Diesel level L: rig / support / tank": "డీజిల్ లెవెల్ లీ.: రిగ్ / సపోర్ట్ / ట్యాంక్", "Trucks: drivers & odometer": "లారీలు: డ్రైవర్లు & ఓడోమీటర్", "Rig truck driver": "రిగ్ లారీ డ్రైవర్", "Support truck driver": "సపోర్ట్ లారీ డ్రైవర్", "Driver": "డ్రైవర్", "Drivers": "డ్రైవర్లు", "Driver names, hammer IDs, bit IDs and the extra fields come from the “Bore Log Settings” tab of the Google Sheet. Change them there – every phone loads them when the app opens.": "డ్రైవర్ పేర్లు, హామర్ IDలు, బిట్ IDలు మరియు అదనపు వివరాలు గూగుల్ షీట్ “Bore Log Settings” ట్యాబ్ నుండి వస్తాయి. అక్కడే మార్చండి – యాప్ తెరిచినప్పుడు ప్రతి ఫోన్ వాటిని తెచ్చుకుంటుంది.", "Driller (who is filling this)": "డ్రిల్లర్ (ఇది నింపుతున్నవారు)", "Driller": "డ్రిల్లర్", "Drillers": "డ్రిల్లర్లు", "Enter the driller name": "డ్రిల్లర్ పేరు ఇవ్వండి", "Driller names, driver names, hammer IDs, bit IDs and the extra fields come from the “Bore Log Settings” tab of the Google Sheet. Change them there – every phone loads them when the app opens.": "డ్రిల్లర్ పేర్లు, డ్రైవర్ పేర్లు, హామర్ IDలు, బిట్ IDలు మరియు అదనపు వివరాలు గూగుల్ షీట్ “Bore Log Settings” ట్యాబ్ నుండి వస్తాయి. అక్కడే మార్చండి – యాప్ తెరిచినప్పుడు ప్రతి ఫోన్ వాటిని తెచ్చుకుంటుంది.", "Enter the start and end time – or only the total hours.": "ప్రారంభ, ముగింపు సమయం ఇవ్వండి – లేదా మొత్తం గంటలు మాత్రమే.", "Total hours (if no start/end time)": "మొత్తం గంటలు (సమయాలు లేకపోతే)", "With times, an end time after midnight is counted into the next day. Total hours can have decimals (4.5 = 4 h 30 min).": "సమయాలతో, అర్ధరాత్రి తర్వాత ముగింపు సమయం మరుసటి రోజుగా లెక్కిస్తుంది. మొత్తం గంటల్లో దశాంశం వాడవచ్చు (4.5 = 4 గం 30 ని).", "Enter compressor start and end time, or the total hours": "కంప్రెసర్ ప్రారంభ, ముగింపు సమయం లేదా మొత్తం గంటలు ఇవ్వండి", "Total casing ft (auto)": "మొత్తం కేసింగ్ అడుగులు (ఆటో)", "Company casing ft": "కంపెనీ కేసింగ్ అడుగులు", "Customer casing ft": "కస్టమర్ కేసింగ్ అడుగులు", "Company casing": "కంపెనీ కేసింగ్", "Customer casing": "కస్టమర్ కేసింగ్", "Company / customer casing": "కంపెనీ / కస్టమర్ కేసింగ్", "Fill this right after the bore is drilled – the bill is made later with the same Bore ID.": "బోర్ వేసిన వెంటనే ఇది నింపండి – తర్వాత అదే బోర్ IDతో బిల్ తయారవుతుంది.", "Driller(s) – who drilled this bore": "డ్రిల్లర్(లు) – ఈ బోర్ వేసినవారు", "Rig truck driver(s)": "రిగ్ లారీ డ్రైవర్(లు)", "Support truck driver(s)": "సపోర్ట్ లారీ డ్రైవర్(లు)", "Driller(s)": "డ్రిల్లర్(లు)", "Driver(s)": "డ్రైవర్(లు)", "Other name": "ఇతర పేరు", "+ Add": "+ జోడించు", "No names in the Google Sheet yet – add below.": "గూగుల్ షీట్‌లో ఇంకా పేర్లు లేవు – క్రింద జోడించండి.", "Choose the driller(s)": "డ్రిల్లర్(లు) ఎంచుకోండి", "Filter casing done? (on customer demand)": "ఫిల్టర్ కేసింగ్ చేశారా? (కస్టమర్ కోరితే)", "Number of filter pipes": "ఫిల్టర్ పైపుల సంఖ్య", "Enter the number of filter pipes": "ఫిల్టర్ పైపుల సంఖ్య ఇవ్వండి", "Filter casing": "ఫిల్టర్ కేసింగ్", "pipes": "పైపులు", "filter": "ఫిల్టర్", "Filter casing (bores / pipes)": "ఫిల్టర్ కేసింగ్ (బోర్లు / పైపులు)", "Total casing ft": "మొత్తం కేసింగ్ అడుగులు", "Company + customer casing": "కంపెనీ + కస్టమర్ కేసింగ్", "total casing": "మొత్తం కేసింగ్", "Taken automatically when a new bore log starts – nothing to tap.": "కొత్త బోర్ లాగ్ మొదలైనప్పుడు ఆటోమేటిక్‌గా తీసుకుంటుంది – ఏమీ నొక్కనవసరం లేదు.", "trying again": "మళ్లీ ప్రయత్నిస్తోంది", "Taken automatically – nothing to tap. The bore log cannot be saved without it, so keep Location (GPS) on.": "ఆటోమేటిక్‌గా తీసుకుంటుంది – ఏమీ నొక్కనవసరం లేదు. ఇది లేకుండా బోర్ లాగ్ సేవ్ కాదు, కాబట్టి లొకేషన్ (GPS) ఆన్‌లో ఉంచండి.", "Waiting for the GPS location – try again in a moment": "GPS లొకేషన్ కోసం వేచి ఉంది – కాసేపట్లో మళ్లీ ప్రయత్నించండి", "GPS location is needed – turn on Location (GPS) and allow it for this app": "GPS లొకేషన్ అవసరం – లొకేషన్ (GPS) ఆన్ చేసి ఈ యాప్‌కు అనుమతి ఇవ్వండి", "Drillers and drivers are the people still working in the Employees app (Work = Driller / Operator, Driver). Hammer IDs, bit IDs and the extra fields come from the “Bore Log Settings” tab of the Google Sheet. Every phone loads them when the app opens.": "డ్రిల్లర్లు, డ్రైవర్లు ఎంప్లాయీస్ యాప్‌లో ఇప్పుడు పని చేస్తున్నవారు (పని = డ్రిల్లర్ / ఆపరేటర్, డ్రైవర్). హామర్ IDలు, బిట్ IDలు మరియు అదనపు వివరాలు గూగుల్ షీట్ “Bore Log Settings” ట్యాబ్ నుండి వస్తాయి. యాప్ తెరిచినప్పుడు ప్రతి ఫోన్ వాటిని తెచ్చుకుంటుంది.", "No names yet – add employees in the Employees app, or type below.": "ఇంకా పేర్లు లేవు – ఎంప్లాయీస్ యాప్‌లో ఉద్యోగులను జోడించండి, లేదా క్రింద టైప్ చేయండి.", "Customer name": "కస్టమర్ పేరు", "Contact number": "ఫోన్ నంబర్", "📇 Pick from phone contacts": "📇 ఫోన్ కాంటాక్ట్స్ నుండి ఎంచుకో", "Enter the customer name": "కస్టమర్ పేరు ఇవ్వండి", "Enter the customer contact number": "కస్టమర్ ఫోన్ నంబర్ ఇవ్వండి", "Contact number looks short (10 digits)": "ఫోన్ నంబర్ చిన్నదిగా ఉంది (10 అంకెలు)", "Customer name (optional)": "కస్టమర్ పేరు (ఐచ్ఛికం)", "Contact number (optional)": "ఫోన్ నంబర్ (ఐచ్ఛికం)", "rods": "రాడ్లు", "Drill rods": "డ్రిల్ రాడ్లు", "Drillers and drivers are the people still working in the Employees app with Work = Driller or Driver. Hammer IDs, bit IDs and the extra fields come from the “Bore Log Settings” tab of the Google Sheet. Every phone loads them when the app opens.": "డ్రిల్లర్లు, డ్రైవర్లు ఎంప్లాయీస్ యాప్‌లో పని = డ్రిల్లర్ లేదా డ్రైవర్ గా ఉండి ఇప్పుడు పని చేస్తున్నవారు మాత్రమే. హామర్ IDలు, బిట్ IDలు మరియు అదనపు వివరాలు గూగుల్ షీట్ “Bore Log Settings” ట్యాబ్ నుండి వస్తాయి. యాప్ తెరిచినప్పుడు ప్రతి ఫోన్ వాటిని తెచ్చుకుంటుంది.", "No drillers yet – in the Employees app add them with Work = Driller.": "ఇంకా డ్రిల్లర్లు లేరు – ఎంప్లాయీస్ యాప్‌లో పని = డ్రిల్లర్ తో జోడించండి.", "No drivers yet – in the Employees app add them with Work = Driver.": "ఇంకా డ్రైవర్లు లేరు – ఎంప్లాయీస్ యాప్‌లో పని = డ్రైవర్ తో జోడించండి.", "+ New casing load": "+ కొత్త కేసింగ్ లోడ్", "+ New diesel fill": "+ కొత్త డీజిల్ ఫిల్", "Amount ₹": "మొత్తం ₹", "Amount ₹ (optional)": "మొత్తం ₹ (ఐచ్ఛికం)", "Casing log": "కేసింగ్ లాగ్", "Casing pipe sizes": "కేసింగ్ పైపు సైజులు", "Company casing on the truck now": "ఇప్పుడు లారీపై కంపెనీ కేసింగ్", "Company casing pipes loaded": "లోడ్ చేసిన కంపెనీ కేసింగ్ పైపులు", "Company casing used ft": "వాడిన కంపెనీ కేసింగ్ అడుగులు", "Delete": "తొలగించాలా", "Diesel": "డీజిల్", "Diesel fill": "డీజిల్ ఫిల్", "Diesel log": "డీజిల్ లాగ్", "Enter the feet per pipe": "ఒక పైపుకు అడుగులు ఇవ్వండి", "Enter the litres filled": "నింపిన లీటర్లు ఇవ్వండి", "Enter the number of pipes": "పైపుల సంఖ్య ఇవ్వండి", "Feet loaded": "లోడ్ చేసిన అడుగులు", "Feet per pipe": "ఒక పైపుకు అడుగులు", "Filled by": "నింపినవారు", "Filled into": "ఎందులో నింపారు", "Fills": "ఫిల్స్", "Litres filled": "నింపిన లీటర్లు", "Loaded (all time)": "లోడ్ చేసినవి (మొత్తం)", "Loaded by": "లోడ్ చేసినవారు", "Loaded on": "ఏ లారీపై", "Loads": "లోడ్లు", "Log every diesel filling – when a tank runs low and the truck goes to fill.": "ప్రతి డీజిల్ నింపడం నమోదు చేయండి – ట్యాంక్ తగ్గి లారీ నింపడానికి వెళ్ళినప్పుడు.", "No casing loads yet.": "ఇంకా కేసింగ్ లోడ్లు లేవు.", "No diesel fills yet.": "ఇంకా డీజిల్ ఫిల్స్ లేవు.", "Number of pipes": "పైపుల సంఖ్య", "On the truck = company casing loaded − company casing used in the bore logs (all time).": "లారీపై = లోడ్ చేసిన కంపెనీ కేసింగ్ − బోర్ లాగ్‌లలో వాడిన కంపెనీ కేసింగ్ (మొత్తం).", "Pipe size": "పైపు సైజు", "Pipes loaded": "లోడ్ చేసిన పైపులు", "Rate ₹/L (optional)": "రేటు ₹/లీ (ఐచ్ఛికం)", "Save casing load": "కేసింగ్ లోడ్ సేవ్ చేయి", "Save diesel fill": "డీజిల్ ఫిల్ సేవ్ చేయి", "Time": "సమయం", "Time is needed": "సమయం అవసరం", "Total feet loaded": "మొత్తం లోడ్ అడుగులు", "Update casing load": "కేసింగ్ లోడ్ అప్‌డేట్ చేయి", "Update diesel fill": "డీజిల్ ఫిల్ అప్‌డేట్ చేయి", "Used / filled": "వాడినది / నింపినది", "Used = previous bore level + filled − level after this bore (from the bore logs).": "వాడినది = గత బోర్ లెవెల్ + నింపినది − ఈ బోర్ తర్వాత లెవెల్ (బోర్ లాగ్‌ల నుండి).", "Used in bores (all time)": "బోర్లలో వాడినది (మొత్తం)", "Vendor (optional)": "వెండర్ (ఐచ్ఛికం)", "Vendor / bunk (optional)": "వెండర్ / బంక్ (ఐచ్ఛికం)", "casing loads": "కేసింగ్ లోడ్లు", "diesel fills": "డీజిల్ ఫిల్స్", "filled": "నింపినది", "pipe": "పైపు", "tap “+ New casing load” to cancel": "రద్దు చేయడానికి “+ కొత్త కేసింగ్ లోడ్” నొక్కండి", "tap “+ New diesel fill” to cancel": "రద్దు చేయడానికి “+ కొత్త డీజిల్ ఫిల్” నొక్కండి", "Fill ID": "ఫిల్ ID", "Load ID": "లోడ్ ID", "Rate ₹/L": "రేటు ₹/లీ", "Vendor / bunk": "వెండర్ / బంక్", "Vendor": "వెండర్", "Every bore log, diesel fill and casing load you save, change or delete is emailed (changes are listed in the email), and restores and backups are emailed too. Everything is kept in the Google Sheet. No internet? It waits and sends when you are back online.": "మీరు సేవ్, మార్పు లేదా తొలగించిన ప్రతి బోర్ లాగ్, డీజిల్ ఫిల్, కేసింగ్ లోడ్ ఈమెయిల్ అవుతుంది (మార్పులు ఈమెయిల్‌లో చూపబడతాయి), రీస్టోర్లు మరియు బ్యాకప్‌లు కూడా ఈమెయిల్ అవుతాయి. అన్నీ గూగుల్ షీట్‌లో ఉంటాయి. ఇంటర్నెట్ లేకపోతే, ఆన్‌లైన్ వచ్చాక పంపుతుంది.", "Casing pipes loaded": "లోడ్ చేసిన కేసింగ్ పైపులు", "Loaded from": "ఎక్కడి నుండి లోడ్", "Company": "కంపెనీ", "Vendor name": "వెండర్ పేరు", "Company casing on the truck = pipes loaded from Company + Vendor − company casing used in the bore logs (all time). Customer pipes are counted separately.": "లారీపై కంపెనీ కేసింగ్ = కంపెనీ + వెండర్ నుండి లోడ్ చేసిన పైపులు − బోర్ లాగ్‌లలో వాడిన కంపెనీ కేసింగ్ (మొత్తం). కస్టమర్ పైపులు విడిగా లెక్కిస్తారు.", "Customer pipes loaded (all time)": "లోడ్ చేసిన కస్టమర్ పైపులు (మొత్తం)", "Customer casing used (all time)": "వాడిన కస్టమర్ కేసింగ్ (మొత్తం)", "Bore result": "బోర్ ఫలితం", "Pass": "పాస్", "Fail": "ఫెయిల్", "Choose Pass or Fail": "పాస్ లేదా ఫెయిల్ ఎంచుకోండి", "Result": "ఫలితం", "Casing drilling ft (failed bore)": "కేసింగ్ డ్రిల్లింగ్ అడుగులు (ఫెయిల్ బోర్)", "Casing drilling (failed bore)": "కేసింగ్ డ్రిల్లింగ్ (ఫెయిల్ బోర్)"};
+var memStore={};
+var BIG={},IDB=null,STORE_ERR='';BIG[KEY]=1;BIG[QKEY]=1;
+function idbOpen(){return new Promise(function(res){var done=false,fin=function(x){if(!done){done=true;res(x);}};setTimeout(function(){fin(null);},4000);
+  try{var r=window.indexedDB.open('mb_borelog',1);r.onupgradeneeded=function(){r.result.createObjectStore('kv');};r.onsuccess=function(){fin(r.result);};r.onerror=function(){fin(null);};}catch(e){fin(null);}});}
+function idbGet(k){return new Promise(function(res){try{var q=IDB.transaction('kv','readonly').objectStore('kv').get(k);q.onsuccess=function(){res(q.result);};q.onerror=function(){res(undefined);};}catch(e){res(undefined);}});}
+function idbPut(k,v,cb){try{var t=IDB.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=function(){STORE_ERR='';if(cb)cb(true);};t.onerror=t.onabort=function(){STORE_ERR='Could not save to the phone database';if(cb)cb(false);};}catch(e){STORE_ERR=String(e&&e.message||e);if(cb)cb(false);}}
+function lsGet(k){if(BIG[k]&&memStore[k]!==undefined)return memStore[k];try{var v=window.localStorage.getItem(k);if(v!==null)return v;}catch(e){}return memStore[k]===undefined?null:memStore[k];}
+function lsSet(k,v){memStore[k]=v;if(BIG[k]&&IDB){idbPut(k,v);return;}try{window.localStorage.setItem(k,v);}catch(e){STORE_ERR='Phone storage is full – export a backup';}}
+function lsDel(k){delete memStore[k];try{window.localStorage.removeItem(k);}catch(e){}}
+function jget(k,d){try{var v=lsGet(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+var db={logs:[],fills:[],loads:[]};
+var S=jget(SKEY,{});Object.keys(DEF).forEach(function(k){if(S[k]===undefined||(S[k]===''&&DEF[k]!==''))S[k]=DEF[k];});
+var SH=jget(SHKEY,null)||JSON.parse(JSON.stringify(SHDEF));
+var LANG=lsGet(LKEY)||'en';
+function T(s){return LANG==='te'&&TE[s]?TE[s]:s;}
+function persist(){lsSet(KEY,JSON.stringify(db));}
+function $(id){return document.getElementById(id);}
+function num(v){var n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)?n:0;}
+function nv(v){/* number or '' */ if(v===''||v==null)return '';var n=parseFloat(String(v).replace(/,/g,''));return isFinite(n)?n:'';}
+function r2(n){return Math.round(n*100)/100;}
+function fmt(n){return (Math.round(n*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10);}
+function hhmm(){var d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function nowStr(){return today()+' '+hhmm();}
+function dmy(s){if(!s)return '';var p=String(s).slice(0,10).split('-');return p.length===3&&MON[+p[1]-1]?p[2]+'-'+MON[+p[1]-1]+'-'+p[0]:s;}
+function monTxt(m){if(!m)return '';var p=String(m).split('-');return p.length>=2?MON[+p[1]-1]+' '+p[0]:m;}
+function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show');},2800);}
+function devC(){return String(S.devCode||'').replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,2);}
+/* Same Bore ID as the Bill app: BW-YYMonDD-<device code><job no>  e.g. BW-26Dec18-A1 */
+function makeBoreId(date,job){if(!date||!job)return '';var p=date.split('-');return 'BW-'+p[0].slice(2)+MON[+p[1]-1]+p[2]+'-'+devC()+parseInt(job,10);}
+function idOk(id){return /^BW-\d{2}[A-Z][a-z]{2}\d{2}-[A-Z]{0,2}\d+$/.test(id);}
+function normId(v){v=String(v||'').trim().replace(/\s+/g,'');var m=/^bw-(\d{2})([a-z]{3})(\d{2})-([a-z]{0,2})(\d+)$/i.exec(v);if(m)return 'BW-'+m[1]+m[2].charAt(0).toUpperCase()+m[2].slice(1).toLowerCase()+m[3]+'-'+m[4].toUpperCase()+m[5];return v;}
+function logById(id){for(var i=0;i<db.logs.length;i++)if(db.logs[i].id===id)return db.logs[i];return null;}
+function splitList(s){return String(s||'').split(',').map(function(x){return x.trim();}).filter(Boolean);}
+function flexDefs(){var out=[];for(var i=1;i<=NFLEX;i++){var raw=String(SH['flex'+i]||'').trim();if(!raw)continue;var p=raw.split('|').map(function(x){return x.trim();});
+    if(!p[0])continue;var ty=(p[1]||'text').toLowerCase();if(['text','number','list','yesno','date'].indexOf(ty)<0)ty='text';out.push({k:'flex'+i,label:p[0],type:ty,opts:splitList(p.slice(2).join('|'))});}return out;}
+
+/* ---------------- calculations ---------------- */
+function compHrs(s,e){if(!s||!e)return null;var a=s.split(':'),b=e.split(':'),m=(+b[0]*60+ +b[1])-(+a[0]*60+ +a[1]);if(isNaN(m))return null;if(m<0)m+=1440;return m/60;}
+function hrsTxt(h){if(h==null||h==='')return '–';var m=Math.round(h*60);return Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min ('+(m/60).toFixed(2)+' h)';}
+function hrsShort(h){if(h==null||h==='')return '';return (Math.round(h*100)/100).toFixed(2);}
+var DSRC=[['dRig','Rig truck'],['dSup','Support truck'],['dTank','Storage tank (compressor)']];
+function hasV(v){return v!==''&&v!=null;}
+/* diesel level of the previous bore (by date and time) for this tank */
+function prevLvl(cur,f){var best=null,ck=tkey(cur);db.logs.forEach(function(l){if(l.id===cur.id||!hasV(l[f]))return;var k=tkey(l);if(k<ck&&(!best||k>tkey(best)))best=l;});return best;}
+function kt(x){return String(x.date||'')+' '+String(x.time||'00:00');}
+/* level change since the previous bore, with diesel filled in between (Diesel log): used = previous + filled − now */
+function lvlChg(cur,f){var p=prevLvl(cur,f);if(!p||!hasV(cur[f]))return null;var a=kt(p),b=kt(cur),fill=0;
+  (db.fills||[]).forEach(function(x){var k=kt(x);if(x.tank===f&&k>a&&k<=b)fill+=num(x.lit);});
+  return {prev:p,d:r2(num(cur[f])-num(p[f])),fill:r2(fill),used:r2(num(p[f])+fill-num(cur[f]))};}
+function chgTxt(c){if(!c)return '';return T('used')+' '+fmt(c.used)+' L'+(c.fill?' · '+T('filled')+' '+fmt(c.fill)+' L':'');}
+function lvlTxt(l,f){if(!hasV(l[f]))return '';var c=lvlChg(l,f);return fmt(num(l[f]))+' L'+(c?' ('+chgTxt(c)+' '+T('since')+' '+c.prev.id+')':'');}
+function lvlShort(l){return DSRC.filter(function(x){return hasV(l[x[0]]);}).map(function(x){return T(x[1])+' '+fmt(num(l[x[0]]))+' L';}).join(' · ');}
+function tkey(l){return String(l.date||'')+' '+String(l.time||'00:00')+' '+String(l.created||'')+' '+l.id;}
+/* previous bore (by date and time) that has an odometer reading for this truck */
+function prevFor(cur,f){var best=null,ck=tkey(cur);db.logs.forEach(function(l){if(l.id===cur.id)return;if(!(num(l[f])>0))return;var k=tkey(l);if(k<ck&&(!best||k>tkey(best)))best=l;});return best;}
+function kmOf(cur,f){var p=prevFor(cur,f);if(!p||!(num(cur[f])>0))return {prev:p,km:''};return {prev:p,km:r2(num(cur[f])-num(p[f]))};}
+function recalcKm(){db.logs.forEach(function(l){var a=kmOf(l,'oRig'),b=kmOf(l,'oSup');l.rigKm=a.km;l.rigPrev=a.km!==''&&a.prev?a.prev.id:'';l.supKm=b.km;l.supPrev=b.km!==''&&b.prev?b.prev.id:'';});}
+function mapUrl(l){return l.lat!==''&&l.lat!=null&&l.lng!==''&&l.lng!=null?'https://www.google.com/maps?q='+l.lat+','+l.lng:'';}
+function openUrl(u){if(!u)return;if(window.AndroidPrinter&&typeof window.AndroidPrinter.openUrl==='function'){window.AndroidPrinter.openUrl(u);return;}window.open(u,'_blank');}
+
+/* ---------------- CSV ---------------- */
+var COLS=['Borewell ID','Date','Finished At','Result','Driller','Customer','Customer Phone','Village','Drilling Depth ft','Drill Rods','Casing Depth ft','Company Casing ft','Customer Casing ft','Drilling Hammer ID','Drilling Bit ID','Casing Hammer ID','Casing Bit ID',
+ 'Filter Casing','Filter Pipes','Support Casing','Support Casing ft','Support Hammer ID','Support Bit ID','Diesel Level Rig Truck L','Diesel Level Support Truck L','Diesel Level Storage Tank L',
+ 'Compressor Start','Compressor End','Compressor Hours','Rig Truck Driver','Support Truck Driver','Rig Truck Odometer','Rig Truck km from previous bore','Rig Previous Bore','Support Truck Odometer','Support Truck km from previous bore','Support Previous Bore',
+ 'GPS Latitude','GPS Longitude','GPS Accuracy m','GPS Time','Map Link','Note','Saved At','Phone'];
+function csvCell(c){c=c==null?'':String(c);return /[",\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c;}
+function toCsv(rows){return rows.map(function(r){return r.map(csvCell).join(',');}).join('\n');}
+function flexLabels(L){var a=[];flexDefs().forEach(function(f){if(a.indexOf(f.label)<0)a.push(f.label);});L.forEach(function(l){Object.keys(l.flex||{}).forEach(function(k){if(a.indexOf(k)<0&&String(l.flex[k]).trim()!=='')a.push(k);});});return a;}
+function logRows(L){var fl=flexLabels(L);return [COLS.concat(fl.map(function(k){return 'Flex: '+k;}))].concat(L.map(function(l){
+  return [l.id,l.date,l.time,l.res||'',l.driller,l.cust,l.phone,l.vil,l.depth,l.rods,l.cas,l.casCo,l.casCu,l.dh,l.db,l.ch,l.cb,l.filt||'No',l.filt==='Yes'?l.filtPipes:'',l.sup,l.sup==='Yes'?l.supFt:'',l.sup==='Yes'?l.sh:'',l.sup==='Yes'?l.sb:'',l.dRig,l.dSup,l.dTank,
+    l.cStart,l.cEnd,hrsShort(l.cHrs),l.rDrv,l.sDrv,l.oRig,l.rigKm,l.rigPrev,l.oSup,l.supKm,l.supPrev,l.lat,l.lng,l.acc,l.gpsAt,mapUrl(l),l.note,l.savedAt,l.dev||'']
+    .concat(fl.map(function(k){return (l.flex||{})[k]==null?'':l.flex[k];}));}));}
+function parseCsv(t){t=String(t||'').replace(/^\uFEFF/,'');var rows=[],row=[],f='',q=false;
+  for(var i=0;i<t.length;i++){var ch=t[i];
+    if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=ch;}
+    else if(ch==='"')q=true;else if(ch===','){row.push(f);f='';}
+    else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f='';}
+    else f+=ch;}
+  if(f!==''||row.length){row.push(f);rows.push(row);}
+  rows=rows.filter(function(r){return r.length>1||r[0]!=='';});if(rows.length<2)return [];
+  var head=rows[0];return rows.slice(1).map(function(r){var o={};head.forEach(function(h,k){o[h]=r[k];});return o;});}
+function logFromRow(r){var fx={};Object.keys(r).forEach(function(k){if(k.indexOf('Flex: ')===0&&String(r[k]).trim()!=='')fx[k.slice(6)]=r[k];});
+  var l={id:r['Borewell ID'],date:String(r['Date']||'').slice(0,10),time:r['Finished At']||'',res:/^p/i.test(r['Result']||'')?'Pass':/^f/i.test(r['Result']||'')?'Fail':'',driller:r['Driller']||'',cust:r['Customer']||'',phone:r['Customer Phone']||'',vil:r['Village']||'',depth:nv(r['Drilling Depth ft']),rods:nv(r['Drill Rods']),cas:nv(r['Casing Depth ft']),casCo:nv(r['Company Casing ft']),casCu:nv(r['Customer Casing ft']),
+    dh:r['Drilling Hammer ID']||'',db:r['Drilling Bit ID']||'',ch:r['Casing Hammer ID']||'',cb:r['Casing Bit ID']||'',filt:r['Filter Casing']==='Yes'?'Yes':'No',filtPipes:nv(r['Filter Pipes']),sup:r['Support Casing']==='Yes'?'Yes':'No',supFt:nv(r['Support Casing ft']),sh:r['Support Hammer ID']||'',sb:r['Support Bit ID']||'',
+    dRig:nv(r['Diesel Level Rig Truck L']),dSup:nv(r['Diesel Level Support Truck L']),dTank:nv(r['Diesel Level Storage Tank L']),cStart:r['Compressor Start']||'',cEnd:r['Compressor End']||'',
+    rDrv:r['Rig Truck Driver']||'',sDrv:r['Support Truck Driver']||'',oRig:nv(r['Rig Truck Odometer']),oSup:nv(r['Support Truck Odometer']),lat:nv(r['GPS Latitude']),lng:nv(r['GPS Longitude']),acc:nv(r['GPS Accuracy m']),gpsAt:r['GPS Time']||'',
+    flex:fx,note:r['Note']||'',savedAt:r['Saved At']||'',created:r['Saved At']||'',dev:r['Phone']||'',mailed:'Google Sheet'};
+  var h=compHrs(l.cStart,l.cEnd);l.cHrs=h==null?nv(r['Compressor Hours']):r2(h);return l;}
+
+/* ---------------- Email ---------------- */
+var GREEN='#1B4D42';
+function mailOn(){return !!S.mailUrl;}   /* every event is emailed whenever the email link is set */
+function getQ(){return jget(QKEY,[]);}
+function setQ(q){lsSet(QKEY,JSON.stringify(q));mailStatus();}
+function clean(s){return String(s==null?'':s).replace(/[\r\n|]+/g,' ').trim();}
+function kvTable(rows){return '<table style="border-collapse:collapse;width:100%;font-size:14px;margin:6px 0">'+rows.filter(function(r){return r[1]!==''&&r[1]!=null;}).map(function(r){return '<tr><td style="padding:5px 8px;border-bottom:1px solid #e3ebe7;color:#555;width:45%">'+esc(r[0])+'</td><td style="padding:5px 8px;border-bottom:1px solid #e3ebe7"><b>'+esc(r[1])+'</b></td></tr>';}).join('')+'</table>';}
+function wrap(title,inner){return '<div style="font-family:Arial,sans-serif;max-width:640px"><div style="background:'+GREEN+';color:#fff;padding:12px 14px"><b>'+esc(COMPANY)+'</b><br>'+esc(title)+'</div>'+inner+'<p style="font-size:12px;color:#777">Sent automatically by the Manikanta Borewells Bore Log app.</p></div>';}
+function h3(t){return '<h3 style="color:'+GREEN+';margin:14px 0 4px;font-size:15px">'+esc(t)+'</h3>';}
+function L(v,u){return v===''||v==null?'':fmt(num(v))+(u||'');}
+function logKv(l){return {
+  bore:[['Bore ID',l.id],['Result',l.res?(l.res==='Pass'?'✅ PASS':'❌ FAIL'):''],['Date',dmy(l.date)],['Finished at',l.time],['Driller(s)',l.driller],['Customer',l.cust],['Contact number',l.phone],['Village',l.vil]],
+  drill:[['Drilling depth',L(l.depth,' ft')],['Drill rods used',hasV(l.rods)?fmt(num(l.rods)):''],[l.res==='Fail'?'Casing drilling (failed bore)':'Casing depth',L(l.cas,' ft')],['Company casing',L(l.casCo,' ft')],['Customer casing',L(l.casCu,' ft')],['Filter casing',l.filt==='Yes'?'Yes · '+(l.filtPipes===''?'-':fmt(num(l.filtPipes)))+' '+T('pipes'):'No'],['Support casing',l.sup==='Yes'?'Yes'+(l.supFt!==''?' · '+L(l.supFt,' ft'):''):'No']],
+  hb:[['Drilling hammer ID',l.dh],['Drilling bit ID',l.db],['Casing hammer ID',l.ch],['Casing bit ID',l.cb],['Support hammer ID',l.sup==='Yes'?l.sh:''],['Support bit ID',l.sup==='Yes'?l.sb:'']],
+  diesel:DSRC.map(function(x){return [x[1],lvlTxt(l,x[0])];}),
+  comp:[['Start time',l.cStart],['End time',l.cEnd],['Total hours',l.cHrs===''?'':hrsTxt(l.cHrs)]],
+  odo:[['Rig truck driver(s)',l.rDrv],['Support truck driver(s)',l.sDrv],['Rig truck odometer',L(l.oRig,' km')],['Rig truck km from previous bore',l.rigKm===''?'':fmt(l.rigKm)+' km'+(l.rigPrev?' (since '+l.rigPrev+')':'')],['Support truck odometer',L(l.oSup,' km')],['Support truck km from previous bore',l.supKm===''?'':fmt(l.supKm)+' km'+(l.supPrev?' (since '+l.supPrev+')':'')]],
+  gps:[['GPS location',l.lat!==''&&l.lat!=null?l.lat+', '+l.lng+(l.acc!==''&&l.acc!=null?' (±'+Math.round(l.acc)+' m)':''):''],['Map',mapUrl(l)]],
+  flex:Object.keys(l.flex||{}).filter(function(k){return String(l.flex[k]).trim()!=='';}).map(function(k){return [k,l.flex[k]];}).concat([['Note',l.note]])};}
+function logSubject(l,upd){return (upd?'BORE LOG UPDATED':'BORE LOG')+' | '+l.id+(l.res?' | '+l.res.toUpperCase():'')+' | '+dmy(l.date)+(l.cust?' | '+clean(l.cust):'')+(l.phone?' '+clean(l.phone):'')+(l.driller?' | Driller '+clean(l.driller):'')+(l.filt==='Yes'?' | Filter casing '+(l.filtPipes||0)+' pipes':'')+' | Drilling '+L(l.depth,' ft')+(hasV(l.rods)?' ('+fmt(num(l.rods))+' rods)':'')+' | Casing '+(L(l.cas,' ft')||'0 ft')+(lvlShort(l)?' | Diesel '+lvlShort(l):'')+(l.cHrs!==''?' | Compressor '+hrsShort(l.cHrs)+' h':'')+(l.rigKm!==''?' | Rig '+fmt(l.rigKm)+' km':'');}
+function logHtml(l){var k=logKv(l);return wrap('Bore log '+l.id+' – '+dmy(l.date),h3('Bore')+kvTable(k.bore)+h3('Drilling & casing')+kvTable(k.drill)+h3('Hammers & bits')+kvTable(k.hb)+h3('Diesel level after the bore')+kvTable(k.diesel)+(l.cHrs!==''?h3('Compressor')+kvTable(k.comp):'')+h3('Odometer')+kvTable(k.odo)+(mapUrl(l)?h3('GPS')+kvTable(k.gps.slice(0,1))+'<p><a href="'+esc(mapUrl(l))+'">Open in Google Maps</a></p>':'')+(k.flex.some(function(r){return r[1]!==''&&r[1]!=null;})?h3('More details')+kvTable(k.flex):''));}
+function logBody(l){var k=logKv(l);return [COMPANY,'Bore log: '+l.id].concat([].concat(k.bore,k.drill,k.hb,k.diesel,k.comp,k.odo,k.gps,k.flex).filter(function(r){return r[1]!==''&&r[1]!=null;}).map(function(r){return r[0]+': '+r[1];})).join('\n');}
+/* what changed (for update emails): rows whose value differs, old -> new */
+function diffKv(a,b){var o={},out=[];(a||[]).forEach(function(r){o[r[0]]=r[1]==null?'':String(r[1]);});var seen={};
+  (b||[]).forEach(function(r){seen[r[0]]=1;var nv2=r[1]==null?'':String(r[1]),ov=o[r[0]]==null?'':o[r[0]];if(nv2!==ov)out.push([r[0],ov||'–',nv2||'–']);});
+  Object.keys(o).forEach(function(k){if(!seen[k]&&o[k]!=='')out.push([k,o[k],'–']);});return out;}
+function chgHtml(ch){if(!ch||!ch.length)return '';return h3('What changed')+'<table style="border-collapse:collapse;width:100%;font-size:14px;margin:6px 0"><tr><th style="text-align:left;padding:5px 8px;background:#FFF2CC">Field</th><th style="text-align:left;padding:5px 8px;background:#FFF2CC">Before</th><th style="text-align:left;padding:5px 8px;background:#FFF2CC">Now</th></tr>'+ch.map(function(c){return '<tr><td style="padding:5px 8px;border-bottom:1px solid #eee">'+esc(c[0])+'</td><td style="padding:5px 8px;border-bottom:1px solid #eee;color:#B3261E"><s>'+esc(c[1])+'</s></td><td style="padding:5px 8px;border-bottom:1px solid #eee"><b>'+esc(c[2])+'</b></td></tr>';}).join('')+'</table>';}
+function chgText(ch){return ch&&ch.length?['What changed:'].concat(ch.map(function(c){return '  '+c[0]+': '+c[1]+' -> '+c[2];})).join('\n')+'\n\n':'';}
+function flatKv(l){if(!l)return [];var k=logKv(l);return [].concat(k.bore,k.drill,k.hb,k.diesel,k.comp,k.odo,k.gps,k.flex);}
+function queueLog(l,upd,ch){var n=ch&&ch.length;queue({kind:'log',id:l.id,subject:logSubject(l,upd)+(upd?' | '+(n?n+' change(s)':'no changes'):''),body:chgText(ch)+logBody(l),html:logHtml(l).replace('</div><h3','</div>'+chgHtml(ch)+'<h3'),csv:toCsv(logRows([l])),csvName:l.id+'.csv'});}
+/* km from the previous bore changed on other bores (after an edit or delete): update their Sheet rows quietly */
+function syncLogs(L){if(L.length)queue({kind:'logsync',id:'SYNC',sync:true,csv:toCsv(logRows(L))});}
+function queueDel(l,why){queue({kind:'log',id:l.id,del:true,subject:'BORE LOG DELETED | '+l.id+' | '+dmy(l.date)+(why?' | '+why:''),body:logBody(l),html:wrap('Bore log DELETED '+l.id,kvTable(logKv(l).bore)),csv:toCsv(logRows([l])),csvName:l.id+' (deleted).csv'});}
+function queue(it){if(!mailOn())return;it.qid=Date.now().toString(36)+Math.random().toString(36).slice(2,6);var q=getQ();q.push(it);setQ(q);setTimeout(function(){sendMails(false);},400);}
+var SENDING=false;
+async function post(body){var r=await fetch(S.mailUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});return r.json();}
+async function sendMails(manual){
+  if(SENDING)return;var q=getQ();
+  if(!q.length){if(manual)toast(T('No emails waiting.'));mailStatus();return;}
+  if(!S.mailUrl){if(manual)toast(T('Add the email link in Settings first.'));return;}
+  if(navigator.onLine===false){if(manual)toast(T('No internet. Will send when online.'));mailStatus();return;}
+  SENDING=true;var sent=0,err='',done=[];
+  for(var i=0;i<q.length;i++){var it=q[i];
+    try{var pdf='',ex=(!it.del&&it.kind==='log')?logById(it.id):null;if(ex){try{pdf=u8b64(logPdf(ex));}catch(pe){pdf='';}}
+      var j=it.sync?await post({key:S.mailKey||'',type:'borelogsync',csv:it.csv}):await post({key:S.mailKey||'',type:'borelog',kind:it.kind,id:it.id,del:!!it.del,subject:it.subject,body:it.body,html:it.html,csv:it.csv,csvName:it.csvName,pdf:it.pdf||pdf,pdfName:it.pdfName||(pdf?it.id+'.pdf':'')});
+      if(j&&j.ok){done.push(it.qid);sent++;if(ex)ex.mailed=nowStr();if(!it.del&&(it.kind==='fill'||it.kind==='load'))(it.kind==='fill'?db.fills:db.loads).forEach(function(x){if(x.id===it.id)x.mailed=nowStr();});}
+      else{err=(j&&j.error)||'unknown error';break;}}catch(e){err=(e&&e.message)||String(e);break;}}
+  SENDING=false;persist();setQ(getQ().filter(function(x){return done.indexOf(x.qid)<0;}));
+  if(err)lsSet(EKEY,err);else lsDel(EKEY);
+  if(sent||manual)toast((sent?T('Emailed')+' '+sent+' → Gmail ✓':'')+(err?(sent?' · ':'')+T('Email not sent:')+' '+err+' '+T('(will retry)'):''));
+  renderAll();}
+function mailStatus(){var el=$('mailInfo');if(!el)return;var n=getQ().length,e=lsGet(EKEY);el.textContent=!mailOn()?T('Automatic email is off (add the email link below).'):(n?n+' '+T('email(s) waiting')+(e?' · '+e:''):T('All saved bore logs have been emailed ✓'));}
+window.addEventListener('online',function(){sendMails(false);});
+function mailTag(x){if(!mailOn()&&!x.mailed)return '';return '<span class="mail">'+(x.mailed?'✉️ '+T('emailed'):'⏳ '+T('email waiting'))+'</span>';}
+
+/* ---------------- PDF (same method as the Bill app: canvas pages -> JPEG -> PDF) ---------------- */
+var PW=1240,PH=1754,PM=70,PFONT='system-ui,"Segoe UI",Roboto,"Noto Sans Telugu",sans-serif',PG='#1B4D42';
+var ADDR='5-6 Putrela, Vissannapeta Mdl, NTR Dt, AP 521227 · Ph: 9866637165';
+function b64u8(b){var s=atob(b),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
+function u8b64(u){var s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);}
+function makePdf(pages){var W=595.28,H=841.89,enc=function(s){var u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u;};
+  var parts=[],len=0,offs=[];function add(u){if(typeof u==='string')u=enc(u);parts.push(u);len+=u.length;}
+  var n=pages.length,kids=[];add('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  function obj(id,body){offs[id]=len;add(id+' 0 obj\n');body();add('\nendobj\n');}
+  for(var i=0;i<n;i++)kids.push((3+i*3)+' 0 R');
+  obj(1,function(){add('<< /Type /Catalog /Pages 2 0 R >>');});
+  obj(2,function(){add('<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+n+' >>');});
+  pages.forEach(function(cv,i){var p=3+i*3,c=p+1,im=p+2,jp=b64u8(cv.toDataURL('image/jpeg',0.85).split(',')[1]),cs='q '+W+' 0 0 '+H+' 0 0 cm /Im0 Do Q';
+    obj(p,function(){add('<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources << /XObject << /Im0 '+im+' 0 R >> >> /Contents '+c+' 0 R >>');});
+    obj(c,function(){add('<< /Length '+cs.length+' >>\nstream\n'+cs+'\nendstream');});
+    obj(im,function(){add('<< /Type /XObject /Subtype /Image /Width '+cv.width+' /Height '+cv.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+jp.length+' >>\nstream\n');add(jp);add('\nendstream');});});
+  var total=3+n*3,xref=len,x='xref\n0 '+total+'\n0000000000 65535 f \n';for(var k=1;k<total;k++)x+=String(offs[k]).padStart(10,'0')+' 00000 n \n';
+  add(x+'trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+  var out=new Uint8Array(len),o=0;parts.forEach(function(u){out.set(u,o);o+=u.length;});return out;}
+function pFont(x,size,bold){x.font=(bold?'bold ':'')+size+'px '+PFONT;}
+function pText(x,t,X,Y,size,o){o=o||{};pFont(x,size,o.b);x.fillStyle=o.c||'#111';x.textAlign=o.al||'left';x.textBaseline='alphabetic';x.fillText(String(t==null?'':t),X,Y);}
+function pWrap(x,t,w,size,bold){pFont(x,size,bold);var words=String(t==null?'':t).split(/\s+/),lines=[],cur='';
+  words.forEach(function(wd){var tryS=cur?cur+' '+wd:wd;if(x.measureText(tryS).width<=w||!cur)cur=tryS;else{lines.push(cur);cur=wd;}});
+  if(cur)lines.push(cur);return lines.length?lines:[''];}
+function Doc(title,sub){this.title=title;this.sub=sub;this.pages=[];this.add();}
+Doc.prototype.add=function(){var cv=document.createElement('canvas');cv.width=PW;cv.height=PH;var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,PW,PH);
+  this.pages.push(cv);this.x=x;var first=this.pages.length===1;
+  x.fillStyle=PG;x.fillRect(0,0,PW,first?150:96);
+  pText(x,COMPANY,PM,first?62:58,first?36:28,{b:1,c:'#fff'});
+  if(first)pText(x,ADDR,PM,108,20,{c:'#dfe'});
+  pText(x,this.title,PW-PM,first?62:58,first?30:24,{b:1,c:'#fff',al:'right'});
+  if(first&&this.sub)pText(x,this.sub,PW-PM,108,20,{c:'#dfe',al:'right'});
+  this.y=first?200:140;};
+Doc.prototype.need=function(h){if(this.y+h>PH-100){this.add();return true;}return false;};
+Doc.prototype.kv=function(kv,cols){var x=this.x,self=this,cw=(PW-2*PM)/(cols||2);kv=kv.filter(function(r){return r[1]!==''&&r[1]!=null;});
+  for(var i=0;i<kv.length;i+=(cols||2)){self.need(56);for(var c=0;c<(cols||2);c++){var r=kv[i+c];if(!r)continue;var X=PM+c*cw;pText(x,r[0],X,self.y,19,{c:'#666'});pText(x,pWrap(x,r[1],cw-20,24,1)[0],X,self.y+30,24,{b:1});}self.y+=66;}};
+Doc.prototype.tiles=function(T4){var x=this.x,n=T4.length,gap=14,w=(PW-2*PM-gap*(n-1))/n;this.need(120);
+  T4.forEach(function(t,i){var X=PM+i*(w+gap);x.fillStyle=t[2]?'#FBE9E7':'#E8F1EE';x.fillRect(X,this.y,w,100);pText(x,t[0],X+w/2,this.y+36,19,{c:'#555',al:'center'});pText(x,t[1],X+w/2,this.y+80,30,{b:1,c:t[2]?'#B3261E':PG,al:'center'});},this);
+  this.y+=124;};
+Doc.prototype.h2=function(t){this.need(60);pText(this.x,t,PM,this.y+24,26,{b:1,c:PG});this.y+=44;};
+Doc.prototype.table=function(cols,rows,tot){var self=this,lh=29,fs=21,W=PW-2*PM,fixed=0,flex=null;
+  cols.forEach(function(c){if(c.w)fixed+=c.w;else flex=c;});if(flex)flex.w=W-fixed;
+  function head(){var x=self.x,X=PM;x.fillStyle=PG;x.fillRect(PM,self.y,W,46);cols.forEach(function(c){pText(x,c.h,c.al==='r'?X+c.w-10:X+10,self.y+31,19,{b:1,c:'#fff',al:c.al==='r'?'right':'left'});X+=c.w;});self.y+=46;}
+  self.need(46+lh+20);head();
+  rows.forEach(function(r,ri){var x=self.x,cells=cols.map(function(c,i){return pWrap(x,r.cells[i],c.w-20,fs,c.b);}),h=Math.max.apply(null,cells.map(function(l){return l.length;}))*lh+18;
+    if(self.need(h))head();x=self.x;
+    if(ri%2){x.fillStyle='#F4F8F6';x.fillRect(PM,self.y,W,h);}
+    var X=PM;cols.forEach(function(c,i){cells[i].forEach(function(line,li){pText(x,line,c.al==='r'?X+c.w-10:X+10,self.y+lh*(li+1)-2,fs,{b:c.b||(r.bold&&c.al==='r'),c:(c.color&&r.color)||'#111',al:c.al==='r'?'right':'left'});});X+=c.w;});
+    x.strokeStyle='#DDE5E1';x.beginPath();x.moveTo(PM,self.y+h);x.lineTo(PM+W,self.y+h);x.stroke();self.y+=h;});
+  if(tot){self.need(56);var x=self.x,X=PM;x.fillStyle='#E8F1EE';x.fillRect(PM,self.y,W,52);x.fillStyle=PG;x.fillRect(PM,self.y,W,3);
+    cols.forEach(function(c,i){if(tot[i]!==''&&tot[i]!=null)pText(x,tot[i],c.al==='r'?X+c.w-10:X+10,self.y+35,21,{b:1,al:c.al==='r'?'right':'left'});X+=c.w;});self.y+=66;}};
+Doc.prototype.note=function(t,c){this.need(40);pText(this.x,t,PM,this.y+22,19,{c:c||'#666'});this.y+=36;};
+Doc.prototype.finish=function(){var n=this.pages.length,gen=T('Generated')+' '+dmy(today())+' '+nowStr().slice(11);
+  this.pages.forEach(function(cv,i){var x=cv.getContext('2d');x.strokeStyle='#C9D6D1';x.beginPath();x.moveTo(PM,PH-70);x.lineTo(PW-PM,PH-70);x.stroke();
+    pText(x,COMPANY+' · '+T('Bore Log app'),PM,PH-40,17,{c:'#777'});pText(x,gen+' · '+T('Page')+' '+(i+1)+'/'+n,PW-PM,PH-40,17,{c:'#777',al:'right'});});
+  return makePdf(this.pages);};
+async function sharePdf(pdf,name){
+  if(window.AndroidPrinter&&typeof window.AndroidPrinter.sharePdf==='function'){window.AndroidPrinter.sharePdf(name,u8b64(pdf));return;}
+  var f=new File([pdf],name,{type:'application/pdf'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name});}catch(e){}return;}
+  var a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=name;document.body.appendChild(a);a.click();a.remove();toast(T('Saved')+' '+name);}
+function tkv(rows){return rows.map(function(r){return [T(r[0]),r[1]];});}
+function logPdf(l){var d=new Doc(T('BORE LOG'),l.id+' · '+dmy(l.date)),k=logKv(l);
+  d.kv(tkv(k.bore),3);
+  d.tiles([[T('Drilling depth'),L(l.depth,' ft')||'-'],[T('Casing depth'),L(l.cas,' ft')||'-'],[T('Rig km'),l.rigKm===''?'-':fmt(l.rigKm)],[T('Compressor hours'),l.cHrs===''?'-':hrsShort(l.cHrs)+' h']]);
+  d.h2(T('Hammers & bits'));
+  var hb=[[T('Drilling'),l.dh,l.db,L(l.depth,' ft')],[T('Casing'),l.ch,l.cb,L(l.cas,' ft')]];if(l.sup==='Yes')hb.push([T('Support casing'),l.sh,l.sb,L(l.supFt,' ft')]);
+  d.table([{h:T('Work'),w:260},{h:T('Hammer ID')},{h:T('Bit ID'),w:300},{h:T('Feet'),w:200,al:'r',b:1}],hb.map(function(r){return {cells:[r[0],r[1]||'-',r[2]||'-',r[3]||'-']};}));
+  d.h2(T('Diesel level after the bore (litres)'));
+  d.table([{h:T('Tank')},{h:T('Level now (L)'),w:220,al:'r',b:1},{h:T('Previous bore'),w:250},{h:T('Previous (L)'),w:180,al:'r'},{h:T('Used / filled'),w:260,al:'r'}],DSRC.map(function(x){var c=lvlChg(l,x[0]);return {cells:[T(x[1]),hasV(l[x[0]])?fmt(num(l[x[0]])):'-',c?c.prev.id:'-',c?fmt(num(c.prev[x[0]])):'-',c?chgTxt(c):'-']};}));
+  if(l.cHrs!==''||l.cStart||l.cEnd){d.h2(T('Compressor'));d.kv(tkv(k.comp),3);}
+  d.h2(T('Trucks: drivers & odometer'));
+  d.table([{h:T('Vehicle'),w:200},{h:T('Driver(s)'),w:220},{h:T('Odometer'),w:160,al:'r'},{h:T('Previous bore')},{h:T('Previous odometer'),w:180,al:'r'},{h:'km',w:120,al:'r',b:1}],
+    [['Rig truck','oRig','rigPrev','rigKm','rDrv'],['Support truck','oSup','supPrev','supKm','sDrv']].map(function(r){var p=l[r[2]]?logById(l[r[2]]):null;return {cells:[T(r[0]),l[r[4]]||'-',l[r[1]]===''?'-':fmt(num(l[r[1]])),p?p.id+' · '+dmy(p.date):'-',p?fmt(num(p[r[1]])):'-',l[r[3]]===''?'-':fmt(l[r[3]])]};}));
+  if(mapUrl(l)){d.h2(T('GPS location'));d.kv([[T('Latitude, longitude'),l.lat+', '+l.lng],[T('Accuracy'),l.acc!==''&&l.acc!=null?'± '+Math.round(l.acc)+' m':''],[T('Taken at'),l.gpsAt]],3);d.note(mapUrl(l),PG);}
+  var fx=k.flex.filter(function(r){return r[1]!==''&&r[1]!=null;});if(fx.length){d.h2(T('More details'));d.kv(fx.map(function(r){return [T(r[0]),r[1]];}),3);}
+  return d.finish();}
+function pdfName(l){return 'Bore-Log_'+l.id+'_'+dmy(l.date)+'.pdf';}
+
+/* ---------------- Navigation ---------------- */
+var VIEW='entry';
+function go(v){VIEW=v;['entry','hist','diesel','casing','set'].forEach(function(x){$('view-'+x).classList.toggle('hidden',x!==v);});
+  document.querySelectorAll('#tabrow button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===v);});
+  $('btnSet').classList.toggle('on',v==='set');window.scrollTo(0,0);renderAll();}
+$('tabrow').addEventListener('click',function(ev){var b=ev.target.closest('button');if(b)go(b.getAttribute('data-tab'));});
+$('btnSet').addEventListener('click',function(){go(VIEW==='set'?'entry':'set');});
+$('btnLang').addEventListener('click',function(){LANG=LANG==='te'?'en':'te';lsSet(LKEY,LANG);applyLang();go(VIEW);});
+function applyLang(){document.documentElement.lang=LANG==='te'?'te':'en';
+  document.querySelectorAll('[data-t]').forEach(function(el){el.textContent=T(el.getAttribute('data-t'));});
+  document.querySelectorAll('[data-tp]').forEach(function(el){el.placeholder=T(el.getAttribute('data-tp'));});
+  $('btnLang').textContent=LANG==='te'?'English':'తెలుగు';drawRes();drawSup();drawFilt();drawChips();drawFlex(curFlexVals());calc();}
+
+/* ---------------- Entry form ---------------- */
+var EDIT=null,SUP='No',FILT='No',RES='',GPS={lat:'',lng:'',acc:'',at:''};
+function drawRes(){var f=RES==='Fail';$('lCasSplit').classList.toggle('hidden',f);$('lCasInfo').classList.toggle('hidden',f);$('lCasL').textContent=T(f?'Casing drilling ft (failed bore)':'Total casing ft');$('lRes').innerHTML=[['Pass','✅ '],['Fail','❌ ']].map(function(c){return '<button type="button" data-v="'+c[0]+'" class="'+(c[0]===RES?'on':'')+'">'+c[1]+esc(T(c[0]))+'</button>';}).join('');}
+$('lRes').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;RES=b.getAttribute('data-v');drawRes();calc();});
+function drawFilt(){$('lFilt').innerHTML=['No','Yes'].map(function(c){return '<button type="button" data-v="'+c+'" class="'+(c===FILT?'on':'')+'">'+esc(T(c))+'</button>';}).join('');$('lFiltW').classList.toggle('hidden',FILT!=='Yes');}
+$('lFilt').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;FILT=b.getAttribute('data-v');drawFilt();if(FILT==='Yes')$('lFiltN').focus();});
+function drawSup(){$('lSup').innerHTML=['No','Yes'].map(function(c){return '<button type="button" data-v="'+c+'" class="'+(c===SUP?'on':'')+'">'+esc(T(c))+'</button>';}).join('');$('lSupW').classList.toggle('hidden',SUP!=='Yes');$('lSupHB').classList.toggle('hidden',SUP!=='Yes');}
+$('lSup').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;SUP=b.getAttribute('data-v');drawSup();});
+function fillLists(){$('hamL').innerHTML=splitList(SH.hammers).map(function(x){return '<option value="'+esc(x)+'">';}).join('');$('bitL').innerHTML=splitList(SH.bits).map(function(x){return '<option value="'+esc(x)+'">';}).join('');}
+function curFlexVals(){var o={};document.querySelectorAll('#lFlex [data-fl]').forEach(function(el){o[el.getAttribute('data-fl')]=el.value;});return o;}
+function drawFlex(vals){vals=vals||{};var defs=flexDefs(),labels=defs.map(function(f){return f.label;});
+  Object.keys(vals).forEach(function(k){if(labels.indexOf(k)<0&&String(vals[k]).trim()!=='')defs.push({label:k,type:'text',opts:[],old:1});});
+  $('lFlex').innerHTML=defs.map(function(f,i){var v=vals[f.label]==null?'':String(vals[f.label]),a=' data-fl="'+esc(f.label)+'" id="fx'+i+'"',inp;
+    if(f.type==='number')inp='<input'+a+' type="number" inputmode="decimal" step="any" value="'+esc(v)+'">';
+    else if(f.type==='date')inp='<input'+a+' type="date" value="'+esc(v)+'">';
+    else if(f.type==='list'||f.type==='yesno'){var o=f.type==='yesno'?['Yes','No']:f.opts.slice();if(v&&o.indexOf(v)<0)o.push(v);inp='<select'+a+'><option value=""></option>'+o.map(function(x){return '<option value="'+esc(x)+'"'+(x===v?' selected':'')+'>'+esc(T(x))+'</option>';}).join('')+'</select>';}
+    else inp='<input'+a+' autocomplete="off" value="'+esc(v)+'">';
+    return '<div class="f"><label for="fx'+i+'">'+esc(T(f.label))+(f.old?' <small>('+esc(T('no longer in settings'))+')</small>':'')+'</label>'+inp+'</div>';}).join('')||'<div class="hint">'+esc(T('No extra fields set up. Add them in the “Bore Log Settings” tab of the Google Sheet (flex1 … flex15).'))+'</div>';}
+/* tap-to-select names (several allowed): drillers and drivers come only from the Employees app (via the Google Sheet) */
+var CHIPS={lDriller:'drillers',lRDrv:'drivers',lSDrv:'drivers'};
+function selOf(id){return splitList($(id).value);}
+function drawChips(){Object.keys(CHIPS).forEach(function(id){var sel=selOf(id),names=splitList(SH[CHIPS[id]]);sel.forEach(function(n){if(names.indexOf(n)<0)names.push(n);});
+  $(id+'C').innerHTML=names.length?names.map(function(n){return '<button type="button" data-n="'+esc(n)+'" class="'+(sel.indexOf(n)>=0?'on':'')+'">'+(sel.indexOf(n)>=0?'✓ ':'')+esc(n)+'</button>';}).join(''):'<span class="hint">'+esc(T(id==='lDriller'?'No drillers yet – in the Employees app add them with Work = Driller.':'No drivers yet – in the Employees app add them with Work = Driver.'))+'</span>';});}
+Object.keys(CHIPS).forEach(function(id){
+  $(id+'C').addEventListener('click',function(ev){var b=ev.target.closest('button[data-n]');if(!b)return;var n=b.getAttribute('data-n'),sel=selOf(id),i=sel.indexOf(n);if(i>=0)sel.splice(i,1);else sel.push(n);$(id).value=sel.join(', ');drawChips();});
+});
+function lastLog(){var b=null;db.logs.forEach(function(l){if(!b||tkey(l)>tkey(b))b=l;});return b;}
+function setV(id,v){$(id).value=v==null?'':v;}
+function newLog(){EDIT=null;SUP='No';FILT='No';RES='';GPS={lat:'',lng:'',acc:'',at:''};
+  ['lBore','lJob','lCust','lPhone','lVil','lDepth','lRods','lCas','lCasCo','lCasCu','lSupFt','lFiltN','lDRig','lDSup','lDTank','lCS','lCE','lCHIn','lORig','lOSup','lNote'].forEach(function(id){setV(id,'');});
+  setV('lDate',today());setV('lTime',hhmm());
+  var p=lastLog();['dh','db','ch','cb','sh','sb'].forEach(function(f){setV('l'+f.toUpperCase(),p?p[f]:'');});var keep=function(v,k){var ok=splitList(SH[k]);return splitList(v).filter(function(n){return ok.indexOf(n)>=0;}).join(', ');};setV('lDriller',p?keep(p.driller,'drillers'):'');setV('lRDrv',p?keep(p.rDrv,'drivers'):'');setV('lSDrv',p?keep(p.sDrv,'drivers'):'');
+  $('lEditing').classList.add('hidden');$('lSave').textContent=T('Save bore log');$('lErr').textContent='';
+  drawRes();drawSup();drawFilt();drawChips();drawFlex({});setV('lJob',nextJob($('lDate').value));autoId();calc();
+  GPSERR='';clearTimeout(GPSRETRY);gpsInfo();getGps();}
+function autoId(){var j=$('lJob').value;if(!j||!(parseInt(j,10)>0))return;var id=makeBoreId($('lDate').value,j);if(!id)return;setV('lBore',id);calc();}
+function nextJob(date){var m=0,dc=devC();db.logs.forEach(function(l){if(l.date===date&&l.id!==EDIT){var x=/-([A-Z]*)(\d+)$/.exec(l.id||'');if(x&&x[1]===dc)m=Math.max(m,+x[2]);}});return m+1;}
+function jobOf(id){var m=/-[A-Z]*(\d+)$/.exec(String(id||''));return m?m[1]:'';}
+$('lJob').addEventListener('input',autoId);$('lDate').addEventListener('change',autoId);
+$('lBore').addEventListener('change',function(){this.value=normId(this.value);setV('lJob',jobOf(this.value));calc();});
+$('lBore').addEventListener('input',calc);
+$('lCSx').addEventListener('click',function(){setV('lCS','');calc();});
+$('lCEx').addEventListener('click',function(){setV('lCE','');calc();});
+['lCas','lCasCo','lCasCu','lCHIn','lDate','lTime','lDepth','lDRig','lDSup','lDTank','lCS','lCE','lORig','lOSup'].forEach(function(id){$(id).addEventListener('input',calc);$(id).addEventListener('change',calc);});
+function readForm(){var fx={};var cv=curFlexVals();Object.keys(cv).forEach(function(k){if(String(cv[k]).trim()!=='')fx[k]=String(cv[k]).trim();});
+  var l={id:normId($('lBore').value),res:RES,driller:$('lDriller').value.trim(),date:$('lDate').value,time:$('lTime').value,cust:$('lCust').value.trim(),phone:$('lPhone').value.replace(/[^\d+]/g,''),vil:$('lVil').value.trim(),depth:nv($('lDepth').value),rods:nv($('lRods').value),cas:nv($('lCas').value),casCo:RES==='Fail'?'':nv($('lCasCo').value),casCu:RES==='Fail'?'':nv($('lCasCu').value),
+    dh:$('lDH').value.trim().toUpperCase(),db:$('lDB').value.trim().toUpperCase(),ch:$('lCH').value.trim().toUpperCase(),cb:$('lCB').value.trim().toUpperCase(),sup:SUP,supFt:SUP==='Yes'?nv($('lSupFt').value):'',filt:FILT,filtPipes:FILT==='Yes'?nv($('lFiltN').value):'',sh:SUP==='Yes'?$('lSH').value.trim().toUpperCase():'',sb:SUP==='Yes'?$('lSB').value.trim().toUpperCase():'',
+    dRig:nv($('lDRig').value),dSup:nv($('lDSup').value),dTank:nv($('lDTank').value),cStart:$('lCS').value,cEnd:$('lCE').value,
+    rDrv:$('lRDrv').value.trim(),sDrv:$('lSDrv').value.trim(),oRig:nv($('lORig').value),oSup:nv($('lOSup').value),lat:GPS.lat,lng:GPS.lng,acc:GPS.acc,gpsAt:GPS.at,flex:fx,note:$('lNote').value.trim()};
+  var h=compHrs(l.cStart,l.cEnd);l.cHrs=h==null?((l.cStart||l.cEnd)?'':nv($('lCHIn').value)):r2(h);if(l.cHrs!==''&&!(l.cHrs>0))l.cHrs='';if(EDIT){var o=logById(EDIT);if(o)l.created=o.created;}return l;}
+function kmLine(l,f,name){var k=kmOf(l,f);if(!(num(l[f])>0))return k.prev?'<div class="hint">'+esc(T(name))+': '+esc(T('previous bore'))+' '+esc(k.prev.id)+' ('+esc(dmy(k.prev.date))+') '+esc(T('odometer'))+' '+fmt(num(k.prev[f]))+'</div>':'';
+  if(!k.prev)return '<div class="tot"><span>'+esc(T(name))+'</span><b>'+esc(T('first reading'))+'</b></div>';
+  return '<div class="tot"><span>'+esc(T(name))+' <small style="display:block;color:var(--mu);font-size:12px">'+esc(T('since'))+' '+esc(k.prev.id)+' ('+esc(dmy(k.prev.date))+') · '+fmt(num(k.prev[f]))+' → '+fmt(num(l[f]))+'</small></span><b class="'+(k.km<0?'due':'')+'">'+fmt(k.km)+' km</b></div>'+(k.km<0?'<div class="hint" style="color:var(--bad)">'+esc(T('Lower than the previous bore – please check the odometer.'))+'</div>':'');}
+function calc(){var l=readForm();if(!l.created)l.created='~';var cs=r2(num(l.casCo)+num(l.casCu));$('lCasInfo').textContent=(hasV(l.cas)&&(hasV(l.casCo)||hasV(l.casCu))&&cs!==r2(num(l.cas)))?'ℹ '+T('Company + customer casing')+' = '+fmt(cs)+' ft · '+T('total casing')+' = '+fmt(num(l.cas))+' ft':'';
+  $('lDLvl').innerHTML=DSRC.map(function(x){var c=lvlChg(l,x[0]),p=prevLvl(l,x[0]);if(c)return '<div class="tot"><span>'+esc(T(x[1]))+' <small style="display:block;color:var(--mu);font-size:12px">'+esc(T('since'))+' '+esc(c.prev.id)+' · '+fmt(num(c.prev[x[0]]))+' → '+fmt(num(l[x[0]]))+' L</small></span><b class="'+(c.used<0?'due':'')+'">'+chgTxt(c)+'</b></div>';
+    return p?'<div class="hint">'+esc(T(x[1]))+': '+esc(T('previous bore'))+' '+esc(p.id)+' · '+fmt(num(p[x[0]]))+' L</div>':'';}).join('');
+  $('lCHrs').textContent=l.cHrs===''?((l.cStart||l.cEnd)?T('enter both times'):'–'):hrsTxt(l.cHrs);var bt=!!(l.cStart&&l.cEnd),ci=$('lCHIn');ci.readOnly=bt;if(bt)ci.value=hrsShort(l.cHrs);else if(ci.dataset.auto==='1'&&!(l.cStart||l.cEnd))ci.value='';ci.dataset.auto=bt?'1':'';
+  $('lKm').innerHTML=kmLine(l,'oRig','Rig truck km from previous bore')+kmLine(l,'oSup','Support truck km from previous bore');
+  var id=l.id,msg='';if(id){var ex=logById(id);if(ex&&ex.id!==EDIT)msg='⚠ '+T('This Bore ID already has a bore log.');else if(!idOk(id))msg='⚠ '+T('This does not look like a Bill app Bore ID (BW-26Dec18-A1).');}
+  $('lIdInfo').textContent=msg;}
+/* GPS: Android app uses the phone's GPS through the app; iPhone / browser use the browser location */
+var GPSBUSY=false,GPSERR='',GPSRETRY=null;
+function gpsInfo(){var el=$('lGpsInfo');if(!el)return;
+  if(GPS.lat!==''&&GPS.lat!=null){el.innerHTML='📍 <b>'+esc(GPS.lat+', '+GPS.lng)+'</b>'+(GPS.acc!==''&&GPS.acc!=null?' · ± '+Math.round(GPS.acc)+' m':'')+(GPS.at?' · '+esc(GPS.at):'')+' · <a href="#" id="lMapA">🗺 '+esc(T('Open in Maps'))+'</a>';
+    var a=$('lMapA');if(a)a.addEventListener('click',function(e){e.preventDefault();openUrl(mapUrl(GPS));});return;}
+  el.textContent=GPSBUSY?'📡 '+T('Getting location…'):(GPSERR?'⚠ '+T('GPS not found:')+' '+GPSERR+' – '+T('trying again'):'–');}
+function gpsDone(lat,lng,acc,err){GPSBUSY=false;
+  if(err||lat==null||lat===''){GPSERR=err||'?';gpsInfo();clearTimeout(GPSRETRY);GPSRETRY=setTimeout(function(){if(GPS.lat===''||GPS.lat==null)getGps();},30000);return;}
+  GPSERR='';GPS={lat:Math.round(lat*1e6)/1e6,lng:Math.round(lng*1e6)/1e6,acc:acc==null||acc===''?'':Math.round(acc),at:nowStr()};gpsInfo();if(/GPS/.test($('lErr').textContent))$('lErr').textContent='';}
+function getGps(){if(GPSBUSY)return;GPSBUSY=true;gpsInfo();
+  if(window.AndroidPrinter&&typeof window.AndroidPrinter.getLocation==='function'){window.onGpsResult=function(lat,lng,acc,err){gpsDone(lat,lng,acc,err);};try{window.AndroidPrinter.getLocation();}catch(e){gpsDone(null,null,null,String(e));}return;}
+  if(!navigator.geolocation){gpsDone(null,null,null,T('not available on this phone'));return;}
+  navigator.geolocation.getCurrentPosition(function(p){gpsDone(p.coords.latitude,p.coords.longitude,p.coords.accuracy,'');},function(e){gpsDone(null,null,null,(e&&e.message)||T('permission not given'));},{enableHighAccuracy:true,timeout:25000,maximumAge:60000});}
+$('lNew').addEventListener('click',function(){newLog();window.scrollTo(0,0);});
+function editLog(id){var l=logById(id);if(!l)return;clearTimeout(GPSRETRY);GPSERR='';EDIT=id;RES=l.res||'';SUP=l.sup==='Yes'?'Yes':'No';FILT=l.filt==='Yes'?'Yes':'No';setV('lFiltN',l.filtPipes);GPS={lat:l.lat,lng:l.lng,acc:l.acc,at:l.gpsAt};
+  setV('lBore',l.id);setV('lDriller',l.driller);setV('lDate',l.date);setV('lTime',l.time);setV('lJob',jobOf(l.id));setV('lCust',l.cust);setV('lPhone',l.phone);setV('lVil',l.vil);setV('lDepth',l.depth);setV('lRods',l.rods);setV('lCas',l.cas);setV('lCasCo',l.casCo);setV('lCasCu',l.casCu);
+  setV('lDH',l.dh);setV('lDB',l.db);setV('lCH',l.ch);setV('lCB',l.cb);setV('lSupFt',l.supFt);setV('lSH',l.sh);setV('lSB',l.sb);
+  setV('lDRig',l.dRig);setV('lDSup',l.dSup);setV('lDTank',l.dTank);setV('lCS',l.cStart);setV('lCE',l.cEnd);setV('lCHIn',l.cHrs===''?'':hrsShort(l.cHrs));$('lCHIn').dataset.auto=(l.cStart&&l.cEnd)?'1':'';setV('lRDrv',l.rDrv);setV('lSDrv',l.sDrv);setV('lORig',l.oRig);setV('lOSup',l.oSup);
+  setV('lNote',l.note);
+  $('lEditing').innerHTML='✏️ '+esc(T('Updating'))+' <b>'+esc(l.id)+'</b> · '+esc(dmy(l.date))+' — '+esc(T('tap “+ New bore log” to cancel'));$('lEditing').classList.remove('hidden');
+  $('lSave').textContent=T('Update bore log');$('lErr').textContent='';
+  drawRes();drawSup();drawFilt();drawChips();drawFlex(l.flex||{});if(!hasV(l.lat))getGps();go('entry');gpsInfo();calc();}
+$('lSave').addEventListener('click',function(){var l=readForm(),e=[];
+  if(!l.driller)e.push(T('Choose the driller(s)'));if(!l.res)e.push(T('Choose Pass or Fail'));if(!hasV(l.lat)||!hasV(l.lng)){e.push(GPSBUSY?T('Waiting for the GPS location – try again in a moment'):T('GPS location is needed – turn on Location (GPS) and allow it for this app'));if(!GPSBUSY){clearTimeout(GPSRETRY);getGps();}}if(l.filt==='Yes'&&!(num(l.filtPipes)>0))e.push(T('Enter the number of filter pipes'));if(!l.id)e.push(T('Enter the job no.'));if(!l.date)e.push(T('Date is needed'));if(!(num(l.depth)>0))e.push(T('Drilling depth is needed'));
+  if((l.cStart&&!l.cEnd)||(!l.cStart&&l.cEnd))e.push(T('Enter both compressor times or clear them'));else if(l.cHrs===''||!(l.cHrs>0))e.push(T('Enter compressor start and end time, or the total hours'));
+  if(e.length){$('lErr').textContent=e.join(' · ');return;}$('lErr').textContent='';
+  if(!idOk(l.id)&&!confirm(l.id+'\n'+T('This does not look like a Bill app Bore ID (BW-26Dec18-A1).')+'\n'+T('Save anyway?')))return;
+  var ex=logById(l.id);if(ex&&ex.id!==EDIT&&!confirm(l.id+' '+T('already has a bore log. Replace it?')))return;
+  var upd=!!EDIT||!!ex,now=nowStr(),before=flatKv(ex||(EDIT?logById(EDIT):null)),kmB={};db.logs.forEach(function(x){kmB[x.id]=String(x.rigKm)+'|'+String(x.supKm);});
+  if(EDIT&&EDIT!==l.id){var old=logById(EDIT);if(old){db.logs=db.logs.filter(function(x){return x.id!==EDIT;});queueDel(old,'Bore ID changed to '+l.id);}}
+  if(ex)db.logs=db.logs.filter(function(x){return x.id!==l.id;});
+  l.created=(ex&&ex.created)||l.created||now;l.savedAt=now;l.dev=(window.AndroidPrinter?'Android':'iPhone')+(devC()?' '+devC():'');
+  db.logs.push(l);recalcKm();persist();queueLog(logById(l.id),upd,upd?diffKv(before,flatKv(logById(l.id))):null);syncLogs(db.logs.filter(function(x){return x.id!==l.id&&kmB[x.id]!==undefined&&kmB[x.id]!==String(x.rigKm)+'|'+String(x.supKm);}));
+  toast((upd?T('Updated'):T('Saved'))+' '+l.id+' ✓');HOPEN=l.id;newLog();go('hist');});
+
+
+
+/* customer from phone contacts (Android app only) */
+if(window.AndroidPrinter&&typeof window.AndroidPrinter.pickContact==='function'){$('lPick').classList.remove('hidden');
+  $('lPick').addEventListener('click',function(){window.AndroidPrinter.pickContact();});
+  window.onContactPicked=function(name,phone){if(name&&!$('lCust').value.trim())setV('lCust',name);if(phone){var d=String(phone).replace(/[^\d]/g,'');if(d.length>10)d=d.slice(-10);setV('lPhone',d);}calc();};}
+
+/* ================= DIESEL LOG (fills) & CASING LOG (company casing pipes loaded) ================= */
+var FCOLS=['Fill ID','Date','Time','Tank','Litres','Rate','Amount','Vendor','Odometer','Filled By','Note','Saved At','Phone'];
+var CCOLS=['Load ID','Date','Time','Loaded From','Customer','Pipe Size','Pipes','Feet per Pipe','Total ft','Vendor','Loaded By','Note','Saved At','Phone'];
+var TANKN={dRig:'Rig truck',dSup:'Support truck',dTank:'Storage tank'};
+function tankKey(n){for(var k in TANKN)if(TANKN[k]===n||k===n)return k;return 'dRig';}
+function fillRows(L){return [FCOLS].concat(L.map(function(f){return [f.id,f.date,f.time,TANKN[f.tank]||f.tank,f.lit,f.rate,f.amt,f.ven,f.odo,f.by,f.note,f.savedAt,f.dev||''];}));}
+function loadRows(L){return [CCOLS].concat(L.map(function(c){return [c.id,c.date,c.time,c.src||'Company',c.cust||'',c.size,c.pipes,c.pft,cFt(c),c.ven,c.by,c.note,c.savedAt,c.dev||''];}));}
+function fillFromRow(r){return {id:r['Fill ID'],date:String(r['Date']||'').slice(0,10),time:r['Time']||'',tank:tankKey(r['Tank']),lit:nv(r['Litres']),rate:nv(r['Rate']),amt:nv(r['Amount']),ven:r['Vendor']||'',odo:nv(r['Odometer']),by:r['Filled By']||'',note:r['Note']||'',savedAt:r['Saved At']||'',dev:r['Phone']||'',mailed:'Google Sheet'};}
+function loadFromRow(r){return {id:r['Load ID'],date:String(r['Date']||'').slice(0,10),time:r['Time']||'',src:r['Loaded From']||'Company',cust:r['Customer']||'',size:r['Pipe Size']||'',pipes:nv(r['Pipes']),pft:nv(r['Feet per Pipe']),ven:r['Vendor']||'',by:r['Loaded By']||'',note:r['Note']||'',savedAt:r['Saved At']||'',dev:r['Phone']||'',mailed:'Google Sheet'};}
+function cFt(c){return r2(num(c.pipes)*num(c.pft));}
+function pipeFt(){var v=num(SH.pipeFt);return v>0?v:20;}
+function sizes(){var s=splitList(SH.casingSizes);return s.length?s:['7 inch','10 inch'];}
+function idPre(p,date){var d=String(date||today()).split('-');return p+'-'+d[0].slice(2)+MON[+d[1]-1]+d[2]+'-';}
+function nextIdIn(list,pre){var m=0;list.forEach(function(x){if(String(x.id).indexOf(pre)===0){var n=parseInt(String(x.id).slice(pre.length),10);if(n>m)m=n;}});return pre+(m+1);}
+function byKeyDesc(a,b){var x=kt(a)+a.id,y=kt(b)+b.id;return x<y?1:x>y?-1:0;}
+function monOpts(sel,list){var ms={};list.forEach(function(x){if(x.date)ms[x.date.slice(0,7)]=1;});var cur=$(sel).value,k=Object.keys(ms).sort().reverse();
+  $(sel).innerHTML='<option value="">'+esc(T('All months'))+'</option>'+k.map(function(m){return '<option value="'+m+'">'+esc(monTxt(m))+'</option>';}).join('');
+  if(cur&&k.indexOf(cur)>=0)$(sel).value=cur;else if(!$(sel).dataset.init){$(sel).dataset.init='1';$(sel).value=k.indexOf(today().slice(0,7))>=0?today().slice(0,7):'';}}
+function venList(){var v={};db.fills.concat(db.loads).forEach(function(x){if(x.ven)v[x.ven]=1;});$('venL').innerHTML=Object.keys(v).sort().map(function(x){return '<option value="'+esc(x)+'">';}).join('');}
+/* one-choice name buttons (drivers) */
+function nameChips(id,key){var sel=$(id).value,names=splitList(SH[key]);if(sel&&names.indexOf(sel)<0)names.push(sel);
+  $(id+'C').innerHTML=names.length?names.map(function(n){return '<button type="button" data-n="'+esc(n)+'" class="'+(n===sel?'on':'')+'">'+esc(n)+'</button>';}).join(''):'<span class="hint">'+esc(T('No drivers yet – in the Employees app add them with Work = Driver.'))+'</span>';}
+['fBy','cBy'].forEach(function(id){$(id+'C').addEventListener('click',function(ev){var b=ev.target.closest('button[data-n]');if(!b)return;var n=b.getAttribute('data-n');$(id).value=$(id).value===n?'':n;nameChips(id,'drivers');});});
+function seg1(id,list,cur,lab){$(id).innerHTML=list.map(function(c){return '<button type="button" data-v="'+esc(c)+'" class="'+(c===cur?'on':'')+'">'+esc(lab?lab(c):T(c))+'</button>';}).join('');}
+
+/* ---------- Diesel fills ---------- */
+var FEDIT=null,FTANK='dRig';
+function drawFTank(){seg1('fTank',Object.keys(TANKN),FTANK,function(k){return T(TANKN[k]);});$('fOdo').closest('.f').classList.toggle('hidden',FTANK==='dTank');}
+$('fTank').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;FTANK=b.getAttribute('data-v');drawFTank();});
+function newFill(){FEDIT=null;FTANK='dRig';['fLit','fOdo','fRate','fAmt','fVen','fBy','fNote'].forEach(function(i){setV(i,'');});setV('fDate',today());setV('fTime',hhmm());
+  $('fEditing').classList.add('hidden');$('fSave').textContent=T('Save diesel fill');$('fErr').textContent='';drawFTank();nameChips('fBy','drivers');}
+$('fNew').addEventListener('click',function(){newFill();window.scrollTo(0,0);});
+['fLit','fRate'].forEach(function(i){$(i).addEventListener('input',function(){var l=num($('fLit').value),r=num($('fRate').value);if(l>0&&r>0)setV('fAmt',r2(l*r));});});
+function editFill(id){var f=null;db.fills.forEach(function(x){if(x.id===id)f=x;});if(!f)return;FEDIT=id;FTANK=f.tank;
+  setV('fDate',f.date);setV('fTime',f.time);setV('fLit',f.lit);setV('fOdo',f.odo);setV('fRate',f.rate);setV('fAmt',f.amt);setV('fVen',f.ven);setV('fBy',f.by);setV('fNote',f.note);
+  $('fEditing').innerHTML='✏️ '+esc(T('Updating'))+' <b>'+esc(f.id)+'</b> — '+esc(T('tap “+ New diesel fill” to cancel'));$('fEditing').classList.remove('hidden');
+  $('fSave').textContent=T('Update diesel fill');$('fErr').textContent='';drawFTank();nameChips('fBy','drivers');window.scrollTo(0,0);}
+function fillSubject(f,tag){return (tag||'DIESEL FILL')+' | '+f.id+' | '+dmy(f.date)+' '+f.time+' | '+TANKN[f.tank]+' '+fmt(num(f.lit))+' L'+(hasV(f.amt)?' | ₹'+fmt(num(f.amt)):'')+(f.ven?' | '+clean(f.ven):'')+(f.by?' | '+clean(f.by):'');}
+function fillKv(f){return [['Fill ID',f.id],['Date',dmy(f.date)+' '+f.time],['Filled into',TANKN[f.tank]],['Litres filled',fmt(num(f.lit))+' L'],['Odometer (km)',hasV(f.odo)?fmt(num(f.odo)):''],['Rate ₹/L',hasV(f.rate)?fmt(num(f.rate)):''],['Amount ₹',hasV(f.amt)?fmt(num(f.amt)):''],['Vendor / bunk',f.ven],['Filled by',f.by],['Note',f.note]];}
+$('fSave').addEventListener('click',function(){var e=[],f={date:$('fDate').value,time:$('fTime').value,tank:FTANK,lit:nv($('fLit').value),odo:FTANK==='dTank'?'':nv($('fOdo').value),rate:nv($('fRate').value),amt:nv($('fAmt').value),ven:$('fVen').value.trim(),by:$('fBy').value,note:$('fNote').value.trim()};
+  if(!f.date)e.push(T('Date is needed'));if(!f.time)e.push(T('Time is needed'));if(!(num(f.lit)>0))e.push(T('Enter the litres filled'));
+  if(e.length){$('fErr').textContent=e.join(' · ');return;}
+  var now=nowStr(),upd=!!FEDIT;f.dev=(window.AndroidPrinter?'Android':'iPhone')+(devC()?' '+devC():'');f.savedAt=now;
+  var fb=null;if(FEDIT){db.fills.forEach(function(x){if(x.id===FEDIT)fb=x;});f.id=FEDIT;db.fills=db.fills.filter(function(x){return x.id!==FEDIT;});}else f.id=nextIdIn(db.fills,idPre('DF',f.date));
+  db.fills.push(f);persist();
+  var fch=upd?diffKv(fillKv(fb),fillKv(f)):null;queue({kind:'fill',id:f.id,subject:fillSubject(f,upd?'DIESEL FILL UPDATED':'')+(upd?' | '+(fch.length?fch.length+' change(s)':'no changes'):''),body:chgText(fch)+[COMPANY].concat(fillKv(f).filter(function(r){return hasV(r[1]);}).map(function(r){return r[0]+': '+r[1];})).join('\n'),html:wrap('Diesel fill '+f.id,chgHtml(fch)+kvTable(fillKv(f))),csv:toCsv(fillRows([f])),csvName:f.id+'.csv'});
+  toast((upd?T('Updated'):T('Saved'))+' '+f.id+' ✓');newFill();renderDiesel();});
+/* litres used per tank from the bore logs (previous level + filled − level now) */
+function usedIn(mon){var u={dRig:0,dSup:0,dTank:0};db.logs.forEach(function(l){if(mon&&String(l.date).slice(0,7)!==mon)return;DSRC.forEach(function(x){var c=lvlChg(l,x[0]);if(c&&c.used>0)u[x[0]]+=c.used;});});return u;}
+function renderDiesel(){venList();monOpts('fMon',db.fills.concat(db.logs));var m=$('fMon').value,L2=db.fills.filter(function(f){return !m||String(f.date).slice(0,7)===m;}).sort(byKeyDesc);
+  var t={dRig:0,dSup:0,dTank:0},amt=0;L2.forEach(function(f){t[f.tank]=(t[f.tank]||0)+num(f.lit);amt+=num(f.amt);});var u=usedIn(m);
+  $('fTiles').innerHTML=tileH(T('Fills'),L2.length)+tileH(T('Litres filled'),fmt(t.dRig+t.dSup+t.dTank))+tileH(T('Amount ₹'),fmt(amt))+
+    Object.keys(TANKN).map(function(k){return tileH(T(TANKN[k])+' · '+T('filled'),fmt(t[k])+' L');}).join('')+Object.keys(TANKN).map(function(k){return tileH(T(TANKN[k])+' · '+T('used'),fmt(u[k])+' L');}).join('');
+  if(!L2.length){$('fList').innerHTML='<div class="empty">'+esc(T('No diesel fills yet.'))+'</div>';return;}
+  var out='',last='';L2.forEach(function(f){if(f.date!==last){last=f.date;out+='<div class="hdate">'+esc(dmy(f.date))+'</div>';}
+    out+='<details class="ent"><summary><span><b>⛽ '+esc(T(TANKN[f.tank]))+' · '+fmt(num(f.lit))+' L</b><small>'+esc([f.time,f.id,f.ven,f.by].filter(Boolean).join(' · '))+'</small></span><span style="text-align:end">'+(hasV(f.amt)?'<b>₹'+fmt(num(f.amt))+'</b><br>':'')+mailTag(f)+'</span></summary><div class="entbody">'+
+      fillKv(f).map(function(r){return row2(T(r[0]),r[1]);}).join('')+'<div class="hacts"><span class="mail">'+esc(T('Saved'))+' '+esc(f.savedAt||'')+'</span><span class="sp"><button class="btn sm alt" data-fe="'+esc(f.id)+'" type="button">✏️ '+esc(T('Update'))+'</button><button class="btn sm del" data-fd="'+esc(f.id)+'" type="button">🗑</button></span></div></div></details>';});
+  $('fList').innerHTML=out;}
+$('fMon').addEventListener('change',renderDiesel);
+$('fList').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var e=b.getAttribute('data-fe'),d=b.getAttribute('data-fd');
+  if(e)editFill(e);else if(d){var f=null;db.fills.forEach(function(x){if(x.id===d)f=x;});if(!f||!confirm(T('Delete')+' '+d+'?'))return;db.fills=db.fills.filter(function(x){return x.id!==d;});persist();
+    queue({kind:'fill',id:d,del:true,subject:fillSubject(f,'DIESEL FILL DELETED'),body:fillKv(f).map(function(r){return r[0]+': '+r[1];}).join('\n'),html:wrap('Diesel fill DELETED '+d,kvTable(fillKv(f))),csv:toCsv(fillRows([f])),csvName:d+' (deleted).csv'});if(FEDIT===d)newFill();toast(T('Deleted')+' '+d);renderDiesel();}});
+
+/* ---------- Casing loads ---------- */
+var CEDIT=null,CSIZE='',CSRC='Company';
+function isCo(c){return (c.src||'Company')!=='Customer';}
+function drawCSegs(){seg1('cSrc',['Company','Vendor','Customer'],CSRC);$('cVenW').classList.toggle('hidden',CSRC!=='Vendor');$('cCustW').classList.toggle('hidden',CSRC!=='Customer');var sz=sizes();if(CSIZE&&sz.indexOf(CSIZE)<0)sz.push(CSIZE);seg1('cSize',sz,CSIZE,function(c){return c;});$('cTot').textContent=fmt(r2(num($('cPipes').value)*num($('cPft').value)))+' ft';}
+$('cSrc').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;CSRC=b.getAttribute('data-v');drawCSegs();});
+$('cSize').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;CSIZE=b.getAttribute('data-v');drawCSegs();});
+['cPipes','cPft'].forEach(function(i){$(i).addEventListener('input',drawCSegs);});
+function newLoad(){CEDIT=null;CSRC='Company';setV('cCust','');CSIZE=sizes()[0];['cPipes','cVen','cBy','cNote'].forEach(function(i){setV(i,'');});setV('cPft',pipeFt());setV('cDate',today());setV('cTime',hhmm());
+  $('cEditing').classList.add('hidden');$('cSave').textContent=T('Save casing load');$('cErr').textContent='';drawCSegs();nameChips('cBy','drivers');}
+$('cNew').addEventListener('click',function(){newLoad();window.scrollTo(0,0);});
+function editLoad(id){var c=null;db.loads.forEach(function(x){if(x.id===id)c=x;});if(!c)return;CEDIT=id;CSIZE=c.size;CSRC=c.src||'Company';setV('cCust',c.cust);
+  setV('cDate',c.date);setV('cTime',c.time);setV('cPipes',c.pipes);setV('cPft',c.pft);setV('cVen',c.ven);setV('cBy',c.by);setV('cNote',c.note);
+  $('cEditing').innerHTML='✏️ '+esc(T('Updating'))+' <b>'+esc(c.id)+'</b> — '+esc(T('tap “+ New casing load” to cancel'));$('cEditing').classList.remove('hidden');
+  $('cSave').textContent=T('Update casing load');$('cErr').textContent='';drawCSegs();nameChips('cBy','drivers');window.scrollTo(0,0);}
+function loadSubject(c,tag){return (tag||'CASING LOAD')+' | '+c.id+' | '+dmy(c.date)+' '+c.time+' | '+'From '+(c.src||'Company')+(c.cust?' ('+clean(c.cust)+')':'')+' | '+(c.size?c.size+' · ':'')+fmt(num(c.pipes))+' pipes · '+fmt(cFt(c))+' ft'+(c.ven?' | '+clean(c.ven):'')+(c.by?' | '+clean(c.by):'');}
+function loadKv(c){return [['Load ID',c.id],['Date',dmy(c.date)+' '+c.time],['Loaded from',c.src||'Company'],['Customer',c.cust],['Pipe size',c.size],['Number of pipes',fmt(num(c.pipes))],['Feet per pipe',fmt(num(c.pft))],['Total feet loaded',fmt(cFt(c))+' ft'],['Vendor',c.ven],['Loaded by',c.by],['Note',c.note]];}
+$('cSave').addEventListener('click',function(){var e=[],c={date:$('cDate').value,time:$('cTime').value,src:CSRC,cust:CSRC==='Customer'?$('cCust').value.trim():'',size:CSIZE,pipes:nv($('cPipes').value),pft:nv($('cPft').value),ven:CSRC==='Vendor'?$('cVen').value.trim():'',by:$('cBy').value,note:$('cNote').value.trim()};
+  if(!c.date)e.push(T('Date is needed'));if(!c.time)e.push(T('Time is needed'));if(!(num(c.pipes)>0))e.push(T('Enter the number of pipes'));if(!(num(c.pft)>0))e.push(T('Enter the feet per pipe'));
+  if(e.length){$('cErr').textContent=e.join(' · ');return;}
+  var now=nowStr(),upd=!!CEDIT;c.dev=(window.AndroidPrinter?'Android':'iPhone')+(devC()?' '+devC():'');c.savedAt=now;
+  var cb0=null;if(CEDIT){db.loads.forEach(function(x){if(x.id===CEDIT)cb0=x;});c.id=CEDIT;db.loads=db.loads.filter(function(x){return x.id!==CEDIT;});}else c.id=nextIdIn(db.loads,idPre('CL',c.date));
+  db.loads.push(c);persist();
+  var cch=upd?diffKv(loadKv(cb0),loadKv(c)):null;queue({kind:'load',id:c.id,subject:loadSubject(c,upd?'CASING LOAD UPDATED':'')+(upd?' | '+(cch.length?cch.length+' change(s)':'no changes'):''),body:chgText(cch)+[COMPANY].concat(loadKv(c).filter(function(r){return hasV(r[1]);}).map(function(r){return r[0]+': '+r[1];})).join('\n'),html:wrap('Casing load '+c.id,chgHtml(cch)+kvTable(loadKv(c))),csv:toCsv(loadRows([c])),csvName:c.id+'.csv'});
+  toast((upd?T('Updated'):T('Saved'))+' '+c.id+' ✓');newLoad();renderCasing();});
+function renderCasing(){venList();
+  var loaded=0,used=0,custL=0,custU=0;db.loads.forEach(function(c){if(isCo(c))loaded+=cFt(c);else custL+=cFt(c);});db.logs.forEach(function(l){custU+=num(l.casCu);});db.logs.forEach(function(l){used+=num(l.casCo);});var left=r2(loaded-used),pf=pipeFt();
+  $('cStock').innerHTML='<div class="rt big'+(left<0?' pend':'')+'"><b>'+fmt(left)+' ft</b><span>'+esc(T('Company casing on the truck now'))+' (≈ '+fmt(Math.floor(left/pf))+' '+esc(T('pipes'))+')</span></div>'+tileH(T('Loaded (all time)'),fmt(loaded)+' ft')+tileH(T('Used in bores (all time)'),fmt(used)+' ft')+tileH(T('Feet per pipe'),fmt(pf))+tileH(T('Customer pipes loaded (all time)'),fmt(custL)+' ft')+tileH(T('Customer casing used (all time)'),fmt(custU)+' ft');
+  monOpts('cMon',db.loads.concat(db.logs));var m=$('cMon').value,L2=db.loads.filter(function(c){return !m||String(c.date).slice(0,7)===m;}).sort(byKeyDesc);
+  var lm=0,pm=0,um=0,cu=0,bySz={},bySrc={Company:0,Vendor:0,Customer:0};L2.forEach(function(c){lm+=cFt(c);pm+=num(c.pipes);bySrc[c.src||'Company']+=cFt(c);bySz[c.size||'-']=(bySz[c.size||'-']||0)+num(c.pipes);});db.logs.forEach(function(l){if(!m||String(l.date).slice(0,7)===m){um+=num(l.casCo);cu+=num(l.casCu);}});
+  $('cTiles').innerHTML=tileH(T('Loads'),L2.length)+tileH(T('Pipes loaded'),fmt(pm))+tileH(T('Feet loaded'),fmt(lm))+tileH(T('Company casing used ft'),fmt(um))+tileH(T('Customer casing ft'),fmt(cu))+Object.keys(bySrc).map(function(k){return tileH(T('From')+' '+T(k),fmt(bySrc[k])+' ft');}).join('')+Object.keys(bySz).map(function(k){return tileH(k+' · '+T('pipes'),fmt(bySz[k]));}).join('');
+  if(!L2.length){$('cList').innerHTML='<div class="empty">'+esc(T('No casing loads yet.'))+'</div>';return;}
+  var out='',last='';L2.forEach(function(c){if(c.date!==last){last=c.date;out+='<div class="hdate">'+esc(dmy(c.date))+'</div>';}
+    out+='<details class="ent"><summary><span><b>🧱 '+esc((c.size?c.size+' · ':'')+fmt(num(c.pipes))+' '+T('pipes')+' · '+fmt(cFt(c))+' ft')+'</b><small>'+esc([c.time,c.id,T(c.src||'Company'),c.ven,c.cust,c.by].filter(Boolean).join(' · '))+'</small></span><span style="text-align:end">'+mailTag(c)+'</span></summary><div class="entbody">'+
+      loadKv(c).map(function(r){return row2(T(r[0]),r[1]);}).join('')+'<div class="hacts"><span class="mail">'+esc(T('Saved'))+' '+esc(c.savedAt||'')+'</span><span class="sp"><button class="btn sm alt" data-ce="'+esc(c.id)+'" type="button">✏️ '+esc(T('Update'))+'</button><button class="btn sm del" data-cd="'+esc(c.id)+'" type="button">🗑</button></span></div></div></details>';});
+  $('cList').innerHTML=out;}
+$('cMon').addEventListener('change',renderCasing);
+$('cList').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var e=b.getAttribute('data-ce'),d=b.getAttribute('data-cd');
+  if(e)editLoad(e);else if(d){var c=null;db.loads.forEach(function(x){if(x.id===d)c=x;});if(!c||!confirm(T('Delete')+' '+d+'?'))return;db.loads=db.loads.filter(function(x){return x.id!==d;});persist();
+    queue({kind:'load',id:d,del:true,subject:loadSubject(c,'CASING LOAD DELETED'),body:loadKv(c).map(function(r){return r[0]+': '+r[1];}).join('\n'),html:wrap('Casing load DELETED '+d,kvTable(loadKv(c))),csv:toCsv(loadRows([c])),csvName:d+' (deleted).csv'});if(CEDIT===d)newLoad();toast(T('Deleted')+' '+d);renderCasing();}});
+
+/* ---------------- History ---------------- */
+var HOPEN=null;
+function byNew(a,b){var x=tkey(a),y=tkey(b);return x<y?1:x>y?-1:0;}
+function fillMon(){var ms={};db.logs.forEach(function(l){if(l.date)ms[l.date.slice(0,7)]=1;});var cur=$('hMon').value,k=Object.keys(ms).sort().reverse();
+  $('hMon').innerHTML='<option value="">'+esc(T('All months'))+'</option>'+k.map(function(m){return '<option value="'+m+'">'+esc(monTxt(m))+'</option>';}).join('');
+  if(cur&&k.indexOf(cur)>=0)$('hMon').value=cur;else if(!$('hMon').dataset.init){$('hMon').dataset.init='1';$('hMon').value=k.indexOf(today().slice(0,7))>=0?today().slice(0,7):'';}}
+function hFiltered(){var m=$('hMon').value,q=$('hQ').value.trim().toLowerCase();
+  return db.logs.filter(function(l){if(m&&String(l.date).slice(0,7)!==m)return false;if(!q)return true;
+    return [l.id,l.driller,l.cust,l.phone,l.vil,l.rDrv,l.sDrv,l.dh,l.db,l.ch,l.cb,l.sh,l.sb,l.note].concat(Object.keys(l.flex||{}).map(function(k){return l.flex[k];})).join(' ').toLowerCase().indexOf(q)>=0;}).sort(byNew);}
+function sums(L2){var s={n:L2.length,pass:0,fail:0,rods:0,filtN:0,filtP:0,depth:0,cas:0,casCo:0,casCu:0,sup:0,hrs:0,rigKm:0,supKm:0};
+  L2.forEach(function(l){s.depth+=num(l.depth);s.cas+=num(l.cas);if(l.res==='Pass')s.pass++;else if(l.res==='Fail')s.fail++;s.rods+=num(l.rods);if(l.filt==='Yes'){s.filtN++;s.filtP+=num(l.filtPipes);}s.casCo+=num(l.casCo);s.casCu+=num(l.casCu);s.sup+=l.sup==='Yes'?num(l.supFt):0;s.hrs+=num(l.cHrs);if(num(l.rigKm)>0)s.rigKm+=num(l.rigKm);if(num(l.supKm)>0)s.supKm+=num(l.supKm);});
+  return s;}
+/* feet done by every hammer and bit (drilling ft on drilling hammer/bit, casing ft on casing hammer/bit, support ft on support) */
+function usage(L2){var m={};function add(kind,id,ft,use,l){if(!id)return;var k=kind+'|'+id;if(!m[k])m[k]={kind:kind,id:id,bores:0,drill:0,cas:0,sup:0,last:''};var o=m[k];o.bores++;o[use]+=num(ft);if(l.date>o.last)o.last=l.date;}
+  L2.forEach(function(l){add('Hammer',l.dh,l.depth,'drill',l);add('Bit',l.db,l.depth,'drill',l);add('Hammer',l.ch,l.cas,'cas',l);add('Bit',l.cb,l.cas,'cas',l);if(l.sup==='Yes'){add('Hammer',l.sh,l.supFt,'sup',l);add('Bit',l.sb,l.supFt,'sup',l);}});
+  return Object.keys(m).map(function(k){var o=m[k];o.total=r2(o.drill+o.cas+o.sup);return o;}).sort(function(a,b){return a.kind<b.kind?-1:a.kind>b.kind?1:b.total-a.total;});}
+function tileH(l,v,cl){return '<div class="rt'+(cl?' '+cl:'')+'"><b>'+esc(v)+'</b><span>'+esc(l)+'</span></div>';}
+function row2(a,b){return b===''||b==null?'':'<div class="line"><span>'+esc(a)+'</span><b>'+esc(b)+'</b></div>';}
+function logCard(l){var k=logKv(l),sec=function(t,rows){var x=rows.map(function(r){return row2(T(r[0]),r[1]);}).join('');return x?'<div class="sub">'+esc(T(t))+'</div>'+x:'';};
+  var head='<summary><span><b>'+esc(l.id)+'</b>'+(l.res?' <span class="pfb '+(l.res==='Pass'?'pass':'fail')+'">'+(l.res==='Pass'?'✅ ':'❌ ')+esc(T(l.res))+'</span>':'')+'<small>'+esc([l.time,l.driller?'👷 '+l.driller:'',l.cust,l.vil].filter(Boolean).join(' · '))+'</small><small>⛏ '+L(l.depth,' ft')+(hasV(l.rods)?' · '+fmt(num(l.rods))+' '+T('rods'):'')+(num(l.cas)>0?' · '+T('casing')+' '+L(l.cas,' ft'):'')+(l.filt==='Yes'?' · '+T('filter')+' '+fmt(num(l.filtPipes))+' '+T('pipes'):'')+(lvlShort(l)?' · ⛽ '+lvlShort(l):'')+(l.cHrs!==''?' · ⏱ '+hrsShort(l.cHrs)+' h':'')+(l.rigKm!==''?' · 🚚 '+fmt(l.rigKm)+' km':'')+'</small></span><span style="text-align:end">'+mailTag(l)+'</span></summary>';
+  var body='<div class="entbody">'+(l.phone?'<div class="line"><span>'+esc(l.cust||T('Customer'))+'</span><a href="tel:'+esc(l.phone)+'">📞 '+esc(l.phone)+'</a></div>':'')+sec('Drilling & casing',k.drill)+sec('Hammers & bits',k.hb)+sec('Diesel level after the bore (litres)',k.diesel)+(l.cHrs!==''||l.cStart?sec('Compressor',k.comp):'')+sec('Trucks: drivers & odometer',k.odo)+(mapUrl(l)?sec('GPS location',k.gps.slice(0,1)):'')+sec('More details',k.flex)+
+    '<div class="hacts"><span class="mail">'+esc(T('Saved'))+' '+esc(l.savedAt||'')+'</span><span class="sp">'+(mapUrl(l)?'<button class="btn sm alt" data-act="map" data-id="'+esc(l.id)+'" type="button">🗺 '+esc(T('Map'))+'</button>':'')+
+    '<button class="btn sm alt" data-act="pdf" data-id="'+esc(l.id)+'" type="button">📄 PDF</button><button class="btn sm alt" data-act="edit" data-id="'+esc(l.id)+'" type="button">✏️ '+esc(T('Update'))+'</button><button class="btn sm del" data-act="del" data-id="'+esc(l.id)+'" type="button">🗑</button></span></div></div>';
+  return '<details class="ent"'+(l.res?' style="border-inline-start:6px solid '+(l.res==='Pass'?'#2E7D32':'#B3261E')+'"':'')+(HOPEN===l.id?' open':'')+' data-id="'+esc(l.id)+'">'+head+body+'</details>';}
+function renderHist(){fillMon();var L2=hFiltered(),s=sums(L2);
+  $('hTiles').innerHTML=tileH(T('Bores'),s.n)+tileH(T('Pass'),s.pass,'pass')+tileH(T('Fail'),s.fail,'red')+tileH(T('Drilling ft'),fmt(s.depth))+tileH(T('Drill rods'),fmt(s.rods))+tileH(T('Casing ft'),fmt(s.cas))+tileH(T('Company casing ft'),fmt(s.casCo))+tileH(T('Customer casing ft'),fmt(s.casCu))+tileH(T('Compressor hours'),s.hrs?s.hrs.toFixed(1):'–')+tileH(T('Rig km'),fmt(s.rigKm))+tileH(T('Support km'),fmt(s.supKm))+tileH(T('Support casing ft'),fmt(s.sup))+tileH(T('Filter casing (bores / pipes)'),s.filtN+' / '+fmt(s.filtP));
+  var U=usage(L2);$('hUseS').textContent=U.length?U.length+' '+T('IDs'):'';
+  $('hUse').innerHTML=U.length?'<table class="itab"><tr><th>'+esc(T('Hammer / bit'))+'</th><th class="r">'+esc(T('Bores'))+'</th><th class="r">'+esc(T('Drilling ft'))+'</th><th class="r">'+esc(T('Casing ft'))+'</th><th class="r">'+esc(T('Total ft'))+'</th></tr>'+U.map(function(o){return '<tr><td>'+(o.kind==='Hammer'?'🔨 ':'🔩 ')+esc(o.id)+'</td><td class="r">'+o.bores+'</td><td class="r">'+fmt(o.drill)+'</td><td class="r">'+fmt(o.cas+o.sup)+'</td><td class="r"><b>'+fmt(o.total)+'</b></td></tr>';}).join('')+'</table>':'<div class="empty">'+esc(T('No hammer or bit IDs yet.'))+'</div>';
+  if(!L2.length){$('hList').innerHTML='<div class="empty">'+esc(T('No bore logs yet.'))+'</div>';return;}
+  var out='',last='';L2.forEach(function(l){if(l.date!==last){last=l.date;var dd=L2.filter(function(x){return x.date===l.date;}),ds=sums(dd);out+='<div class="hdate">'+esc(dmy(l.date))+' · '+dd.length+' '+esc(T('bores'))+' · '+fmt(ds.depth)+' ft</div>';}out+=logCard(l);});
+  $('hList').innerHTML=out;}
+$('hMon').addEventListener('change',renderHist);$('hQ').addEventListener('input',renderHist);$('hQx').addEventListener('click',function(){$('hQ').value='';renderHist();});
+$('hList').addEventListener('toggle',function(ev){var d=ev.target;if(d.tagName==='DETAILS'&&d.open)HOPEN=d.getAttribute('data-id');},true);
+$('hList').addEventListener('click',function(ev){var b=ev.target.closest('button[data-act]');if(!b)return;var id=b.getAttribute('data-id'),l=logById(id),a=b.getAttribute('data-act');if(!l)return;
+  if(a==='edit')editLog(id);
+  else if(a==='pdf')sharePdf(logPdf(l),pdfName(l));
+  else if(a==='map')openUrl(mapUrl(l));
+  else if(a==='del'){if(!confirm(T('Delete bore log')+' '+id+'?'))return;var kmB={};db.logs.forEach(function(x){kmB[x.id]=String(x.rigKm)+'|'+String(x.supKm);});db.logs=db.logs.filter(function(x){return x.id!==id;});recalcKm();syncLogs(db.logs.filter(function(x){return kmB[x.id]!==String(x.rigKm)+'|'+String(x.supKm);}));persist();queueDel(l,'');if(EDIT===id)newLog();toast(T('Deleted')+' '+id);renderHist();}});
+function repLabel(){var m=$('hMon').value,q=$('hQ').value.trim();return (m?monTxt(m):T('All months'))+(q?' · "'+q+'"':'');}
+function reportPdf(){var L2=hFiltered().slice().reverse(),s=sums(L2),d=new Doc(T('BORE LOG REPORT'),repLabel());
+  d.tiles([[T('Bores'),String(s.n)+' ('+s.pass+' '+T('Pass')+' / '+s.fail+' '+T('Fail')+')'],[T('Drilling ft'),fmt(s.depth)],[T('Casing ft'),fmt(s.cas)],[T('Support casing ft'),fmt(s.sup)]]);
+  d.tiles([[T('Compressor hours'),s.hrs?s.hrs.toFixed(1):'-'],[T('Rig km'),fmt(s.rigKm)],[T('Support km'),fmt(s.supKm)],[T('Filter casing (bores / pipes)'),s.filtN+' / '+fmt(s.filtP)]]);
+  d.h2(T('All bores'));
+  d.table([{h:T('Date'),w:150},{h:T('Bore ID')},{h:'ft',w:85,al:'r'},{h:T('Casing'),w:95,al:'r'},{h:T('Diesel level L: rig / support / tank'),w:300,al:'r'},{h:T('Comp h'),w:95,al:'r'},{h:T('Rig km'),w:95,al:'r'},{h:T('Sup km'),w:95,al:'r'}],
+    L2.map(function(l){return {cells:[dmy(l.date),l.id+(l.res?' '+(l.res==='Pass'?'✓':'✗'):'')+(l.vil?' · '+l.vil:'')+(l.driller?' · '+l.driller:''),fmt(num(l.depth)),num(l.cas)?fmt(num(l.cas)):'',DSRC.map(function(x){return hasV(l[x[0]])?fmt(num(l[x[0]])):'-';}).join(' / '),l.cHrs!==''?hrsShort(l.cHrs):'',l.rigKm!==''?fmt(l.rigKm):'',l.supKm!==''?fmt(l.supKm):'']};}),
+    [T('Total'),s.n+' '+T('bores'),fmt(s.depth),fmt(s.cas),'',s.hrs?s.hrs.toFixed(1):'',fmt(s.rigKm),fmt(s.supKm)]);
+  var U=usage(L2);if(U.length){d.h2(T('Hammer & bit usage'));
+    d.table([{h:T('Hammer / bit')},{h:T('Bores'),w:130,al:'r'},{h:T('Drilling ft'),w:200,al:'r'},{h:T('Casing ft'),w:200,al:'r'},{h:T('Total ft'),w:180,al:'r',b:1},{h:T('Last used'),w:170}],U.map(function(o){return {cells:[T(o.kind)+' '+o.id,o.bores,fmt(o.drill),fmt(o.cas+o.sup),fmt(o.total),dmy(o.last)]};}));}
+  return d.finish();}
+function repName(){var m=$('hMon').value;return 'Bore-Log-Report_'+(m?monTxt(m).replace(' ','-'):'All')+'_'+dmy(today())+'.pdf';}
+$('hPdf').addEventListener('click',function(){if(!hFiltered().length){toast(T('No bore logs yet.'));return;}sharePdf(reportPdf(),repName());});
+$('hMail').addEventListener('click',function(){var L2=hFiltered();if(!L2.length){toast(T('No bore logs yet.'));return;}if(!S.mailUrl){toast(T('Add the email link in Settings first.'));return;}
+  var s=sums(L2),pdf=u8b64(reportPdf());
+  queue({kind:'stmt',id:'REPORT',subject:'BORE LOG REPORT | '+repLabel()+' | Bores '+s.n+' | Drilling '+fmt(s.depth)+' ft | Casing '+fmt(s.cas)+' ft | Compressor '+s.hrs.toFixed(1)+' h | Rig '+fmt(s.rigKm)+' km',
+    body:[COMPANY,'Bore log report: '+repLabel(),'Bores: '+s.n,'Drilling: '+fmt(s.depth)+' ft','Casing: '+fmt(s.cas)+' ft','Compressor: '+s.hrs.toFixed(1)+' h','Rig truck: '+fmt(s.rigKm)+' km','Support truck: '+fmt(s.supKm)+' km'].join('\n'),
+    html:wrap('Bore log report – '+repLabel(),kvTable([['Bores',s.n],['Drilling',fmt(s.depth)+' ft'],['Casing',fmt(s.cas)+' ft'],['Compressor hours',s.hrs.toFixed(1)],['Rig truck km',fmt(s.rigKm)],['Support truck km',fmt(s.supKm)]])),
+    csv:toCsv(logRows(L2.slice().reverse())),csvName:'Bore logs '+repLabel().replace(/[^A-Za-z0-9 -]/g,'')+'.csv',pdf:pdf,pdfName:repName()});
+  if(!mailOn())toast(T('Automatic email is off (add the email link below).'));else toast(T('Report email queued ✓'));});
+
+/* ---------------- Shared lists & extra fields (Google Sheet -> phone, one way) ---------------- */
+function renderShared(){var F=flexDefs();
+  $('shView').innerHTML='<div class="line"><span>👷 '+esc(T('Drillers'))+'</span><b>'+esc(splitList(SH.drillers).join(', ')||'-')+'</b></div><div class="line"><span>🚚 '+esc(T('Drivers'))+'</span><b>'+esc(splitList(SH.drivers).join(', ')||'-')+'</b></div><div class="line"><span>🔨 '+esc(T('Hammer IDs'))+'</span><b>'+esc(splitList(SH.hammers).join(', ')||'-')+'</b></div><div class="line"><span>🔩 '+esc(T('Bit IDs'))+'</span><b>'+esc(splitList(SH.bits).join(', ')||'-')+'</b></div>'+
+    '<div class="line"><span>🧱 '+esc(T('Casing pipe sizes'))+'</span><b>'+esc(sizes().join(', '))+' · '+fmt(pipeFt())+' ft/'+esc(T('pipe'))+'</b></div><div class="sub">'+esc(T('Extra fields'))+'</div>'+(F.length?F.map(function(f){return '<div class="line"><span>'+esc(f.k)+' · '+esc(T(f.label))+'</span><b>'+esc(f.type+(f.opts.length?': '+f.opts.join(', '):''))+'</b></div>';}).join(''):'<div class="hint">-</div>')+
+    (SH._at?'<div class="hint">'+esc(T('Last loaded'))+' '+esc(SH._at)+'</div>':'<div class="hint">'+esc(T('Starting list – not loaded from the Google Sheet yet.'))+'</div>');}
+async function loadShared(quiet){if(!S.mailUrl||!S.mailKey){if(!quiet)$('shMsg').textContent=T('Add the email link and key in Settings first.');return;}
+  if(navigator.onLine===false){if(!quiet)$('shMsg').textContent=T('No internet. Try again when online.');return;}
+  if(!quiet)$('shMsg').textContent=T('Downloading…');
+  try{var j=await post({key:S.mailKey||'',type:'borelogsettings'});if(!j||!j.ok||!j.settings)throw new Error((j&&j.error)||T('Update the Google script first.'));
+    var o={};Object.keys(SHDEF).forEach(function(k){o[k]=j.settings[k]==null?'':String(j.settings[k]);});o._at=nowStr();
+    var before=JSON.stringify(flexDefs())+SH.hammers+SH.bits+SH.drivers+SH.drillers;SH=o;lsSet(SHKEY,JSON.stringify(SH));fillLists();renderShared();drawChips();
+    if(before!==JSON.stringify(flexDefs())+SH.hammers+SH.bits+SH.drivers+SH.drillers&&VIEW==='entry')drawFlex(curFlexVals());
+    if(!quiet)$('shMsg').textContent=T('Loaded from the Google Sheet ✓');}catch(e){if(!quiet)$('shMsg').textContent=T('Not loaded:')+' '+((e&&e.message)||e);}}
+$('shLoad').addEventListener('click',function(){loadShared(false);});
+
+/* ---------------- Settings ---------------- */
+function fillSet(){$('sUrl').value=S.mailUrl||'';$('sKey').value=S.mailKey||'';$('sDev').value=S.devCode||'';}
+function saveSet(){S.mailUrl=$('sUrl').value.trim();S.mailKey=$('sKey').value;S.devCode=$('sDev').value.replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,2);lsSet(SKEY,JSON.stringify(S));}
+$('sSaveSet').addEventListener('click',function(){saveSet();fillSet();mailStatus();toast(T('Saved'));sendMails(false);loadShared(true);});
+['sDev'].forEach(function(id){$(id).addEventListener('change',function(){saveSet();fillSet();toast(T('Saved'));});});
+$('mNow').addEventListener('click',function(){sendMails(true);});
+$('mSync').addEventListener('click',async function(){if(!S.mailUrl){toast(T('Add the email link in Settings first.'));return;}if(navigator.onLine===false){toast(T('No internet. Try again when online.'));return;}
+  toast(T('Sending to the Google Sheet…'));
+  try{var j=await post({key:S.mailKey||'',type:'borelogsync',csv:toCsv(logRows(db.logs.slice().sort(byNew).reverse())),fills:toCsv(fillRows(db.fills)),loads:toCsv(loadRows(db.loads))});
+    toast(j&&j.ok?T('Google Sheet updated ✓')+' ('+db.logs.length+' '+T('bore logs')+', '+db.fills.length+' '+T('diesel fills')+', '+db.loads.length+' '+T('casing loads')+')':T('Not sent:')+' '+((j&&j.error)||'?'));}catch(e){toast(T('Not sent:')+' '+((e&&e.message)||e));}});
+$('mRestore').addEventListener('click',async function(){if(!S.mailUrl){toast(T('Add the email link in Settings first.'));return;}if(navigator.onLine===false){toast(T('No internet. Try again when online.'));return;}
+  if(!confirm(T('Bring back bore logs from the Google Sheet? Nothing on this phone is deleted.')))return;toast(T('Downloading…'));
+  try{var j=await post({key:S.mailKey||'',type:'borelogexport'});if(!j||!j.ok)throw new Error((j&&j.error)||T('Update the Google script first.'));
+    var n=0;parseCsv(j.logs).forEach(function(r){if(!r['Borewell ID']||logById(r['Borewell ID']))return;db.logs.push(logFromRow(r));n++;});var has=function(L,id){return L.some(function(x){return x.id===id;});},nf=0,nl=0;parseCsv(j.fills).forEach(function(r){if(!r['Fill ID']||has(db.fills,r['Fill ID']))return;db.fills.push(fillFromRow(r));nf++;});parseCsv(j.loads).forEach(function(r){if(!r['Load ID']||has(db.loads,r['Load ID']))return;db.loads.push(loadFromRow(r));nl++;});
+    recalcKm();persist();renderAll();toast(T('Restored')+' '+n+' '+T('bore logs')+', '+nf+' '+T('diesel fills')+', '+nl+' '+T('casing loads'));notice('RESTORED FROM GOOGLE SHEET','Brought back from the Google Sheet: '+n+' bore logs, '+nf+' diesel fills, '+nl+' casing loads.');}catch(e){toast(T('Not restored:')+' '+((e&&e.message)||e));}});
+function download(name,text,type){if(window.AndroidPrinter&&typeof window.AndroidPrinter.shareFile==='function'){window.AndroidPrinter.shareFile(name,String(text).replace(/^\ufeff/,''));return;}var blob=new Blob([text],{type:type});
+  try{var f=new File([blob],name,{type:type});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(function(){});return;}}catch(e){}
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
+$('bkExport').addEventListener('click',function(){notice('BACKUP EXPORTED','A backup file was saved from this phone: '+db.logs.length+' bore logs, '+db.fills.length+' diesel fills, '+db.loads.length+' casing loads.');download('mb-borelog-backup-'+today()+'.json',JSON.stringify(db,null,1),'application/json');});
+$('bkImport').addEventListener('click',function(){$('bkFile').click();});
+$('bkFile').addEventListener('change',function(){var f=this.files[0];if(!f)return;var r=new FileReader();
+  r.addEventListener('load',function(){try{var d=JSON.parse(r.result);if(!d.logs)throw 0;if(!d.fills)d.fills=[];if(!d.loads)d.loads=[];if(!confirm(T('Replace the data on this phone with this backup')+' ('+d.logs.length+' '+T('bore logs')+')?'))return;db=d;recalcKm();persist();renderAll();toast(T('Backup restored'));notice('BACKUP IMPORTED','The data on this phone was replaced from a backup file: '+d.logs.length+' bore logs, '+d.fills.length+' diesel fills, '+d.loads.length+' casing loads.');}catch(e){toast(T('Not a valid backup file'));}});
+  r.readAsText(f);this.value='';});
+$('bkCsv').addEventListener('click',function(){download('mb-bore-logs-'+today()+'.csv','\ufeff'+toCsv(logRows(db.logs.slice().sort(byNew).reverse())),'text/csv');});
+
+/* ---------------- Render ---------------- */
+function notice(title,text){var who=(window.AndroidPrinter?'Android':'iPhone')+(devC()?' '+devC():'');queue({kind:'stmt',id:'NOTICE',subject:title+' | Bore Log app | '+who+' | '+nowStr(),body:COMPANY+'\n'+text+'\nPhone: '+who+'\nTime: '+nowStr(),html:wrap(title,'<p>'+esc(text)+'</p><p style="color:#777">Phone: '+esc(who)+' · '+esc(nowStr())+'</p>')});}
+function renderAll(){if(VIEW==='hist')renderHist();else if(VIEW==='diesel'){nameChips('fBy','drivers');renderDiesel();}else if(VIEW==='casing'){nameChips('cBy','drivers');drawCSegs();renderCasing();}else if(VIEW==='set'){fillSet();mailStatus();storageInfo();renderShared();}else calc();}
+function storageInfo(){var el=$('stoInfo');if(!el)return;var used=(lsGet(KEY)||'').length+(lsGet(QKEY)||'').length,mb=function(b){return (b/1048576).toFixed(b<1048576?2:1)+' MB';};
+  var per=db.logs.length?Math.max(600,(lsGet(KEY)||'').length/Math.max(1,db.logs.length)):900;
+  var base=(IDB?T('Phone database (large storage)'):T('Basic storage (about 5 MB)'))+' · '+T('used')+' '+mb(used)+' · '+db.logs.length+' '+T('bore logs')+' · '+db.fills.length+' '+T('diesel fills')+' · '+db.loads.length+' '+T('casing loads')+' · v'+APPVER;
+  el.textContent=base+(STORE_ERR?' · ⚠ '+STORE_ERR:'');
+  if(IDB&&navigator.storage&&navigator.storage.estimate){navigator.storage.estimate().then(function(e){var free=Math.max(0,(e.quota||0)-(e.usage||0));
+    if(free)el.textContent=base+' · '+T('room for about')+' '+Math.floor(free/per).toLocaleString('en-IN')+' '+T('more bore logs')+(STORE_ERR?' · ⚠ '+STORE_ERR:'');}).catch(function(){});}}
+async function boot(){
+  try{if(window.indexedDB)IDB=await idbOpen();}catch(e){IDB=null;}
+  if(IDB){for(var k in BIG){var v=await idbGet(k);
+      if(v===undefined){var old=null;try{old=window.localStorage.getItem(k);}catch(e){}
+        if(old!==null){memStore[k]=old;await new Promise(function(r){idbPut(k,old,function(ok){if(ok){try{window.localStorage.removeItem(k);}catch(e){}}r();});});}}
+      else memStore[k]=v;}
+    try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}}
+  db=jget(KEY,{logs:[]});if(!db||!db.logs)db={logs:[]};if(!db.fills)db.fills=[];if(!db.loads)db.loads=[];
+  fillLists();applyLang();newLog();newFill();newLoad();go('entry');
+  setTimeout(function(){loadShared(true);sendMails(false);},1500);}
+boot();
+try{if(!window.AndroidPrinter&&location.protocol==='https:'&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}}catch(e){}
+})();
+
+</script>
+</body>
+</html>
