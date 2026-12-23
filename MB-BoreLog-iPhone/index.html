@@ -172,6 +172,7 @@ input,select{min-width:0;max-width:100%}.row>.f{min-width:0}input[type=date],inp
 .lbar{display:inline-block;width:46px;height:8px;background:var(--bd);border-radius:4px;overflow:hidden;vertical-align:middle;margin-inline-end:4px}.lbar i{display:block;height:100%}
 .tchips{display:flex;flex-wrap:wrap;gap:4px;margin-block-start:4px}.tchips button{border:1px solid var(--bd);background:var(--card);color:var(--g);border-radius:14px;padding:4px 9px;font-size:13px;font-weight:700;font-family:inherit}.tchips button.on{background:var(--g);color:#fff;border-color:var(--g)}
 body:not(.mbadmin) .btn.del{display:none!important}
+body:not(.mbadmin) [data-tab="hist"],body:not(.mbadmin) [data-act="rep"],body:not(.mbadmin) [data-act="pdf"],body:not(.mbadmin) [data-crpdf],body:not(.mbadmin) #hDcPdf,body:not(.mbadmin) #hPdf{display:none!important}
 </style>
 </head>
 <body>
@@ -573,7 +574,7 @@ body:not(.mbadmin) .btn.del{display:none!important}
 (function(){
 'use strict';
 var KEY='mb_borelog_v1',SKEY='mb_bl_settings',QKEY='mb_bl_mailq',EKEY='mb_bl_mailerr',LKEY='mb_bl_lang',SHKEY='mb_bl_shared',BKEY='mb_bl_billbores';
-var APPVER='3.53 · 23-Dec-2026 m';
+var APPVER='3.53 · 23-Dec-2026 o';
 var COMPANY='MANIKANTA BOREWELLS PVT LTD';
 var DEF={autoMail:'Yes',mailUrl:'https://script.google.com/macros/s/AKfycbzPbLxHSnNRd4hTyZ98Xjr0BYrgDhpABCywbIvF5fcPChPRHxSz9MOXS4IZVarpleXP/exec',mailKey:'',devCode:''};
 /* Shared lists + extra (flex) fields. Come from the "Settings" tab of the Google Sheet (Sheet -> phone only).
@@ -1754,7 +1755,7 @@ function editTool(id){var t=db.tools.filter(function(x){return x.id===id;})[0];i
   setV('tDate',t.date);setV('tTime',t.time);setV('tId',t.id);setV('tVen',t.ven);setV('tAmt',t.amt);setV('tBill',t.bill);setV('tBy',t.by);setV('tNote',t.note);setV('tNewId',t.cond==='New'?t.tid:'');setV('tLife',t.life);$('tLife').dataset.auto='';
   drawTForm();if(t.act==='Removed'){$('tRemSel').insertAdjacentHTML('beforeend','<option value="'+esc(t.tid)+'">'+esc(t.tid)+'</option>');$('tRemSel').value=t.tid;}else if(t.cond!=='New'){$('tOldSel').insertAdjacentHTML('beforeend','<option>'+esc(t.tid)+'</option>');$('tOldSel').value=t.tid;}
   $('tEditing').classList.remove('hidden');$('tEditing').textContent='✏️ '+T('Updating')+' '+id;$('tSave').textContent=T('Update');showT(true);}
-function toolKv(t){return [['Entry ID',t.id],['Date',dmy(t.date)+' '+(t.time||'')],['Hammer or bit',T(t.kind)],['ID',t.tid],['Size',t.kind==='Bit'?t.size:''],['What happened',t.act==='Loaded'?T('Loaded on rig'):T('Removed from rig')],['Condition',t.cond?T(t.cond):''],['Why removed',t.why?T(t.why):''],['Vendor',t.ven],['Amount ₹',hasV(t.amt)?fmt(num(t.amt)):''],['Bill no.',t.bill],['Estimated life',t.act==='Loaded'&&num(t.life)>0?fmt(num(t.life))+' ft':''],['Done by',t.by],['Note',t.note]].filter(function(r){return hasV(r[1]);});}
+function toolKv(t){return [['Entry ID',t.id],['Date',dmy(t.date)+' '+(t.time||'')],['Hammer or bit',T(t.kind)],['ID',t.tid],['Size',t.kind==='Bit'?t.size:''],['What happened',t.act==='Loaded'?T('Loaded on rig'):T('Removed from rig')],['Condition',t.cond?T(t.cond):''],['Why removed',t.why?T(t.why):''],['Vendor',t.ven],['Bill no.',t.bill],['Estimated life',t.act==='Loaded'&&num(t.life)>0?fmt(num(t.life))+' ft':''],['Done by',t.by],['Note',t.note]].filter(function(r){return hasV(r[1]);});}
 function toolSubject(t,tag){return (tag||'HAMMER / BIT')+' | '+t.id+' | '+dmy(t.date)+' | '+t.kind+' '+t.tid+(t.size&&t.kind==='Bit'?' '+t.size:'')+' | '+(t.act==='Loaded'?'LOADED on rig'+(t.cond?' ('+t.cond+')':''):'REMOVED'+(t.why?' ('+t.why+')':''));}
 $('tSave').addEventListener('click',function(){var e=[],tid='';if(!TKIND)e.push(T('Choose hammer or bit'));if(!TA)e.push(T('Choose loaded or removed'));
   if(TA==='Loaded'){if(!TC)e.push(T('Choose the condition'));tid=TC==='New'?($('tNewId').value||(TKIND?nextToolId(TKIND):'')):$('tOldSel').value;if(TC&&TC!=='New'&&!tid)e.push(T('Choose the ID'));if(TKIND==='Bit'&&(!TS||(TS==='✎ Other'&&!$('tSizeO').value.trim())))e.push(T('Choose the size'));if(!(num($('tLife').value)>0))e.push(T('Enter the estimated life in feet'));}
@@ -1837,12 +1838,7 @@ function costHtml(L2){var R=rates(),ks=Object.keys(R);if(!ks.length)return '';
     L.map(function(r){var pc=Math.round(r.used/r.life*100),c=r.adj==='over'?'#C26A00':r.adj==='early'?'#B3261E':'';return '<tr'+(r.where==='Retired'?' style="opacity:.6"':'')+'><td><b>'+esc(r.tid)+'</b><br><small>'+esc(T(r.kind)+(r.size?' · '+T(r.size):'')+(r.make?' · '+r.make:''))+'</small></td><td class="r">'+esc(T(r.where))+'</td><td class="r">₹'+fmt(r.price)+'</td><td class="r">'+fmt(r.life)+'</td><td class="r">'+fmt(r.used)+'<br><small>'+pc+'%</small></td><td class="r"'+(c?' style="color:'+c+';font-weight:700"':'')+'>₹'+fmt(r2(r.rate))+(r.adj?'<br><small>'+esc(T(r.adj==='over'?'over life – rate lowered':'retired early – rate raised'))+'</small>':'')+'</td><td class="r">₹'+fmt(Math.round(r.rate*r.used))+'</td></tr>';}).join('')+'</table></div>';
   return o+'<div class="hint">'+esc(T('Rate per foot = price ÷ estimated life. Used more than the life: price ÷ feet used (rate goes down). Retired early: price ÷ feet used (rate goes up). All bores that used the tool are costed at the latest rate, so a tool’s cost always equals its price. Feet = drilling + casing + support casing.'))+'</div>';}
 window.hbCostHtml=costHtml;
-var rh0=repHB;repHB=function(L2){return costHtml(L2)+rh0(L2);};
-/* each bore's report card */
-var br0=boreRepHtml;boreRepHtml=function(l){var h=br0(l),c=boreCost(l,rates());if(!c.lines.length&&!c.miss.length)return h;
-  var add=sub('Hammers & bits this bore',ICO.hammer+ICO.bit)+tiles(tileI(ICO.hammer,T('Hammer ₹'),'₹'+fmt(Math.round(c.h)))+tileI(ICO.bit,T('Bit ₹'),'₹'+fmt(Math.round(c.b)))+tileH(T('Total'),'₹'+fmt(Math.round(c.total)),'red'))
-    +'<div class="hint">'+c.lines.map(function(x){return esc(x[0]+': '+x[1]);}).join('<br>')+(c.miss.length?'<br>⚠ '+esc(c.miss.join(', ')+' – '+T('no price')):'')+'</div>';
-  var i=h.lastIndexOf('<button class="btn alt wide" type="button" data-crpdf');return i>0?h.slice(0,i)+add+h.slice(i):h+add;};
+/* (3.53 n) cost is not shown in the Bore Log app – kept for the owner's reports later */
 /* bore log hammer / bit boxes: only what is loaded on the trucks (when the Vendors app has loaded any) */
 var fl1=fillLists;fillLists=function(){fl1.apply(this,arguments);try{['Hammer','Bit'].forEach(function(kind){var on=onRig(kind);if(!on.length)return;
   $(kind==='Hammer'?'hamL':'bitL').innerHTML=on.map(function(o){return '<option value="'+esc(o.tid)+'">'+esc((o.size?T(o.size)+' · ':'')+T(o.truck||'Rig truck'))+'</option>';}).join('');});}catch(e){}};
@@ -1912,21 +1908,14 @@ function costNote(K){var cr=K.cr;return '<div class="hint">'+esc(T('Diesel rate 
 function sumCost(L2){var K={dr:dslRate(),cr:casRates(),oh:ovh(),n:{}},S={dsl:0,cas:0,tool:0,ovh:0,total:0,billed:0,profit:0,hasOvh:false,nb:0,dslL:0,casFt:0,supFt:0},ft=0;
   L2.forEach(function(l){var o=boreCost(l,K);['dsl','cas','tool','ovh','total','dslL','casFt','supFt'].forEach(function(k){S[k]+=o[k]||0;});if(o.hasOvh)S.hasOvh=true;if(o.billed!=null){S.billed+=o.billed;S.profit+=o.profit;S.nb++;}ft+=num(l.depth);});
   if(!S.nb){S.billed=null;S.profit=null;}return {S:S,K:K,ft:ft};}
-/* each bore's report card */
-var br1=boreRepHtml;boreRepHtml=function(l){var h=br1(l),K={dr:dslRate(),cr:casRates(),oh:ovh(),n:{}},o=boreCost(l,K);
-  var add=sub('Cost of this bore','💰')+costTiles(o,num(l.depth))+costNote(K);var i=h.indexOf('<div class="sub">');return i>=0?h.slice(0,i)+add+h.slice(i):add+h;};
-/* Reports: Bores, Diesel and Casing get cost tiles for the period */
-var rhb=renderHistBores;renderHistBores=function(){rhb.apply(this,arguments);try{var L2=hFiltered();if(!L2.length)return;var c=sumCost(L2);$('hTiles').innerHTML=sub('Cost in this period','💰')+costTiles(c.S,c.ft)+costNote(c.K)+$('hTiles').innerHTML;}catch(e){}};
-var rd0=repDiesel;repDiesel=function(L2){var h=rd0(L2),c=sumCost(L2);
-  return sub('Diesel ₹','⛽')+tiles(tileH(T('Company diesel ₹'),rs0(c.S.dsl),'red')+tileH(T('Diesel rate ₹/L'),c.K.dr?'₹'+fmt(r2(c.K.dr)):'–')+tileH(T('₹ per ft'),c.ft?'₹'+fmt(r2(c.S.dsl/c.ft)):'–'))+h;};
-var rc0=repCasing;repCasing=function(L2){var h=rc0(L2),c=sumCost(L2),CR=c.K.cr,by={};
-  L2.forEach(function(l){if(l.res==='Fail')return;var k=sz(casDiaOf(l)),o=by[k]||(by[k]={ft:0,amt:0});o.ft+=num(l.casCo);o.amt+=num(l.casCo)*casRate(CR,casDiaOf(l));});
-  var ld={};(db.loads||[]).forEach(function(x){if(/^cust/i.test(x.src||''))return;var k=sz(x.size);ld[k]=(ld[k]||0)+num(x.pipes)*num(x.pft);});
-  var usedAll={};db.logs.forEach(function(l){if(l.res==='Fail')return;var k=sz(casDiaOf(l));usedAll[k]=(usedAll[k]||0)+num(l.casCo);});
+/* (3.53 n) no ₹ in the Bore Log app: Reports → Casing shows company casing used in feet only */
+var rc0=repCasing;repCasing=function(L2){var h=rc0(L2),co=0,sp=0,by={};
+  L2.forEach(function(l){if(l.res==='Fail')return;var k=sz(casDiaOf(l));by[k]=(by[k]||0)+num(l.casCo);co+=num(l.casCo);if(l.sup==='Yes'&&l.supBy!=='Customer')sp+=num(l.supFt);});
+  var ld={},usedAll={};(db.loads||[]).forEach(function(x){if(/^cust/i.test(x.src||''))return;var k=sz(x.size);ld[k]=(ld[k]||0)+num(x.pipes)*num(x.pft);});
+  db.logs.forEach(function(l){if(l.res==='Fail')return;var k=sz(casDiaOf(l));usedAll[k]=(usedAll[k]||0)+num(l.casCo);});
   var ks=Object.keys(by).concat(Object.keys(ld)).filter(function(k,i,a){return a.indexOf(k)===i&&k!=='-';}).sort(function(a,b){return parseFloat(a)-parseFloat(b);});
-  var o=sub('Company casing used',ICO.pipe)+tiles(tileH(T('Company casing used'),fmt(c.S.casFt)+' ft','pass')+tileH(T('Support casing')+' · '+T('Company'),fmt(c.S.supFt)+' ft')+tileH(T('Company casing ₹'),rs0(c.S.cas),'red')+tileH(T('₹ per ft'),c.S.casFt+c.S.supFt?'₹'+fmt(r2(c.S.cas/(c.S.casFt+c.S.supFt))):'–'))
-    +sub('Company casing by size',ICO.pipe)+rTab([T('Size'),T('Used ft'),T('₹ per ft'),T('Casing ₹'),T('Loaded ft'),T('Left ft')],ks.map(function(k){var b=by[k]||{ft:0,amt:0},r=CR.by[k];return [T(k),fmt(b.ft),r!=null?'₹'+fmt(r2(r)):'–',rs0(b.amt),fmt(ld[k]||0),fmt(r2((ld[k]||0)-(usedAll[k]||0)))];}));
-  return o+h;};
+  return sub('Company casing used',ICO.pipe)+tiles(tileH(T('Company casing used'),fmt(co)+' ft','pass')+tileH(T('Support casing')+' · '+T('Company'),fmt(sp)+' ft'))
+    +sub('Company casing by size',ICO.pipe)+rTab([T('Size'),T('Used ft'),T('Loaded ft'),T('Left ft')],ks.map(function(k){return [T(k),fmt(by[k]||0),fmt(ld[k]||0),fmt(r2((ld[k]||0)-(usedAll[k]||0)))];}))+h;};
 /* refresh the report from the Google Sheet when the month changes too */
 try{$('hMon').addEventListener('change',function(){if(window.MBSYNC)window.MBSYNC(20000);});}catch(e){}
 })();
@@ -2086,9 +2075,14 @@ function drawAdmin(){var on=isAdmin();try{document.body.classList.toggle('mbadmi
 $('admOn').addEventListener('click',function(){var pin=String(SH.AdminPin||'').trim(),v=$('admPin').value.trim();
   if(!pin){$('admMsg').textContent=T('No AdminPin in the Settings tab of the Google Sheet yet – add it there, then ⤓ Load latest.');return;}
   if(v!==pin){$('admMsg').textContent='⚠ '+T('Wrong PIN');return;}
-  try{localStorage.setItem('mb_bl_admin','1');}catch(e){}$('admPin').value='';$('admMsg').textContent=T('Admin on – delete buttons are shown on this phone.');drawAdmin();renderAll();});
-$('admOff').addEventListener('click',function(){try{localStorage.removeItem('mb_bl_admin');}catch(e){}$('admMsg').textContent=T('Locked – delete buttons are hidden.');drawAdmin();renderAll();});
+  try{localStorage.setItem('mb_bl_admin','1');}catch(e){}$('admPin').value='';$('admMsg').textContent=T('Admin on – reports, PDFs and delete buttons are shown on this phone.');drawAdmin();renderAll();});
+$('admOff').addEventListener('click',function(){try{localStorage.removeItem('mb_bl_admin');}catch(e){}$('admMsg').textContent=T('Locked – reports, PDFs and delete buttons are hidden.');drawAdmin();renderAll();});
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('.btn.del');if(b&&!isAdmin()){ev.stopImmediatePropagation();ev.preventDefault();toast(T('Only the admin can delete'));}},true);
+/* 3.53 o: the Reports tab, each bore's 📊 Report and every PDF are for the admin only */
+Object.assign(TE,{"Only the admin can see reports and PDFs":"రిపోర్టులు, PDFలు అడ్మిన్ మాత్రమే చూడగలరు","Admin on – reports, PDFs and delete buttons are shown on this phone.":"అడ్మిన్ ఆన్ – ఈ ఫోన్‌లో రిపోర్టులు, PDFలు, తొలగింపు బటన్లు కనిపిస్తాయి.","Locked – reports, PDFs and delete buttons are hidden.":"లాక్ అయింది – రిపోర్టులు, PDFలు, తొలగింపు బటన్లు దాచబడ్డాయి."});
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-tab="hist"],[data-act="rep"],[data-act="pdf"],[data-crpdf],#hDcPdf,#hPdf');if(b&&!isAdmin()){ev.stopImmediatePropagation();ev.preventDefault();toast(T('Only the admin can see reports and PDFs'));}},true);
+var goA=go;go=function(v){if(v==='hist'&&!isAdmin())v='entry';return goA.apply(this,arguments.length?[v].concat([].slice.call(arguments,1)):arguments);};
+var dA=drawAdmin;drawAdmin=function(){dA.apply(this,arguments);try{if(!isAdmin()&&VIEW==='hist')go('entry');}catch(e){}};
 drawAdmin();
 
 /* ===== 3.18 step-by-step bore form (less scrolling) ===== */
