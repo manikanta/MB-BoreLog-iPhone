@@ -572,7 +572,7 @@ body:not(.mbadmin) .btn.del{display:none!important}
 (function(){
 'use strict';
 var KEY='mb_borelog_v1',SKEY='mb_bl_settings',QKEY='mb_bl_mailq',EKEY='mb_bl_mailerr',LKEY='mb_bl_lang',SHKEY='mb_bl_shared',BKEY='mb_bl_billbores';
-var APPVER='3.53 · 23-Dec-2026';
+var APPVER='3.53 · 23-Dec-2026 c';
 var COMPANY='MANIKANTA BOREWELLS PVT LTD';
 var DEF={autoMail:'Yes',mailUrl:'https://script.google.com/macros/s/AKfycbzPbLxHSnNRd4hTyZ98Xjr0BYrgDhpABCywbIvF5fcPChPRHxSz9MOXS4IZVarpleXP/exec',mailKey:'',devCode:''};
 /* Shared lists + extra (flex) fields. Come from the "Settings" tab of the Google Sheet (Sheet -> phone only).
@@ -971,8 +971,8 @@ function calc(){drawRodChk();var l=readForm();if(!l.created)l.created='~';
   $('lCasTotV').textContent=hasV(l.cas)?fmt(num(l.cas))+' ft':'–';$('lCDiaW').classList.toggle('hidden',l.res==='Fail'||!(num(l.cas)>0));$('lCasInfo').innerHTML='';
   var cc=compCheck(l);$('lCChk').innerHTML=cc.msg?'<span style="color:'+(cc.bad?'var(--bad)':'var(--mu)')+'">'+esc(cc.msg)+'</span>':'';
   var cd=EDIT?custDslTxt(EDIT):'';$('lCustDsl').innerHTML=cd?'<div class="tot"><span>'+esc(T('Diesel filled by customer'))+'</span><b>'+esc(cd)+'</b></div>':'';
-  $('lDLvl').innerHTML=DSRC.map(function(x){var c=lvlChg(l,x[0]),p=prevLvl(l,x[0]);if(c)return '<div class="tot"><span>'+esc(T(x[1]))+' <small style="display:block;color:var(--mu);font-size:12px">'+esc(T('since'))+' '+esc(c.prev.id)+' · '+fmt(num(c.prev[x[0]]))+' → '+fmt(num(l[x[0]]))+' L</small></span><b class="'+(c.used<0?'due':'')+'">'+chgTxt(c)+'</b></div>';
-    return p?'<div class="hint">'+esc(T(x[1]))+': '+esc(T('previous bore'))+' '+esc(p.id)+' · '+fmt(num(p[x[0]]))+' L</div>':'';}).join('');
+  $('lDLvl').innerHTML=window.DSLFORM?window.DSLFORM(l)+(window.RFSHTML?window.RFSHTML(l):''):DSRC.map(function(x){var c=lvlChg(l,x[0]),p=prevLvl(l,x[0]);if(c)return '<div class="tot"><span>'+esc(T(x[1]))+' <small style="display:block;color:var(--mu);font-size:12px">'+esc(T('since'))+' '+esc(c.prev.id)+' · '+fmt(num(c.prev[x[0]]))+' → '+fmt(num(l[x[0]]))+' L</small></span><b class="'+(c.used<0?'due':'')+'">'+chgTxt(c)+'</b></div>';
+    return p?'<div class="hint">'+esc(T(x[1]))+': '+esc(T('previous bore'))+' '+esc(p.id)+' · '+fmt(num(p[x[0]]))+' L</div>':'';}).join('')+(window.RFSHTML?window.RFSHTML(l):'');
   var cpo=compOf(l);$('lCHInW').classList.toggle('hidden',!!cpo.prev);$('lCHrs').textContent=l.cHrs===''?'–':hrsTxt(l.cHrs);
   $('lCPrev').innerHTML=cpo.prev?esc(T('Previous bore'))+' '+esc(cpo.prev.id)+' ('+esc(dmy(cpo.prev.date))+') · '+esc(T('hour meter'))+' <b>'+fmt(num(cpo.prev.cMeter))+'</b>'+(hasV(l.cMeter)&&num(l.cMeter)<num(cpo.prev.cMeter)?' <b style="color:var(--bad)">⚠ '+esc(T('Lower than the previous bore – please check the hour meter.'))+'</b>':''):esc(T('No previous bore with an hour meter reading – also type the hours for this bore.'));
   $('lKm').innerHTML=kmLine(l,'oRig','Rig truck km from previous bore')+kmLine(l,'oSup','Support truck km from previous bore');
@@ -1927,6 +1927,54 @@ var rc0=repCasing;repCasing=function(L2){var h=rc0(L2),c=sumCost(L2),CR=c.K.cr,b
   return o+h;};
 /* refresh the report from the Google Sheet when the month changes too */
 try{$('hMon').addEventListener('change',function(){if(window.MBSYNC)window.MBSYNC(20000);});}catch(e){}
+})();
+/* ===== 3.53 b: rig truck diesel filled between bores – on the way or at the site? (decides transport vs drilling) ===== */
+(function(){
+Object.assign(TE,{"Where was this rig truck diesel filled?":"రిగ్ లారీ డీజిల్ ఎక్కడ నింపారు?","On the way (before arriving)":"దారిలో (చేరక ముందు)","At the site (after arriving)":"సైట్‌లో (చేరిన తర్వాత)",
+"transport":"ప్రయాణం","drilling":"డ్రిల్లింగ్","Choose where it was filled – it changes transport and drilling diesel.":"ఎక్కడ నింపారో ఎంచుకోండి – ప్రయాణం, డ్రిల్లింగ్ డీజిల్ మారుతుంది."});
+var RFS='',NC=COLS.length;
+var rf0=readForm;readForm=function(){var l=rf0.apply(this,arguments);l.rfs=RFS;return l;};
+var lr0=logRows;logRows=function(L){var r=lr0(L);r[0].splice(NC,0,'Rig Fill At Site');for(var i=1;i<r.length;i++)r[i].splice(NC,0,(L[i-1]||{}).rfs||'');return r;};
+var lf0=logFromRow;logFromRow=function(r){var l=lf0(r);l.rfs=r['Rig Fill At Site']||'';return l;};
+var nl0=newLog;newLog=function(){RFS='';return nl0.apply(this,arguments);};
+var el0=editLog;editLog=function(id){var l=logById(id);RFS=(l&&l.rfs)||'';return el0.apply(this,arguments);};
+/* transport / drilling of the rig truck with the user's choice */
+var lc1=lvlChg;lvlChg=function(cur,f){var o=lc1(cur,f);if(!o||f!=='dRig'||o.arr==null||!(o.fill>0)||!cur.rfs)return o;var prev=o.pl,arr=o.arr,now=o.now,fill=o.fill,tr,dr;
+  if(cur.rfs==='site'){tr=prev-arr;dr=arr+fill-now;}else{tr=prev+fill-arr;dr=arr-now;}o.site=cur.rfs==='site';
+  tr=Math.max(0,tr);dr=Math.max(0,dr);var s=tr+dr;if(s>0&&Math.abs(s-o.used)>0.01){tr=o.used*tr/s;dr=o.used-tr;}o.trans=r2(tr);o.drill=r2(dr);return o;};
+window.RFSHTML=function(l){var c=lvlChg(l,'dRig');if(!c||c.arr==null||!(c.fill>0))return '';var on=l.rfs||'';
+  var f=function(v,t){return '<button type="button" data-rfs="'+v+'" class="'+(on===v?'on':'')+'">'+esc(T(t))+'</button>';};
+  var w=on==='site'?fmt(c.pl)+' − '+fmt(c.arr)+' = '+fmt(c.trans)+' L '+T('transport')+' · '+fmt(c.arr)+' + '+fmt(c.fill)+' − '+fmt(c.now)+' = '+fmt(c.drill)+' L '+T('drilling')
+                    :fmt(c.pl)+' + '+fmt(c.fill)+' − '+fmt(c.arr)+' = '+fmt(c.trans)+' L '+T('transport')+' · '+fmt(c.arr)+' − '+fmt(c.now)+' = '+fmt(c.drill)+' L '+T('drilling');
+  return '<div class="f" style="margin-block-start:8px"><label>⛽ '+esc(T('Where was this rig truck diesel filled?'))+' ('+fmt(c.fill)+' L)</label><div class="seg" id="lRfs">'+f('way','On the way (before arriving)')+f('site','At the site (after arriving)')+'</div>'
+    +'<div class="hint">'+(on?esc(w):'<b style="color:#B26A00">'+esc(T('Choose where it was filled – it changes transport and drilling diesel.'))+'</b>')+'</div></div>';};
+$('lDLvl').addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('button[data-rfs]');if(!b)return;var v=b.getAttribute('data-rfs');RFS=RFS===v?'':v;calc();});
+})();
+/* ===== 3.53 c: diesel levels by event – last level after the previous bore + every fill after it = level before this bore; latest level now ===== */
+(function(){
+Object.assign(TE,{"Last level":"చివరి లెవల్","after bore":"బోరు తర్వాత","filled":"నింపినది","Level before this bore":"ఈ బోరుకు ముందు లెవల్","After this bore":"ఈ బోరు తర్వాత","Used":"వాడినది","Expected now":"ఇప్పుడు ఉండాల్సినది",
+"Latest diesel level (by event)":"తాజా డీజిల్ లెవల్ (సంఘటనల వారీగా)","this bore":"ఈ బోరు","No earlier level – this is the first reading.":"ముందు లెవల్ లేదు – ఇదే మొదటి రీడింగ్.","customer":"కస్టమర్","transport":"ప్రయాణం","drilling":"డ్రిల్లింగ్"});
+function hm(x){return nt0(x.time);}function nt0(t){var m=/^(\d{1,2}):(\d{2})/.exec(String(t||''));return m?('0'+m[1]).slice(-2)+':'+m[2]:'';}
+function fillsFor(cur,f,p){var a=kt(p),b=kt(cur);return (db.fills||[]).filter(function(x){if(x.tank!==f)return false;if(x.bore&&logById(x.bore))return x.bore===cur.id;var k=kt(x);return k>a&&k<=b;}).sort(function(x,y){return kt(x)<kt(y)?-1:1;});}
+/* latest level of a tank from every event: the latest bore reading (this form counts as a bore) + fills after it */
+function latest(f,cur){var L=db.logs.filter(function(l){return l.id!==cur.id;}).concat(hasV(cur[f])?[cur]:[]),b=null;L.forEach(function(l){if(hasV(l[f])&&(!b||tkey(l)>tkey(b)))b=l;});if(!b)return null;
+  var k=kt(b),ev=[],lvl=num(b[f]);(db.fills||[]).forEach(function(x){if(x.tank===f&&kt(x)>k&&!(x.bore&&x.bore===b.id)){ev.push(x);}});ev.sort(function(x,y){return kt(x)<kt(y)?-1:1;});ev.forEach(function(x){lvl+=num(x.lit);});
+  return {b:b,lvl:r2(lvl),ev:ev,last:ev.length?ev[ev.length-1]:null};}
+window.DSLFORM=function(l){var out='';
+  DSRC.forEach(function(x){var f=x[0],p=prevLvl(l,f),nm=esc(T(TANKN[f]||x[1]));if(!p){out+='<div class="hint"><b>'+nm+'</b>: '+esc(T('No earlier level – this is the first reading.'))+'</div>';return;}
+    var F=fillsFor(l,f,p),start=num(p[f]),lines=['<div class="line"><span>'+esc(T('Last level'))+' · '+esc(T('after bore'))+' '+esc(p.id)+' <small>'+esc(dmy(p.date)+' '+hm(p))+'</small></span><b>'+fmt(start)+' L</b></div>'];
+    F.forEach(function(z){start+=num(z.lit);lines.push('<div class="line"><span>+ '+esc(T('filled'))+' '+esc(grpOf(z)||z.id)+(z.paid==='Customer'?' ('+esc(T('customer'))+')':'')+' <small>'+esc(dmy(z.date)+' '+hm(z))+'</small></span><b>+ '+fmt(num(z.lit))+' L</b></div>');});
+    lines.push('<div class="line"><span><b>= '+esc(T('Level before this bore'))+'</b></span><b>'+fmt(r2(start))+' L</b></div>');
+    if(hasV(l[f])){var c=lvlChg(l,f);lines.push('<div class="line"><span>− '+esc(T('After this bore'))+'</span><b>'+fmt(num(l[f]))+' L</b></div>');
+      lines.push('<div class="line"><span><b>= '+esc(T('Used'))+'</b>'+(c&&c.trans!=null?' <small>('+esc(T('transport'))+' '+fmt(c.trans)+' · '+esc(T('drilling'))+' '+fmt(c.drill)+')</small>':'')+'</span><b class="'+(c&&c.warn?'due':'')+'">'+fmt(c?c.used:0)+' L</b></div>');
+      if(c&&c.warn)lines.push('<div class="hint" style="color:var(--bad);font-weight:700">⚠ '+esc(T('Check: the level went up with no diesel fill entered – a fill may be missing or entered for another bore.'))+'</div>');}
+    else lines.push('<div class="hint">'+esc(T('Expected now'))+': <b>'+fmt(r2(start))+' L</b></div>');
+    out+='<div style="border:1px solid var(--bd);border-radius:10px;padding:6px 10px;margin-block:6px"><div style="font-weight:700">⛽ '+nm+'</div>'+lines.join('')+'</div>';});
+  var tl=DSRC.map(function(x){var z=latest(x[0],l);if(!z)return '';var src=z.last?T('filled')+' '+(grpOf(z.last)||z.last.id)+' · '+dmy(z.last.date)+' '+hm(z.last):(z.b===l?T('this bore'):T('after bore')+' '+z.b.id+' · '+dmy(z.b.date)+' '+hm(z.b));
+    return tileH(T(TANKN[x[0]]),fmt(z.lvl)+' L',z.lvl<=0?'red':'').replace('</span></div>','<br><small>'+esc(src)+'</small></span></div>');}).join('');
+  return out+(tl?'<div class="sub">⛽ '+esc(T('Latest diesel level (by event)'))+'</div><div class="rtiles">'+tl+'</div>':'');};
+/* "Diesel left" everywhere = latest event */
+dieselNow=function(tank){var z=latest(tank,{id:'__none__'});return z?{lvl:z.lvl,log:z.b,add:r2(z.lvl-num(z.b[tank]))}:null;};
 })();
 (function(){var ra=renderAll;renderAll=function(){ra.apply(this,arguments);if(VIEW==='tools'){if(!TFORM)renderTools();else drawTForm();}};})();
 
