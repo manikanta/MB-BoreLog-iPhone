@@ -469,7 +469,7 @@ body:not(.mbadmin) .btn.del{display:none!important}
 <div id="view-tools" class="hidden">
   <div class="syncbar" id="tSync"></div>
 <div id="tListV">
-  <div class="bwhead"><div><h2 data-t="Hammers & bits">Hammers &amp; bits</h2><small data-t="Loaded on the rig and removed (re-grind, worn out, spare)">Loaded on the rig and removed (re-grind, worn out, spare)</small></div><button class="btn" id="tAdd" type="button" data-t="+ Load / remove">+ Load / remove</button></div>
+  <div class="bwhead"><div><h2 data-t="Hammers & bits">Hammers &amp; bits</h2><small data-t="Bought, loaded and retired in the Vendors app – view only here">Bought, loaded and retired in the Vendors app – view only here</small></div><button class="btn" id="tAdd" type="button" data-t="+ Load / remove">+ Load / remove</button></div>
   <div class="sub" id="tNowH"></div>
   <div class="rtiles" id="tNow"></div>
   <div class="hint" data-t="Feet since loaded = bore log feet with this ID after it was loaded. Life used = all feet with this ID ÷ BitLife / HammerLife (Settings tab).">Feet since loaded = bore log feet with this ID after it was loaded. Life used = all feet with this ID ÷ BitLife / HammerLife (Settings tab).</div>
@@ -572,7 +572,7 @@ body:not(.mbadmin) .btn.del{display:none!important}
 (function(){
 'use strict';
 var KEY='mb_borelog_v1',SKEY='mb_bl_settings',QKEY='mb_bl_mailq',EKEY='mb_bl_mailerr',LKEY='mb_bl_lang',SHKEY='mb_bl_shared',BKEY='mb_bl_billbores';
-var APPVER='3.51 · 22-Dec-2026';
+var APPVER='3.52 · 23-Dec-2026';
 var COMPANY='MANIKANTA BOREWELLS PVT LTD';
 var DEF={autoMail:'Yes',mailUrl:'https://script.google.com/macros/s/AKfycbzPbLxHSnNRd4hTyZ98Xjr0BYrgDhpABCywbIvF5fcPChPRHxSz9MOXS4IZVarpleXP/exec',mailKey:'',devCode:''};
 /* Shared lists + extra (flex) fields. Come from the "Settings" tab of the Google Sheet (Sheet -> phone only).
@@ -1788,6 +1788,68 @@ $('tList').addEventListener('click',function(ev){var b=ev.target.closest('button
   queue({kind:'tool',id:id,ids:[id],del:true,subject:toolSubject(t,'HAMMER / BIT DELETED'),body:toolKv(t).map(function(r){return r[0]+': '+r[1];}).join('\n'),html:wrap('Hammer / bit entry DELETED '+id,kvTable(toolKv(t))),csv:toCsv(toolRows([t])),csvName:id+'.csv'});toast(T('Deleted')+' '+id);renderTools();});
 /* bore log hammer / bit lists: IDs on the rig first */
 (function(){var fl=fillLists;fillLists=function(){fl.apply(this,arguments);try{var add=function(el,kind,base){var on=onRig(kind).map(function(o){return o.tid;}),all=on.concat(splitList(base).filter(function(x){return on.indexOf(x)<0;}));$(el).innerHTML=all.map(function(x){return '<option value="'+esc(x)+'">';}).join('');};add('hamL','Hammer',knownIds('Hammer').join(','));add('bitL','Bit',knownIds('Bit').join(','));}catch(e){}};})();
+/* ===== 3.52 Hammers & bits are bought in the Vendors app (ID, price, life, truck). Bore Log only views them; cost per foot in Reports ===== */
+(function(){
+Object.assign(TE,{"Bought, loaded and retired in the Vendors app – view only here":"వెండర్స్ యాప్‌లో కొని, లోడ్ చేసి, తీసివేస్తారు – ఇక్కడ చూడటానికి మాత్రమే","Rig truck":"రిగ్ లారీ","Support truck":"సపోర్ట్ లారీ","Spare (not on a truck)":"స్పేర్ (లారీపై లేదు)","Retired":"తీసివేసినవి",
+"Hammers & bits cost":"హామర్లు & బిట్ల ఖర్చు","Average hammer ₹/ft":"సగటు హామర్ ₹/అడుగు","Average bit ₹/ft":"సగటు బిట్ ₹/అడుగు","Cost in this period":"ఈ కాలంలో ఖర్చు","₹ per foot drilled":"డ్రిల్ చేసిన అడుగుకు ₹","Average ₹/ft by size":"సైజు వారీగా సగటు ₹/అడుగు",
+"Each tool":"ప్రతి టూల్","Where":"ఎక్కడ","Price":"ధర","Est. life ft":"అంచనా జీవితం అడుగులు","Ft used":"వాడిన అడుగులు","₹/ft":"₹/అడుగు","Cost so far":"ఇప్పటి వరకు ఖర్చు","Month":"నెల","Hammer ₹":"హామర్ ₹","Bit ₹":"బిట్ ₹","Feet":"అడుగులు","By month":"నెల వారీగా",
+"over life – rate lowered":"జీవితం దాటింది – రేటు తగ్గింది","retired early – rate raised":"ముందే తీసేశారు – రేటు పెరిగింది","no price":"ధర లేదు","Hammers & bits this bore":"ఈ బోరుకు హామర్లు & బిట్లు",
+"Rate per foot = price ÷ estimated life. Used more than the life: price ÷ feet used (rate goes down). Retired early: price ÷ feet used (rate goes up). All bores that used the tool are costed at the latest rate, so a tool’s cost always equals its price. Feet = drilling + casing + support casing.":"అడుగుకు రేటు = ధర ÷ అంచనా జీవితం. ఎక్కువ వాడితే: ధర ÷ వాడిన అడుగులు (రేటు తగ్గుతుంది). ముందే తీసేస్తే: ధర ÷ వాడిన అడుగులు (రేటు పెరుగుతుంది). ఆ టూల్ వాడిన అన్ని బోర్లకు తాజా రేటు. అడుగులు = డ్రిల్లింగ్ + కేసింగ్ + సపోర్ట్ కేసింగ్.",
+"bore(s) used a hammer or bit with no price – add it in the Vendors app (🔨 Tools → + Opening stock).":"బోర్లు ధర లేని హామర్/బిట్ వాడాయి – వెండర్స్ యాప్‌లో చేర్చండి (🔨 టూల్స్ → + ఓపెనింగ్ స్టాక్).","Spare":"స్పేర్"});
+/* the two new columns written by the Vendors app */
+TCOLS.push('Truck','Feet Before');
+var tr0=toolRows;toolRows=function(L){var r=tr0(L);for(var i=1;i<r.length;i++){var t=L[i-1]||{};r[i].push(t.truck||'',t.fb==null?'':t.fb);}return r;};
+var tf0=toolFromRow;toolFromRow=function(r){var t=tf0(r);t.truck=r['Truck']||'';t.fb=r['Feet Before']===''||r['Feet Before']==null?'':num(r['Feet Before']);return t;};
+/* state: on a truck / spare / retired */
+var ts0=toolState;toolState=function(){var m=ts0();Object.keys(m).forEach(function(k){var o=m[k],L=o.last||{};o.retired=!o.on&&(/retire/i.test(L.cond||'')||/scrap|worn|damag|lost|retire/i.test(L.why||''));o.truck=o.on?((o.at&&o.at.truck)||'Rig truck'):'';});return m;};
+/* price, life and feet before for every ID (from the Vendors app purchase / opening stock rows) */
+function toolInfo(){var I={};(db.tools||[]).slice().sort(function(a,b){var x=kt(a)+a.id,y=kt(b)+b.id;return x<y?-1:x>y?1:0;}).forEach(function(t){if(!t.tid)return;var k=t.kind+'|'+String(t.tid).toUpperCase(),o=I[k]||(I[k]={kind:t.kind,tid:String(t.tid).toUpperCase(),size:'',price:0,life:0,fb:0,ven:''});
+  if(t.size)o.size=t.size;if(num(t.amt)>0&&/^(new|opening)/i.test(t.cond||'')){o.price=num(t.amt);o.ven=t.ven||o.ven;}if(num(t.life)>0)o.life=num(t.life);if(num(t.fb)>0)o.fb=num(t.fb);});return I;}
+window.toolInfo=toolInfo;
+var la0=lifeAll;lifeAll=function(){var m=la0(),u={};Object.keys(m).forEach(function(k){var p=k.split('|');u[p[0]+'|'+String(p[1]).toUpperCase()]=(u[p[0]+'|'+String(p[1]).toUpperCase()]||0)+m[k];});
+  var TI=toolInfo();Object.keys(TI).forEach(function(k){if(TI[k].fb>0)u[k]=(u[k]||0)+TI[k].fb;});return u;};
+idLife=function(kind,id){var o=toolInfo()[kind+'|'+String(id||'').toUpperCase()];return o&&o.life>0?o.life:lifeOf(kind);};
+var lc0=lifeCell;lifeCell=function(kind,id,LA){return lc0(kind,String(id||'').toUpperCase(),LA);};
+/* rate per foot for every priced tool */
+function rates(){var TI=toolInfo(),LA=lifeAll(),ST=toolState(),R={};Object.keys(TI).forEach(function(k){var o=TI[k];if(!(o.price>0))return;var life=o.life||lifeOf(o.kind),used=LA[k]||0,st=ST[k]||{},ret=!!st.retired;
+  var den=ret?(used>0?used:life):Math.max(life,used);R[k]={kind:o.kind,tid:o.tid,size:o.size,price:o.price,life:life,used:used,rate:o.price/den,den:den,adj:used>life&&!ret?'over':ret&&used<life&&used>0?'early':'',where:ret?'Retired':st.on?st.truck:'Spare',ven:o.ven};});return R;}
+window.hbRates=rates;
+function boreCost(l,R){var out={h:0,b:0,lines:[],miss:[]},add=function(kind,id,ft,stage){ft=num(ft);id=String(id||'').trim().toUpperCase();if(!id||!(ft>0))return;var r=R[kind+'|'+id];
+    if(!r){out.miss.push(id);return;}var c=ft*r.rate;out[kind==='Hammer'?'h':'b']+=c;out.lines.push([T(stage)+' · '+T(kind)+' '+id,fmt(ft)+' ft × ₹'+fmt(r2(r.rate))+' = ₹'+fmt(Math.round(c))]);};
+  add('Hammer',l.dh,l.depth,'Drilling');add('Bit',l.db,l.depth,'Drilling');add('Hammer',l.ch,l.cas,'Casing');add('Bit',l.cb,l.cas,'Casing');if(l.sup==='Yes'){add('Hammer',l.sh,l.supFt,'Support casing');add('Bit',l.sb,l.supFt,'Support casing');}
+  out.total=out.h+out.b;return out;}
+window.hbBoreCost=function(l){return boreCost(l,rates());};
+function costHtml(L2){var R=rates(),ks=Object.keys(R);if(!ks.length)return '';
+  var tot=0,th=0,tb=0,ft=0,miss=0,M={};L2.forEach(function(l){var c=boreCost(l,R),f=num(l.depth)+num(l.cas)+(l.sup==='Yes'?num(l.supFt):0);th+=c.h;tb+=c.b;ft+=f;if(c.miss.length)miss++;var m=String(l.date||'').slice(0,7),o=M[m]||(M[m]={h:0,b:0,f:0});o.h+=c.h;o.b+=c.b;o.f+=f;});tot=th+tb;
+  var avg=function(kind,size){var p=0,d=0;ks.forEach(function(k){var r=R[k];if(r.kind===kind&&(!size||r.size===size)){p+=r.price;d+=r.den;}});return d?p/d:0;};
+  var sizes=[];ks.forEach(function(k){if(R[k].size&&sizes.indexOf(R[k].size)<0)sizes.push(R[k].size);});sizes.sort(function(a,b){return (parseFloat(a)||99)-(parseFloat(b)||99);});
+  var o=sub('Hammers & bits cost','₹')+tiles(tileI(ICO.hammer,T('Average hammer ₹/ft'),avg('Hammer')?'₹'+fmt(r2(avg('Hammer'))):'–')+tileI(ICO.bit,T('Average bit ₹/ft'),avg('Bit')?'₹'+fmt(r2(avg('Bit'))):'–')+tileH(T('Cost in this period'),'₹'+fmt(Math.round(tot)),'red')+tileH(T('₹ per foot drilled'),ft?'₹'+fmt(r2(tot/ft)):'–'));
+  if(miss)o+='<div class="hint" style="color:var(--bad);font-weight:700">⚠ '+miss+' '+esc(T('bore(s) used a hammer or bit with no price – add it in the Vendors app (🔨 Tools → + Opening stock).'))+'</div>';
+  if(sizes.length)o+=sub('Average ₹/ft by size','')+rTab([T('Size'),T('Average hammer ₹/ft'),T('Average bit ₹/ft')],sizes.map(function(z){var a=avg('Hammer',z),b=avg('Bit',z);return [T(z),a?'₹'+fmt(r2(a)):'–',b?'₹'+fmt(r2(b)):'–'];}));
+  var mk=Object.keys(M).sort().reverse();if(mk.length>1)o+=sub('By month','')+rTab([T('Month'),T('Feet'),T('Hammer ₹'),T('Bit ₹'),T('₹/ft')],mk.map(function(m){var x=M[m];return [m,fmt(x.f),'₹'+fmt(Math.round(x.h)),'₹'+fmt(Math.round(x.b)),x.f?'₹'+fmt(r2((x.h+x.b)/x.f)):'–'];}));
+  var wo=function(w){return w==='Retired'?3:w==='Spare'?2:w==='Support truck'?1:0;};
+  var L=ks.map(function(k){return R[k];}).sort(function(a,b){return wo(a.where)-wo(b.where)||(a.tid<b.tid?-1:1);});
+  o+=sub('Each tool',ICO.hammer+ICO.bit)+'<div class="rtab"><table class="itab"><tr>'+[T('ID'),T('Where'),T('Price'),T('Est. life ft'),T('Ft used'),T('₹/ft'),T('Cost so far')].map(function(h,i){return '<th'+(i?' class="r"':'')+'>'+esc(h)+'</th>';}).join('')+'</tr>'+
+    L.map(function(r){var pc=Math.round(r.used/r.life*100),c=r.adj==='over'?'#C26A00':r.adj==='early'?'#B3261E':'';return '<tr'+(r.where==='Retired'?' style="opacity:.6"':'')+'><td><b>'+esc(r.tid)+'</b><br><small>'+esc(T(r.kind)+(r.size?' · '+T(r.size):''))+'</small></td><td class="r">'+esc(T(r.where))+'</td><td class="r">₹'+fmt(r.price)+'</td><td class="r">'+fmt(r.life)+'</td><td class="r">'+fmt(r.used)+'<br><small>'+pc+'%</small></td><td class="r"'+(c?' style="color:'+c+';font-weight:700"':'')+'>₹'+fmt(r2(r.rate))+(r.adj?'<br><small>'+esc(T(r.adj==='over'?'over life – rate lowered':'retired early – rate raised'))+'</small>':'')+'</td><td class="r">₹'+fmt(Math.round(r.rate*r.used))+'</td></tr>';}).join('')+'</table></div>';
+  return o+'<div class="hint">'+esc(T('Rate per foot = price ÷ estimated life. Used more than the life: price ÷ feet used (rate goes down). Retired early: price ÷ feet used (rate goes up). All bores that used the tool are costed at the latest rate, so a tool’s cost always equals its price. Feet = drilling + casing + support casing.'))+'</div>';}
+window.hbCostHtml=costHtml;
+var rh0=repHB;repHB=function(L2){return costHtml(L2)+rh0(L2);};
+/* each bore's report card */
+var br0=boreRepHtml;boreRepHtml=function(l){var h=br0(l),c=boreCost(l,rates());if(!c.lines.length&&!c.miss.length)return h;
+  var add=sub('Hammers & bits this bore',ICO.hammer+ICO.bit)+tiles(tileI(ICO.hammer,T('Hammer ₹'),'₹'+fmt(Math.round(c.h)))+tileI(ICO.bit,T('Bit ₹'),'₹'+fmt(Math.round(c.b)))+tileH(T('Total'),'₹'+fmt(Math.round(c.total)),'red'))
+    +'<div class="hint">'+c.lines.map(function(x){return esc(x[0]+': '+x[1]);}).join('<br>')+(c.miss.length?'<br>⚠ '+esc(c.miss.join(', ')+' – '+T('no price')):'')+'</div>';
+  var i=h.lastIndexOf('<button class="btn alt wide" type="button" data-crpdf');return i>0?h.slice(0,i)+add+h.slice(i):h+add;};
+/* bore log hammer / bit boxes: only what is loaded on the trucks (when the Vendors app has loaded any) */
+var fl1=fillLists;fillLists=function(){fl1.apply(this,arguments);try{['Hammer','Bit'].forEach(function(kind){var on=onRig(kind);if(!on.length)return;
+  $(kind==='Hammer'?'hamL':'bitL').innerHTML=on.map(function(o){return '<option value="'+esc(o.tid)+'">'+esc((o.size?T(o.size)+' · ':'')+T(o.truck||'Rig truck'))+'</option>';}).join('');});}catch(e){}};
+/* Tools tab = view only, grouped by truck, plus spares */
+var rt0=renderTools;renderTools=function(){rt0.apply(this,arguments);if(!$('tNow'))return;var on=onRig(''),LA=lifeAll(),ST=toolState();
+  var g=function(tr){var L=on.filter(function(o){return (o.truck||'Rig truck')===tr;});return L.length?'<div class="sub" style="grid-column:1/-1">🚚 '+esc(T(tr))+' ('+L.length+')</div>'+rigTiles(L,LA):'';};
+  var sp=Object.keys(ST).map(function(k){return ST[k];}).filter(function(o){return !o.on&&!o.retired;});
+  if(on.length)$('tNow').innerHTML=g('Rig truck')+g('Support truck');
+  $('tNow').innerHTML+=(sp.length?'<div class="sub" style="grid-column:1/-1">📦 '+esc(T('Spare (not on a truck)'))+' ('+sp.length+')</div><div class="hint" style="grid-column:1/-1">'+esc(sp.map(function(o){return o.tid+(o.size?' '+T(o.size):'');}).join(' · '))+'</div>':'');};
+var css=document.createElement('style');css.textContent='#tAdd,#view-tools [data-tact]{display:none!important}';try{document.head.appendChild(css);}catch(e){}
+})();
 (function(){var ra=renderAll;renderAll=function(){ra.apply(this,arguments);if(VIEW==='tools'){if(!TFORM)renderTools();else drawTForm();}};})();
 
 /* 3.40 bore log ← Tools: pre-fill hammer / bit IDs from what is on the rig, and tap-chips of on-rig IDs under each box */
