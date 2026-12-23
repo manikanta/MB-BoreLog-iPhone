@@ -572,7 +572,7 @@ body:not(.mbadmin) .btn.del{display:none!important}
 (function(){
 'use strict';
 var KEY='mb_borelog_v1',SKEY='mb_bl_settings',QKEY='mb_bl_mailq',EKEY='mb_bl_mailerr',LKEY='mb_bl_lang',SHKEY='mb_bl_shared',BKEY='mb_bl_billbores';
-var APPVER='3.52 · 23-Dec-2026';
+var APPVER='3.53 · 23-Dec-2026';
 var COMPANY='MANIKANTA BOREWELLS PVT LTD';
 var DEF={autoMail:'Yes',mailUrl:'https://script.google.com/macros/s/AKfycbzPbLxHSnNRd4hTyZ98Xjr0BYrgDhpABCywbIvF5fcPChPRHxSz9MOXS4IZVarpleXP/exec',mailKey:'',devCode:''};
 /* Shared lists + extra (flex) fields. Come from the "Settings" tab of the Google Sheet (Sheet -> phone only).
@@ -1647,7 +1647,7 @@ function syncBar(){['fSync','cSync'].forEach(function(i){var e2=$(i);if(e2)setTi
 async function pullSheet(quiet){if(PULL.busy)return false;if(!S.mailUrl||!S.mailKey||navigator.onLine===false){syncBar();return false;}
   PULL.busy=true;PULL.err='';syncBar();
   try{var j=await post({key:S.mailKey||'',type:'borelogexport'});if(!j||!j.ok)throw new Error((j&&j.error)||T('Update the Google script first.'));
-    if(Array.isArray(j.bills)){BILLS=j.bills;lsSet(BKEY,JSON.stringify(BILLS));}if(Array.isArray(j.customers)){CUSTL=j.customers;lsSet('mb_bl_custs',JSON.stringify(CUSTL));}var pend=pendingIds(),ch=0;
+    if(Array.isArray(j.bills)){BILLS=j.bills;lsSet(BKEY,JSON.stringify(BILLS));}if(j.overhead)lsSet('mb_bl_ovh',JSON.stringify(j.overhead));if(Array.isArray(j.customers)){CUSTL=j.customers;lsSet('mb_bl_custs',JSON.stringify(CUSTL));}var pend=pendingIds(),ch=0;
     var merge=function(list,rows,idk,from,kind){parseCsv(rows).forEach(function(r){var id=r[idk];if(!id||pend[kind+'|'+id])return;var x=from(r),i=-1;list.forEach(function(y,k){if(y.id===id)i=k;});
       if(i<0){list.push(x);ch++;}else if(String(x.savedAt||'')>String(list[i].savedAt||'')){list[i]=x;ch++;}});};
     merge(db.logs,j.logs,'Borewell ID',logFromRow,'log');merge(db.fills,j.fills,'Fill ID',fillFromRow,'fill');merge(db.loads,j.loads,'Load ID',loadFromRow,'load');if(j.tools!=null){if(!db.tools)db.tools=[];merge(db.tools,j.tools,'Tool Entry ID',toolFromRow,'tool');}
@@ -1657,6 +1657,8 @@ async function pullSheet(quiet){if(PULL.busy)return false;if(!S.mailUrl||!S.mail
     syncBar();renderAll();if(ch&&!quiet)toast(ch+' '+T('new or changed entries from other phones ✓'));return true;}
   catch(e){PULL.busy=false;PULL.err=(e&&e.message)||String(e);syncBar();return false;}}
 window.addEventListener('online',function(){pullSheet(true);});window.addEventListener('offline',syncBar);
+/* all apps: upload at once on every tab change / when back online; download quietly (newest wins, waiting entries kept) */
+window.MBSEND=function(){sendMails(false);};window.MBPEND=function(){return getQ().length;};window.MBPULL=function(){return pullSheet(true);};
 /* ---------------- Settings ---------------- */
 function fillSet(){$('sUrl').value=S.mailUrl||'';$('sKey').value=S.mailKey||'';$('sDev').value=S.devCode||'';}
 function saveSet(){S.mailUrl=$('sUrl').value.trim();S.mailKey=$('sKey').value;S.devCode=$('sDev').value.replace(/[^A-Za-z]/g,'').toUpperCase().slice(0,2);lsSet(SKEY,JSON.stringify(S));}
@@ -1797,14 +1799,14 @@ Object.assign(TE,{"Bought, loaded and retired in the Vendors app – view only h
 "Rate per foot = price ÷ estimated life. Used more than the life: price ÷ feet used (rate goes down). Retired early: price ÷ feet used (rate goes up). All bores that used the tool are costed at the latest rate, so a tool’s cost always equals its price. Feet = drilling + casing + support casing.":"అడుగుకు రేటు = ధర ÷ అంచనా జీవితం. ఎక్కువ వాడితే: ధర ÷ వాడిన అడుగులు (రేటు తగ్గుతుంది). ముందే తీసేస్తే: ధర ÷ వాడిన అడుగులు (రేటు పెరుగుతుంది). ఆ టూల్ వాడిన అన్ని బోర్లకు తాజా రేటు. అడుగులు = డ్రిల్లింగ్ + కేసింగ్ + సపోర్ట్ కేసింగ్.",
 "bore(s) used a hammer or bit with no price – add it in the Vendors app (🔨 Tools → + Opening stock).":"బోర్లు ధర లేని హామర్/బిట్ వాడాయి – వెండర్స్ యాప్‌లో చేర్చండి (🔨 టూల్స్ → + ఓపెనింగ్ స్టాక్).","Spare":"స్పేర్"});
 /* the two new columns written by the Vendors app */
-TCOLS.push('Truck','Feet Before');
-var tr0=toolRows;toolRows=function(L){var r=tr0(L);for(var i=1;i<r.length;i++){var t=L[i-1]||{};r[i].push(t.truck||'',t.fb==null?'':t.fb);}return r;};
-var tf0=toolFromRow;toolFromRow=function(r){var t=tf0(r);t.truck=r['Truck']||'';t.fb=r['Feet Before']===''||r['Feet Before']==null?'':num(r['Feet Before']);return t;};
+TCOLS.push('Truck','Feet Before','Make');
+var tr0=toolRows;toolRows=function(L){var r=tr0(L);for(var i=1;i<r.length;i++){var t=L[i-1]||{};r[i].push(t.truck||'',t.fb==null?'':t.fb,t.make||'');}return r;};
+var tf0=toolFromRow;toolFromRow=function(r){var t=tf0(r);t.truck=r['Truck']||'';t.fb=r['Feet Before']===''||r['Feet Before']==null?'':num(r['Feet Before']);t.make=r['Make']||'';return t;};
 /* state: on a truck / spare / retired */
 var ts0=toolState;toolState=function(){var m=ts0();Object.keys(m).forEach(function(k){var o=m[k],L=o.last||{};o.retired=!o.on&&(/retire/i.test(L.cond||'')||/scrap|worn|damag|lost|retire/i.test(L.why||''));o.truck=o.on?((o.at&&o.at.truck)||'Rig truck'):'';});return m;};
 /* price, life and feet before for every ID (from the Vendors app purchase / opening stock rows) */
 function toolInfo(){var I={};(db.tools||[]).slice().sort(function(a,b){var x=kt(a)+a.id,y=kt(b)+b.id;return x<y?-1:x>y?1:0;}).forEach(function(t){if(!t.tid)return;var k=t.kind+'|'+String(t.tid).toUpperCase(),o=I[k]||(I[k]={kind:t.kind,tid:String(t.tid).toUpperCase(),size:'',price:0,life:0,fb:0,ven:''});
-  if(t.size)o.size=t.size;if(num(t.amt)>0&&/^(new|opening)/i.test(t.cond||'')){o.price=num(t.amt);o.ven=t.ven||o.ven;}if(num(t.life)>0)o.life=num(t.life);if(num(t.fb)>0)o.fb=num(t.fb);});return I;}
+  if(t.size)o.size=t.size;if(num(t.amt)>0&&/^(new|opening)/i.test(t.cond||'')){o.price=num(t.amt);o.ven=t.ven||o.ven;}if(num(t.life)>0)o.life=num(t.life);if(num(t.fb)>0)o.fb=num(t.fb);if(t.make)o.make=t.make;});return I;}
 window.toolInfo=toolInfo;
 var la0=lifeAll;lifeAll=function(){var m=la0(),u={};Object.keys(m).forEach(function(k){var p=k.split('|');u[p[0]+'|'+String(p[1]).toUpperCase()]=(u[p[0]+'|'+String(p[1]).toUpperCase()]||0)+m[k];});
   var TI=toolInfo();Object.keys(TI).forEach(function(k){if(TI[k].fb>0)u[k]=(u[k]||0)+TI[k].fb;});return u;};
@@ -1812,7 +1814,7 @@ idLife=function(kind,id){var o=toolInfo()[kind+'|'+String(id||'').toUpperCase()]
 var lc0=lifeCell;lifeCell=function(kind,id,LA){return lc0(kind,String(id||'').toUpperCase(),LA);};
 /* rate per foot for every priced tool */
 function rates(){var TI=toolInfo(),LA=lifeAll(),ST=toolState(),R={};Object.keys(TI).forEach(function(k){var o=TI[k];if(!(o.price>0))return;var life=o.life||lifeOf(o.kind),used=LA[k]||0,st=ST[k]||{},ret=!!st.retired;
-  var den=ret?(used>0?used:life):Math.max(life,used);R[k]={kind:o.kind,tid:o.tid,size:o.size,price:o.price,life:life,used:used,rate:o.price/den,den:den,adj:used>life&&!ret?'over':ret&&used<life&&used>0?'early':'',where:ret?'Retired':st.on?st.truck:'Spare',ven:o.ven};});return R;}
+  var den=ret?(used>0?used:life):Math.max(life,used);R[k]={kind:o.kind,tid:o.tid,size:o.size,make:o.make||'',price:o.price,life:life,used:used,rate:o.price/den,den:den,adj:used>life&&!ret?'over':ret&&used<life&&used>0?'early':'',where:ret?'Retired':st.on?st.truck:'Storage',ven:o.ven};});return R;}
 window.hbRates=rates;
 function boreCost(l,R){var out={h:0,b:0,lines:[],miss:[]},add=function(kind,id,ft,stage){ft=num(ft);id=String(id||'').trim().toUpperCase();if(!id||!(ft>0))return;var r=R[kind+'|'+id];
     if(!r){out.miss.push(id);return;}var c=ft*r.rate;out[kind==='Hammer'?'h':'b']+=c;out.lines.push([T(stage)+' · '+T(kind)+' '+id,fmt(ft)+' ft × ₹'+fmt(r2(r.rate))+' = ₹'+fmt(Math.round(c))]);};
@@ -1827,10 +1829,10 @@ function costHtml(L2){var R=rates(),ks=Object.keys(R);if(!ks.length)return '';
   if(miss)o+='<div class="hint" style="color:var(--bad);font-weight:700">⚠ '+miss+' '+esc(T('bore(s) used a hammer or bit with no price – add it in the Vendors app (🔨 Tools → + Opening stock).'))+'</div>';
   if(sizes.length)o+=sub('Average ₹/ft by size','')+rTab([T('Size'),T('Average hammer ₹/ft'),T('Average bit ₹/ft')],sizes.map(function(z){var a=avg('Hammer',z),b=avg('Bit',z);return [T(z),a?'₹'+fmt(r2(a)):'–',b?'₹'+fmt(r2(b)):'–'];}));
   var mk=Object.keys(M).sort().reverse();if(mk.length>1)o+=sub('By month','')+rTab([T('Month'),T('Feet'),T('Hammer ₹'),T('Bit ₹'),T('₹/ft')],mk.map(function(m){var x=M[m];return [m,fmt(x.f),'₹'+fmt(Math.round(x.h)),'₹'+fmt(Math.round(x.b)),x.f?'₹'+fmt(r2((x.h+x.b)/x.f)):'–'];}));
-  var wo=function(w){return w==='Retired'?3:w==='Spare'?2:w==='Support truck'?1:0;};
+  var wo=function(w){return w==='Retired'?3:w==='Storage'?2:w==='Support truck'?1:0;};
   var L=ks.map(function(k){return R[k];}).sort(function(a,b){return wo(a.where)-wo(b.where)||(a.tid<b.tid?-1:1);});
   o+=sub('Each tool',ICO.hammer+ICO.bit)+'<div class="rtab"><table class="itab"><tr>'+[T('ID'),T('Where'),T('Price'),T('Est. life ft'),T('Ft used'),T('₹/ft'),T('Cost so far')].map(function(h,i){return '<th'+(i?' class="r"':'')+'>'+esc(h)+'</th>';}).join('')+'</tr>'+
-    L.map(function(r){var pc=Math.round(r.used/r.life*100),c=r.adj==='over'?'#C26A00':r.adj==='early'?'#B3261E':'';return '<tr'+(r.where==='Retired'?' style="opacity:.6"':'')+'><td><b>'+esc(r.tid)+'</b><br><small>'+esc(T(r.kind)+(r.size?' · '+T(r.size):''))+'</small></td><td class="r">'+esc(T(r.where))+'</td><td class="r">₹'+fmt(r.price)+'</td><td class="r">'+fmt(r.life)+'</td><td class="r">'+fmt(r.used)+'<br><small>'+pc+'%</small></td><td class="r"'+(c?' style="color:'+c+';font-weight:700"':'')+'>₹'+fmt(r2(r.rate))+(r.adj?'<br><small>'+esc(T(r.adj==='over'?'over life – rate lowered':'retired early – rate raised'))+'</small>':'')+'</td><td class="r">₹'+fmt(Math.round(r.rate*r.used))+'</td></tr>';}).join('')+'</table></div>';
+    L.map(function(r){var pc=Math.round(r.used/r.life*100),c=r.adj==='over'?'#C26A00':r.adj==='early'?'#B3261E':'';return '<tr'+(r.where==='Retired'?' style="opacity:.6"':'')+'><td><b>'+esc(r.tid)+'</b><br><small>'+esc(T(r.kind)+(r.size?' · '+T(r.size):'')+(r.make?' · '+r.make:''))+'</small></td><td class="r">'+esc(T(r.where))+'</td><td class="r">₹'+fmt(r.price)+'</td><td class="r">'+fmt(r.life)+'</td><td class="r">'+fmt(r.used)+'<br><small>'+pc+'%</small></td><td class="r"'+(c?' style="color:'+c+';font-weight:700"':'')+'>₹'+fmt(r2(r.rate))+(r.adj?'<br><small>'+esc(T(r.adj==='over'?'over life – rate lowered':'retired early – rate raised'))+'</small>':'')+'</td><td class="r">₹'+fmt(Math.round(r.rate*r.used))+'</td></tr>';}).join('')+'</table></div>';
   return o+'<div class="hint">'+esc(T('Rate per foot = price ÷ estimated life. Used more than the life: price ÷ feet used (rate goes down). Retired early: price ÷ feet used (rate goes up). All bores that used the tool are costed at the latest rate, so a tool’s cost always equals its price. Feet = drilling + casing + support casing.'))+'</div>';}
 window.hbCostHtml=costHtml;
 var rh0=repHB;repHB=function(L2){return costHtml(L2)+rh0(L2);};
@@ -1847,8 +1849,84 @@ var rt0=renderTools;renderTools=function(){rt0.apply(this,arguments);if(!$('tNow
   var g=function(tr){var L=on.filter(function(o){return (o.truck||'Rig truck')===tr;});return L.length?'<div class="sub" style="grid-column:1/-1">🚚 '+esc(T(tr))+' ('+L.length+')</div>'+rigTiles(L,LA):'';};
   var sp=Object.keys(ST).map(function(k){return ST[k];}).filter(function(o){return !o.on&&!o.retired;});
   if(on.length)$('tNow').innerHTML=g('Rig truck')+g('Support truck');
-  $('tNow').innerHTML+=(sp.length?'<div class="sub" style="grid-column:1/-1">📦 '+esc(T('Spare (not on a truck)'))+' ('+sp.length+')</div><div class="hint" style="grid-column:1/-1">'+esc(sp.map(function(o){return o.tid+(o.size?' '+T(o.size):'');}).join(' · '))+'</div>':'');};
+  $('tNow').innerHTML+=(sp.length?'<div class="sub" style="grid-column:1/-1">📦 '+esc(T('In storage'))+' ('+sp.length+')</div><div class="hint" style="grid-column:1/-1">'+esc(sp.map(function(o){return o.tid+(o.size?' '+T(o.size):'');}).join(' · '))+'</div>':'');};
 var css=document.createElement('style');css.textContent='#tAdd,#view-tools [data-tact]{display:none!important}';try{document.head.appendChild(css);}catch(e){}
+})();
+/* ===== 3.53 Diesel worked out right (fills linked to a bore, fills at the site, clear working) + cost per bore: diesel ₹, company casing ₹, bits & hammers ₹, company expenses ₹ ===== */
+(function(){
+Object.assign(TE,{"Cost of this bore":"ఈ బోరు ఖర్చు","Cost in this period":"ఈ కాలంలో ఖర్చు","Diesel ₹":"డీజిల్ ₹","Casing ₹":"కేసింగ్ ₹","Bits & hammers ₹":"బిట్లు & హామర్లు ₹","Company expenses ₹":"కంపెనీ ఖర్చులు ₹","Total cost ₹":"మొత్తం ఖర్చు ₹","Billed ₹":"బిల్లు ₹","Profit ₹":"లాభం ₹",
+"Cost per ft":"అడుగుకు ఖర్చు","Company casing used":"వాడిన కంపెనీ కేసింగ్","Company casing ₹":"కంపెనీ కేసింగ్ ₹","Company casing by size":"సైజు వారీగా కంపెనీ కేసింగ్","₹ per ft":"అడుగుకు ₹","Loaded ft":"లోడ్ అడుగులు","Used ft":"వాడిన అడుగులు","Left ft":"మిగిలిన అడుగులు",
+"Company diesel ₹":"కంపెనీ డీజిల్ ₹","Diesel rate ₹/L":"డీజిల్ రేటు ₹/లీ","How it is worked out":"ఎలా లెక్కించాం","previous":"ముందు","filled":"నింపినది","now":"ఇప్పుడు","used":"వాడినది","at arrival":"చేరినప్పుడు","customer diesel":"కస్టమర్ డీజిల్",
+"Check: the level went up with no diesel fill entered – a fill may be missing or entered for another bore.":"చెక్: డీజిల్ నింపకుండానే లెవల్ పెరిగింది – ఒక ఫిల్ నమోదు కాలేదు లేదా వేరే బోరుకు నమోదైంది.","Diesel filled at the site during drilling is counted as drilling diesel.":"డ్రిల్లింగ్ సమయంలో సైట్‌లో నింపిన డీజిల్ డ్రిల్లింగ్ డీజిల్‌గా లెక్కించాం.",
+"Company expenses = that month’s salaries, employee spending, office and other vendor bills ÷ bores that month (from the Google Sheet).":"కంపెనీ ఖర్చులు = ఆ నెల జీతాలు, ఉద్యోగుల ఖర్చు, ఆఫీసు, ఇతర వెండర్ బిల్లులు ÷ ఆ నెల బోర్లు (గూగుల్ షీట్ నుండి).",
+"Diesel ₹ = diesel used (less customer diesel for this bore) × average company diesel rate. Casing ₹ = company casing ft × average cost per ft of that size (Casing tab loads).":"డీజిల్ ₹ = వాడిన డీజిల్ (ఈ బోరుకు కస్టమర్ డీజిల్ తీసి) × సగటు కంపెనీ డీజిల్ రేటు. కేసింగ్ ₹ = కంపెనీ కేసింగ్ అడుగులు × ఆ సైజు సగటు అడుగు ధర (కేసింగ్ ట్యాబ్ లోడ్లు).",
+"no price yet":"ఇంకా ధర లేదు","not billed yet":"ఇంకా బిల్ కాలేదు","In storage":"స్టోరేజ్‌లో","Storage":"స్టోరేజ్"});
+function nt(t){var m=/^(\d{1,2}):(\d{2})/.exec(String(t||'').trim());return m?('0'+m[1]).slice(-2)+':'+m[2]:'00:00';}
+/* times from the Google Sheet may be 9:05 instead of 09:05 – always compare as HH:MM */
+kt=function(x){return String(x.date||'').slice(0,10)+' '+nt(x.time);};
+tkey=function(l){return String(l.date||'').slice(0,10)+' '+nt(l.time)+' '+String(l.created||'')+' '+l.id;};
+/* which bore a diesel fill belongs to: a fill with a Bore ID goes to that bore; otherwise by time (after the previous bore, up to this bore) */
+function fillIn(x,f,cur,a,b){if(x.tank!==f)return false;if(x.bore&&logById(x.bore))return x.bore===cur.id;var k=kt(x);return k>a&&k<=b;}
+lvlChg=function(cur,f){var p=prevLvl(cur,f);if(!p||!hasV(cur[f]))return null;var a=kt(p),b=kt(cur),fill=0,cuL=0;
+  (db.fills||[]).forEach(function(x){if(!fillIn(x,f,cur,a,b))return;fill+=num(x.lit);if(x.paid==='Customer')cuL+=num(x.lit);});
+  var prev=num(p[f]),now=num(cur[f]),raw=prev+fill-now,o={prev:p,pl:prev,now:now,d:r2(now-prev),fill:r2(fill),cuL:r2(cuL),raw:r2(raw),used:r2(Math.max(0,raw)),warn:raw<-0.5},ak=ARR[f];
+  if(ak&&hasV(cur[ak])){var arr=num(cur[ak]),tr=prev+fill-arr,dr=arr-now;
+    if(dr<-0.5&&fill>0){tr=prev-arr;dr=arr+fill-now;o.site=true;}     /* filled at the site while drilling */
+    tr=Math.max(0,tr);dr=Math.max(0,dr);var s=tr+dr;if(s>0&&Math.abs(s-o.used)>0.01){tr=o.used*tr/s;dr=o.used-tr;}else if(!s){tr=0;dr=o.used;}
+    o.arr=arr;o.trans=r2(tr);o.drill=r2(dr);}
+  else if(f==='dSup'){o.trans=o.used;o.drill=0;}
+  return o;};
+/* working, shown under each bore's diesel tiles */
+function dslWork(l){var out=[];DSRC.forEach(function(x){var c=lvlChg(l,x[0]);if(!c)return;
+  out.push('<b>'+esc(T(TANKN[x[0]]||x[1]))+':</b> '+esc(T('previous')+' '+fmt(c.pl)+' L ('+c.prev.id+')'+(c.fill?' + '+T('filled')+' '+fmt(c.fill)+' L'+(c.cuL?' ('+T('customer diesel')+' '+fmt(c.cuL)+')':''):'')+' − '+T('now')+' '+fmt(c.now)+' L = '+fmt(c.used)+' L '+T('used'))
+    +(c.arr!=null?esc(' · '+T('at arrival')+' '+fmt(c.arr)+' L → '+T('transport')+' '+fmt(c.trans)+' + '+T('drilling')+' '+fmt(c.drill)):'')
+    +(c.site?'<br><small>'+esc(T('Diesel filled at the site during drilling is counted as drilling diesel.'))+'</small>':'')
+    +(c.warn?'<br><b style="color:var(--bad)">⚠ '+esc(T('Check: the level went up with no diesel fill entered – a fill may be missing or entered for another bore.'))+' ('+fmt(c.raw)+' L)</b>':''));});
+  return out.length?'<details class="fold"><summary>🧮 '+esc(T('How it is worked out'))+'</summary><div class="hint" style="line-height:1.6">'+out.join('<br>')+'</div></details>':'';}
+var dt0=dslTilesHtml;dslTilesHtml=function(l){return dt0(l)+dslWork(l);};
+/* ---- rates ---- */
+function dslRate(){var a=0,L=0;(db.fills||[]).forEach(function(f){if(f.paid==='Customer')return;var l=num(f.lit),r=num(f.rate)||(num(f.amt)&&l?num(f.amt)/l:0);if(r>0&&l>0){a+=r*l;L+=l;}});return L?a/L:num(lastDslRate());}
+function sz(s){s=String(s||'');var m=/(\d+(?:\.\d+)?)/.exec(s);return m?m[1]+' inch':(s||'-');}
+function casRates(){var R={},all=[0,0];(db.loads||[]).forEach(function(c){if(/^cust/i.test(c.src||''))return;var ft=num(c.pipes)*num(c.pft),a=num(c.amt)||num(c.pipes)*num(c.rate);if(!(ft>0&&a>0))return;var k=sz(c.size),o=R[k]||(R[k]=[0,0]);o[0]+=a;o[1]+=ft;all[0]+=a;all[1]+=ft;});
+  var r={avg:all[1]?all[0]/all[1]:0,by:{}};Object.keys(R).forEach(function(k){r.by[k]=R[k][0]/R[k][1];});return r;}
+function casRate(CR,size){var k=sz(size);return CR.by[k]!=null?CR.by[k]:CR.avg;}
+function supRate(CR){var ks=Object.keys(CR.by).sort(function(a,b){return parseFloat(b)-parseFloat(a);});return ks.length?CR.by[ks[0]]:CR.avg;}
+function ovh(){try{return JSON.parse(lsGet('mb_bl_ovh')||'{}')||{};}catch(e){return {};}}
+function boresIn(m){return db.logs.filter(function(l){return String(l.date||'').slice(0,7)===m;}).length;}
+function billOf(id){var b=(BILLS||[]).filter(function(x){return x.id===id;})[0];return b&&b.total!==''&&b.total!=null?num(b.total):null;}
+/* ---- cost of one bore ---- */
+function boreCost(l,K){K=K||{dr:dslRate(),cr:casRates(),oh:ovh(),n:{}};var o={};
+  var d=boreDsl(l),cu=0;custDsl(l.id).forEach(function(f){cu+=num(f.lit);});o.dslL=Math.max(0,d.used-cu);o.dsl=o.dslL*K.dr;o.hasDsl=d.has;
+  o.casFt=l.res==='Fail'?0:num(l.casCo);o.cas=o.casFt*casRate(K.cr,casDiaOf(l));var sp=l.res!=='Fail'&&l.sup==='Yes'&&l.supBy!=='Customer'?num(l.supFt):0;o.supFt=sp;o.cas+=sp*supRate(K.cr);
+  try{o.tool=window.hbBoreCost?window.hbBoreCost(l).total:0;}catch(e){o.tool=0;}
+  var m=String(l.date||'').slice(0,7),om=K.oh[m],n=K.n[m]!=null?K.n[m]:(K.n[m]=boresIn(m));o.ovh=om&&n?(num(om.sal)+num(om.emp)+num(om.off)+num(om.other))/n:0;o.hasOvh=!!om;
+  o.total=o.dsl+o.cas+o.tool+o.ovh;o.billed=billOf(l.id);o.profit=o.billed==null?null:o.billed-o.total;return o;}
+window.MBCOST=boreCost;
+function rs0(v){return '₹'+fmt(Math.round(v||0));}
+function costTiles(o,ft){return tiles(tileH(T('Diesel ₹'),rs0(o.dsl))+tileH(T('Casing ₹'),rs0(o.cas))+tileI(ICO.hammer,T('Bits & hammers ₹'),rs0(o.tool))+tileH(T('Company expenses ₹'),o.hasOvh?rs0(o.ovh):'–')+
+  tileH(T('Total cost ₹'),rs0(o.total),'red')+(ft?tileH(T('Cost per ft'),'₹'+fmt(r2(o.total/ft))):'')+tileH(T('Billed ₹'),o.billed==null?T('not billed yet'):rs0(o.billed))+tileH(T('Profit ₹'),o.profit==null?'–':rs0(o.profit),o.profit==null?'':o.profit<0?'red':'pass'));}
+function costNote(K){var cr=K.cr;return '<div class="hint">'+esc(T('Diesel rate ₹/L')+': '+(K.dr?'₹'+fmt(r2(K.dr)):T('no price yet'))+' · '+T('Company casing')+' '+(Object.keys(cr.by).length?Object.keys(cr.by).sort().map(function(k){return T(k)+' ₹'+fmt(r2(cr.by[k]))+'/ft';}).join(', '):T('no price yet')))+'<br>'+
+  esc(T('Diesel ₹ = diesel used (less customer diesel for this bore) × average company diesel rate. Casing ₹ = company casing ft × average cost per ft of that size (Casing tab loads).'))+' '+esc(T('Company expenses = that month’s salaries, employee spending, office and other vendor bills ÷ bores that month (from the Google Sheet).'))+'</div>';}
+function sumCost(L2){var K={dr:dslRate(),cr:casRates(),oh:ovh(),n:{}},S={dsl:0,cas:0,tool:0,ovh:0,total:0,billed:0,profit:0,hasOvh:false,nb:0,dslL:0,casFt:0,supFt:0},ft=0;
+  L2.forEach(function(l){var o=boreCost(l,K);['dsl','cas','tool','ovh','total','dslL','casFt','supFt'].forEach(function(k){S[k]+=o[k]||0;});if(o.hasOvh)S.hasOvh=true;if(o.billed!=null){S.billed+=o.billed;S.profit+=o.profit;S.nb++;}ft+=num(l.depth);});
+  if(!S.nb){S.billed=null;S.profit=null;}return {S:S,K:K,ft:ft};}
+/* each bore's report card */
+var br1=boreRepHtml;boreRepHtml=function(l){var h=br1(l),K={dr:dslRate(),cr:casRates(),oh:ovh(),n:{}},o=boreCost(l,K);
+  var add=sub('Cost of this bore','💰')+costTiles(o,num(l.depth))+costNote(K);var i=h.indexOf('<div class="sub">');return i>=0?h.slice(0,i)+add+h.slice(i):add+h;};
+/* Reports: Bores, Diesel and Casing get cost tiles for the period */
+var rhb=renderHistBores;renderHistBores=function(){rhb.apply(this,arguments);try{var L2=hFiltered();if(!L2.length)return;var c=sumCost(L2);$('hTiles').innerHTML=sub('Cost in this period','💰')+costTiles(c.S,c.ft)+costNote(c.K)+$('hTiles').innerHTML;}catch(e){}};
+var rd0=repDiesel;repDiesel=function(L2){var h=rd0(L2),c=sumCost(L2);
+  return sub('Diesel ₹','⛽')+tiles(tileH(T('Company diesel ₹'),rs0(c.S.dsl),'red')+tileH(T('Diesel rate ₹/L'),c.K.dr?'₹'+fmt(r2(c.K.dr)):'–')+tileH(T('₹ per ft'),c.ft?'₹'+fmt(r2(c.S.dsl/c.ft)):'–'))+h;};
+var rc0=repCasing;repCasing=function(L2){var h=rc0(L2),c=sumCost(L2),CR=c.K.cr,by={};
+  L2.forEach(function(l){if(l.res==='Fail')return;var k=sz(casDiaOf(l)),o=by[k]||(by[k]={ft:0,amt:0});o.ft+=num(l.casCo);o.amt+=num(l.casCo)*casRate(CR,casDiaOf(l));});
+  var ld={};(db.loads||[]).forEach(function(x){if(/^cust/i.test(x.src||''))return;var k=sz(x.size);ld[k]=(ld[k]||0)+num(x.pipes)*num(x.pft);});
+  var usedAll={};db.logs.forEach(function(l){if(l.res==='Fail')return;var k=sz(casDiaOf(l));usedAll[k]=(usedAll[k]||0)+num(l.casCo);});
+  var ks=Object.keys(by).concat(Object.keys(ld)).filter(function(k,i,a){return a.indexOf(k)===i&&k!=='-';}).sort(function(a,b){return parseFloat(a)-parseFloat(b);});
+  var o=sub('Company casing used',ICO.pipe)+tiles(tileH(T('Company casing used'),fmt(c.S.casFt)+' ft','pass')+tileH(T('Support casing')+' · '+T('Company'),fmt(c.S.supFt)+' ft')+tileH(T('Company casing ₹'),rs0(c.S.cas),'red')+tileH(T('₹ per ft'),c.S.casFt+c.S.supFt?'₹'+fmt(r2(c.S.cas/(c.S.casFt+c.S.supFt))):'–'))
+    +sub('Company casing by size',ICO.pipe)+rTab([T('Size'),T('Used ft'),T('₹ per ft'),T('Casing ₹'),T('Loaded ft'),T('Left ft')],ks.map(function(k){var b=by[k]||{ft:0,amt:0},r=CR.by[k];return [T(k),fmt(b.ft),r!=null?'₹'+fmt(r2(r)):'–',rs0(b.amt),fmt(ld[k]||0),fmt(r2((ld[k]||0)-(usedAll[k]||0)))];}));
+  return o+h;};
+/* refresh the report from the Google Sheet when the month changes too */
+try{$('hMon').addEventListener('change',function(){if(window.MBSYNC)window.MBSYNC(20000);});}catch(e){}
 })();
 (function(){var ra=renderAll;renderAll=function(){ra.apply(this,arguments);if(VIEW==='tools'){if(!TFORM)renderTools();else drawTForm();}};})();
 
@@ -1983,19 +2061,34 @@ async function loadAct(){var c=cfg(),el=$('mbAct');if(!c.url){el.textContent=L('
   catch(e){el.textContent=String((e&&e.message)||e);}}
 /* ---- automatic download from the Google Sheet (other phones' work) ---- */
 var last=0;
-function autoDown(){if(C.noAuto||!$(C.down))return;var c=cfg();if(!c.url||!c.key||navigator.onLine===false)return;if(Date.now()-last<120000)return;last=Date.now();
-  /* the first question ("bring back …?") is answered OK; any later question (e.g. "replace this phone's copy?") is answered Cancel = keep this phone's copy */
-  var oc=window.confirm,n=0,done=function(){window.confirm=oc;};window.confirm=function(){n++;if(n===1)return true;done();return false;};
-  try{$(C.down).click();}catch(e){done();}setTimeout(done,15000);}
+function pend(){try{return window.MBPEND?(+window.MBPEND()||0):0;}catch(e){return 0;}}
+function sendNow(){if(navigator.onLine===false)return;try{if(window.MBSEND)window.MBSEND();}catch(e){}}
+function autoDown(gap){var c=cfg();if(!c.url||!c.key||navigator.onLine===false)return;if(Date.now()-last<(gap||120000))return;
+  if(window.MBPULL){last=Date.now();try{window.MBPULL();}catch(e){}return;}
+  if(C.noAuto||!$(C.down))return;last=Date.now();
+  /* only the download's own questions are answered, silently: "bring back …?" = OK; "already on this phone – replace?" = Cancel
+     (keep this phone's copy – it was already uploaded). Every other question is asked as usual. */
+  var oc=window.confirm,ask=function(m){var s=String(m||'');if(/bring back|from the google sheet/i.test(s))return true;
+      if(/already on this phone|keep the phone|keep this phone|replace them with the file|update them with the file/i.test(s))return !!C.replaceDup&&pend()===0;return oc.call(window,m);},
+    done=function(){if(window.confirm===ask)window.confirm=oc;};
+  window.confirm=ask;try{$(C.down).click();}catch(e){done();}setTimeout(done,20000);}
+/* upload what is waiting, then bring in other phones' work */
+function syncNow(gap){sendNow();setTimeout(function(){autoDown(gap);},800);}
+window.MBSYNC=syncNow;
 /* ---- ↺ Reset filters (for screens that did not have one) ---- */
 function resets(){(C.resets||[]).forEach(function(ids){var els=ids.map($).filter(Boolean);if(!els.length||$('mbR_'+ids[0]))return;
   var last=els[els.length-1],host=last.closest('.f')||last.parentNode,b=document.createElement('button');b.type='button';b.id='mbR_'+ids[0];b.className='btn alt sm';b.style.marginBlock='4px 8px';
   b.textContent='↺ '+L('Reset filters','ఫిల్టర్లు రీసెట్');host.parentNode.insertBefore(b,host.nextSibling);
   b.addEventListener('click',function(){els.forEach(function(e){if(e.tagName==='SELECT')e.selectedIndex=0;else e.value='';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));});});});}
-function boot(){applyFS();bar();resets();setTimeout(autoDown,4000);}
+function boot(){applyFS();bar();resets();setTimeout(function(){syncNow();},4000);}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
-window.addEventListener('online',function(){setTimeout(autoDown,1500);});
-document.addEventListener('visibilitychange',function(){if(!document.hidden)autoDown();});
+window.addEventListener('online',function(){setTimeout(function(){syncNow(1);},1500);});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)syncNow(30000);});
+/* every tab / section / report change: upload at once and bring other phones' work (download at most every 20 s) */
+document.addEventListener('click',function(ev){var b=ev.target&&ev.target.closest&&ev.target.closest('nav button,#secrow button,#tabrow button,.tabrow button,.secrow button,[data-tab],[data-sec],#hRep button');
+  if(b)setTimeout(function(){syncNow(20000);},300);},true);
+/* while the app is open: retry waiting uploads every minute, download every 3 minutes */
+setInterval(function(){if(document.hidden)return;if(pend())sendNow();autoDown(180000);},60000);
 new MutationObserver(function(){bar();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
 })();
 </script>
