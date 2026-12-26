@@ -620,7 +620,7 @@ document.addEventListener&&document.addEventListener('DOMContentLoaded',ap);
 (function(){
 'use strict';
 var KEY='mb_borelog_v1',SKEY='mb_bl_settings',QKEY='mb_bl_mailq',EKEY='mb_bl_mailerr',LKEY='mb_bl_lang',SHKEY='mb_bl_shared',BKEY='mb_bl_billbores';
-var APPVER='3.73 · 26-Dec-2026';
+var APPVER='3.77 · 26-Dec-2026';
 var COMPANY='MANIKANTA BOREWELLS PVT LTD';
 var DEF={autoMail:'Yes',mailUrl:'https://script.google.com/macros/s/AKfycbzPbLxHSnNRd4hTyZ98Xjr0BYrgDhpABCywbIvF5fcPChPRHxSz9MOXS4IZVarpleXP/exec',mailKey:'',devCode:''};
 /* Shared lists + extra (flex) fields. Come from the "Settings" tab of the Google Sheet (Sheet -> phone only).
@@ -2413,6 +2413,22 @@ function withCrew(fn,which){return function(){if(!SH||!SH.crewRigs)return fn.app
 var mine=function(){return window.BLRIG.mine();},cur=function(){return window.BLRIG.cur();};
 newLog=withCrew(newLog,mine);drawChips=withCrew(drawChips,mine);nameChips=withCrew(nameChips,cur);drawTForm=withCrew(drawTForm,cur);
 })();
+/* ===== 3.77 (26-Dec-2026): shared big dials (like the compressor meter) for diesel litres. Whole litres: 3 dials for trucks (350 L),
+   4 for the storage tank (4,000 L). Each dial turns on its own (9 -> 0). A dial that differs from the starting number turns yellow. ===== */
+window.BLDIAL={
+  digits:function(v,nd){var s=String(Math.max(0,Math.round(+v||0)));if(s.length>nd)s=s.slice(-nd);while(s.length<nd)s='0'+s;return s.split('').map(Number);},
+  html:function(key,val,base,nd,dim){var D=this.digits(val,nd),B=this.digits(base,nd),h='<div class="bld'+(dim?' dim':'')+'" data-dk="'+key+'">';
+    D.forEach(function(dg,i){h+='<div class="bldc"><button type="button" class="bldb" data-dk="'+key+'" data-di="'+i+'" data-dd="1">▲</button><div class="bldd'+(dg!==B[i]?' ch':'')+'">'+dg+'</div><button type="button" class="bldb" data-dk="'+key+'" data-di="'+i+'" data-dd="-1">▼</button></div>';});
+    return h+'</div>';},
+  turn:function(val,nd,i,dd){var D=this.digits(val,nd);D[i]=(D[i]+(dd>0?1:9))%10;return parseInt(D.join(''),10);}
+};
+(function(){var st=document.createElement('style');st.textContent=
+ '.bld{display:flex;gap:6px;justify-content:flex-start;margin:6px 0}.bld.dim .bldd{opacity:.45}.bldc{display:flex;flex-direction:column;gap:4px;width:64px}'
++'.bldb{min-height:46px;border:3px solid #E65100;border-radius:10px;background:#fff;color:#E65100;font-size:20px;font-weight:900;padding:0}'
++'.bldd{height:76px;border-radius:10px;background:#212121;color:#fff;font-size:46px;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:monospace}'
++'.bldd.ch{background:#4E342E;color:#FFD54F}';
+try{document.head.appendChild(st);}catch(e){}})();
+
 /* ===== 3.70 (26-Dec-2026): EASY ENTRY. The bore timeline is the home of every bore (Arrived -> Drilling start -> Bore finished -> Casing -> Diesel -> Meter).
    Each moment opens big one-question screens with a speaker button; diesel is shown as tank pictures. It only shows and hides the SAME form
    fields (nothing new is saved except the arrived / drilling-start times), so all checks, sums and the Google Sheet stay the same.
@@ -2422,21 +2438,23 @@ try{(function(){
 var EZK='mb_bl_ez',F=$('bwForm');if(!F)return;
 function ezOn(){try{return localStorage.getItem(EZK)!=='0';}catch(e){return true;}}
 Object.assign(TE,{"Arrived":"చేరుకున్నాం","Drilling start":"డ్రిల్లింగ్ మొదలు","Bore finished":"బోర్ పూర్తి","Casing":"కేసింగ్","Diesel after":"తర్వాత డీజిల్","Meter & finish":"మీటర్ & ముగింపు",
- "Customer":"కస్టమర్","Village":"గ్రామం","Diesel on arrival":"చేరినప్పుడు డీజిల్","Who is drilling?":"ఎవరు డ్రిల్లింగ్ చేస్తున్నారు?","Hammers & bits":"హామర్లు & బిట్లు",
+ "Customer":"కస్టమర్","Village":"గ్రామం","Diesel on arrival":"చేరినప్పుడు డీజిల్","Who is drilling?":"ఎవరు డ్రిల్లింగ్ చేస్తున్నారు?","Hammers & bits":"హామర్లు & బిట్లు","Hammers & bits used":"వాడిన హామర్లు & బిట్లు",
  "Bore result?":"బోర్ ఫలితం?","Drilling depth (feet)":"డ్రిల్లింగ్ లోతు (అడుగులు)","Drilling diameter":"డ్రిల్లింగ్ డయామీటర్","Support & filter casing":"సపోర్ట్ & ఫిల్టర్ కేసింగ్",
  "Diesel after the bore":"బోర్ తర్వాత డీజిల్","Compressor meter":"కంప్రెసర్ మీటర్","Truck drivers & odometer":"లారీ డ్రైవర్లు & ఓడోమీటర్","More details":"మరిన్ని వివరాలు","Date & check":"తేదీ & చెక్",
  "TAP NOW":"ఇప్పుడు నొక్కండి","OPEN":"తెరవండి","NEXT":"తర్వాత","Back":"వెనుకకు","Save bore":"బోర్ సేవ్","Expert view":"పూర్తి ఫారం","Easy view":"సులభ వీక్షణ",
  "Tap when you reach the site":"సైట్‌కు చేరగానే నొక్కండి","Tap when drilling starts":"డ్రిల్లింగ్ మొదలవగానే నొక్కండి","Tap when drilling stops":"డ్రిల్లింగ్ ఆగగానే నొక్కండి",
  "expected":"ఉండాల్సినది","Drag the level or type the litres":"లెవెల్ లాగండి లేదా లీటర్లు టైప్ చేయండి","Fix the red box":"ఎరుపు బాక్స్ సరిచేయండి","Done":"పూర్తి",
+ "Available":"అందుబాటులో","used on the way":"దారిలో వాడినది","Turn the dials or tap = Available":"డయల్స్ తిప్పండి లేదా = అందుబాటులో నొక్కండి",
  "Rig truck":"రిగ్ లారీ","Support truck":"సపోర్ట్ లారీ","Storage tank":"స్టోరేజ్ ట్యాంక్","Support truck does not run while drilling – its level now is also its level after the bore.":"డ్రిల్లింగ్ సమయంలో సపోర్ట్ లారీ నడవదు – ఇప్పటి లెవెలే బోర్ తర్వాత లెవెల్."});
 /* the moments and their screens. Each screen shows the parts of the form that hold these fields.
    sub = also show the small heading just above that field; hide = hide just that field's box (when two fields share a row) */
 var M=[
  {k:'arr',n:'Arrived',c:'#1565C0',stamp:'Tap when you reach the site',s:[{q:'Customer',ids:['lIdBox','lIdInfo','lBillW','lCust','lPick']},{q:'Village',ids:['lVil']},
    {q:'Diesel on arrival',ids:['lARig','lDSup'],sub:['lARig'],hide:['lDRig'],tank:['lARig','lDSup'],note:'Support truck does not run while drilling – its level now is also its level after the bore.'}]},
- {k:'drl',n:'Drilling start',c:'#2E7D32',stamp:'Tap when drilling starts',s:[{q:'Who is drilling?',ids:['lDriller']},{q:'Hammers & bits',sec:'lDHSel'}]},
+ {k:'drl',n:'Drilling start',c:'#2E7D32',stamp:'Tap when drilling starts',s:[{q:'Who is drilling?',ids:['lDriller']}]},
  {k:'fin',n:'Bore finished',c:'#2E7D32',stamp:'Tap when drilling stops',s:[{q:'Bore result?',ids:['lRes']},{q:'Drilling depth (feet)',ids:['lDepth','lRodChk']},{q:'Drilling diameter',ids:['lDia']}]},
  {k:'cas',n:'Casing',c:'#6D4C41',s:[{q:'Casing',ids:['lFailCasW','lCasSplit','lCasInfo']},{q:'Support & filter casing',ids:['lPassOnly']}]},
+ {k:'hb',n:'Hammers & bits',c:'#455A64',s:[{q:'Hammers & bits used',sec:'lDHSel'}]},   /* 26-Dec: after the bore is finished (casing and support casing known) */
  {k:'dsl',n:'Diesel after',c:'#E65100',s:[{q:'Diesel after the bore',after:'lDRig',hide:['lDSup'],tank:['lDRig','lDTank']}]},
  {k:'end',n:'Meter & finish',c:'#6A1B9A',s:[{q:'Compressor meter',sec:'lCM'},{q:'Truck drivers & odometer',sec:'lORig'},{q:'More details',sec:'lGpsInfo',sec2:'lFlexCard'},{q:'Date & check',ids:['lDate'],sec:'lRevCard',last:1}]}];
 var EZT={arr:'',drl:''},EZV={},CUR=null;   /* CUR = null (timeline) or {m,s} */
@@ -2468,6 +2486,7 @@ function sumOf(k){try{if(k==='arr')return [t12(EZT.arr),val('lCust'),val('lVil')
   if(k==='drl')return [t12(EZT.drl),val('lDriller')].filter(Boolean).join(' · ');
   if(k==='fin')return !EZV.fin?'':[t12(val('lTime')),T(RES||''),val('lDepth')?val('lDepth')+' ft':'',DIA].filter(Boolean).join(' · ');
   if(k==='cas')return [T(CASBY||''),val('lCasCo')?val('lCasCo')+' ft':'',val('lCasCu')?val('lCasCu')+' ft':''].filter(Boolean).join(' · ');
+  if(k==='hb')return EZV.hb?[val('lDH'),val('lDB')].filter(Boolean).join(' · '):'';
   if(k==='dsl')return [val('lDRig')!==''?T('Rig truck')+' '+val('lDRig')+' L':'',val('lDTank')!==''?T('Storage tank')+' '+val('lDTank')+' L':''].filter(Boolean).join(' · ');
   if(k==='end')return val('lCM')?T('Compressor meter')+' '+val('lCM'):'';}catch(e){}return '';}
 function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang=LANG==='te'?'te-IN':LANG==='ta'?'ta-IN':'en-IN';u.rate=0.9;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){toast('🔈 –');}}
@@ -2523,9 +2542,19 @@ function tank(id,fresh){var inp=$(id);if(!inp)return;var f=inp.closest('.f');if(
    +(ey!=null?'<line x1="18" x2="'+(Wd+42)+'" y1="'+ey+'" y2="'+ey+'" stroke="#2E7D32" stroke-width="5"/>':'')
    +'<circle cx="'+(30+Wd/2)+'" cy="'+cy+'" r="22" fill="#E65100"/><text x="'+(30+Wd/2)+'" y="'+(cy+8)+'" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">=</text></svg>'
    +'<div class="eztv"><b>'+(isNaN(v)?'–':v)+' L</b>'+(ex!=null?'<small style="color:#2E7D32">'+esc(T('expected'))+' '+ex+' L</small>':'')
-   +(used!=null&&id!=='lARig'?'<small style="color:'+(used<0?'#C62828':'#2E7D32')+'">'+esc(T('used'))+' '+used+' L</small>':'')+'</div>';}
+   +(used!=null?'<small style="color:'+(used<0?'#C62828':'#E65100')+'">'+esc(T(id==='lARig'||id==='lDSup'?'used on the way':'used'))+' '+used+' L</small>':'')+'</div>'
+   +(window.BLDIAL?'<div class="ezdl">'+(ex!=null?'<div class="ezav">'+esc(T('Available'))+' '+ex+' L</div>':'')
+     +window.BLDIAL.html(id,isNaN(v)?(ex||0):v,ex!=null?ex:0,id==='lDTank'?4:3,isNaN(v))
+     +(isNaN(v)?'<div class="ezdh">'+esc(T('Turn the dials or tap = Available'))+'</div>':'')
+     +(ex!=null?'<button type="button" class="ezavb" data-eza="'+id+'">= '+esc(T('Available'))+' ('+ex+' L)</button>':'')+'</div>':'');}
 F.addEventListener('input',function(e){if(!F.classList.contains('ez')||!CUR)return;
   setTimeout(function(){Object.keys(XP).forEach(function(id){var w=box(id);if(w&&w.querySelector('.eztank')&&!w.classList.contains('ezx')&&!(w.closest('.ezx,.ezs')))tank(id);});},30);});
+/* dials and "= Available" on the tank cards */
+F.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.eztank [data-dk][data-di],.eztank [data-eza]');if(!b)return;e.preventDefault();
+  var id=b.getAttribute('data-dk')||b.getAttribute('data-eza'),inp=$(id);if(!inp)return;
+  if(b.hasAttribute('data-eza')){var ex=expOf(id);if(ex==null)return;inp.value=ex;}
+  else{var cur=parseFloat(inp.value);if(isNaN(cur))cur=expOf(id)||0;inp.value=window.BLDIAL.turn(cur,id==='lDTank'?4:3,+b.getAttribute('data-di'),+b.getAttribute('data-dd'));}
+  fire(inp);tank(id);});
 /* ---- buttons ---- */
 F.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#ezBox button,#ezBox [data-ezm],#ezNav button');if(!t)return;
   if(t.hasAttribute('data-ezgo')){e.stopPropagation();return stampGo(+t.getAttribute('data-ezgo'));}
@@ -2550,7 +2579,7 @@ var lrE=logRows;logRows=function(L){var r=lrE.apply(this,arguments);if(!r||!r.le
   for(var i=1;i<r.length;i++)r[i]=r[i].concat([(L[i-1]||{}).arrAt||'',(L[i-1]||{}).drlAt||'']);return r;};
 var lfE=logFromRow;logFromRow=function(r){var x=lfE.apply(this,arguments);if(x){x.arrAt=String(r['Arrived At']||'').trim();x.drlAt=String(r['Drilling Started At']||'').trim();}return x;};
 var nlE=newLog;newLog=function(){var x=nlE.apply(this,arguments);EZT={arr:'',drl:''};EZV={};CUR=null;return x;};
-var elE=editLog;editLog=function(id){var x=elE.apply(this,arguments);try{var l=logById(id);EZT={arr:(l&&l.arrAt)||'',drl:(l&&l.drlAt)||''};EZV={arr:1,drl:1,fin:1,cas:1,dsl:1,end:1};CUR=null;}catch(e){}return x;};
+var elE=editLog;editLog=function(id){var x=elE.apply(this,arguments);try{var l=logById(id);EZT={arr:(l&&l.arrAt)||'',drl:(l&&l.drlAt)||''};EZV={arr:1,drl:1,fin:1,cas:1,hb:1,dsl:1,end:1};CUR=null;}catch(e){}return x;};
 var sbE=showBw;showBw=function(f){var x=sbE.apply(this,arguments);try{if(f&&ezOn())pageLayout();if(f)CUR=null;apply();}catch(e){}return x;};
 try{$('btnLang').addEventListener('click',function(){setTimeout(function(){try{if(F.classList.contains('ez')){if(CUR)screen(CUR.m,CUR.s);else home();}}catch(e){}},60);});}catch(e){}
 var st=document.createElement('style');st.textContent=
@@ -2575,9 +2604,10 @@ var st=document.createElement('style');st.textContent=
 +'#ezNav .ezbig{margin:0}#ezNav #ezPrev{flex:0 0 32%}'
 +'.eztank{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px;user-select:none;-webkit-user-select:none}.eztn{flex:0 0 100%;font-size:22px;font-weight:900;color:#E65100}'
 +'.eztn{display:flex;align-items:center;gap:10px}.ezico{line-height:0}.ezico img,.ezico svg{width:56px!important;height:56px!important}'
++'.eztank .ezdl{flex:0 0 100%}.ezav{font-size:22px;font-weight:900;color:#2E7D32}.ezdh{font-size:15px;font-weight:800;color:#777}.ezavb{margin-top:6px;width:100%;min-height:52px;border:3px solid #2E7D32;border-radius:12px;background:#fff;color:#2E7D32;font-size:19px;font-weight:900}'
 +'.eztv b{display:block;font-size:40px;font-weight:900;color:#111}.eztv small{display:block;font-size:18px;font-weight:800}';
 document.head.appendChild(st);
-window.BLEZ={home:home,screen:screen,on:ezOn,M:M,t:function(){return EZT;},cur:function(){return CUR;}};
+window.BLEZ={home:home,screen:screen,on:ezOn,M:M,t:function(){return EZT;},cur:function(){return CUR;},v:function(){return EZV;},set:function(t,v){EZT={arr:(t&&t.arr)||'',drl:(t&&t.drl)||''};EZV=v||{};CUR=null;}};
 apply();
 })();}catch(e){try{console.log('easy entry: '+e.message);}catch(x){}}
 
@@ -2591,7 +2621,7 @@ Object.assign(TE,{"Fill the tanks":"ట్యాంకులు నింపం�
  "now":"ఇప్పుడు","filled":"నింపినది","after":"తర్వాత","Litres filled":"నింపిన లీటర్లు","Level after filling":"నింపిన తర్వాత లెవెల్","no reading yet":"ఇంకా రీడింగ్ లేదు",
  "Dark = in the tank now · Light = filled now · Line = level after":"ముదురు = ఇప్పుడు ట్యాంకులో · లేత = ఇప్పుడు నింపినది · గీత = తర్వాత లెవెల్",
  "Drag the tank or type":"ట్యాంక్‌ను లాగండి లేదా టైప్ చేయండి","Level after is less than now":"తర్వాత లెవెల్ ఇప్పటికన్నా తక్కువ","Odometer (km)":"ఓడోమీటర్ (కి.మీ)",
- "FULL":"నిండా","More than the tank holds":"ట్యాంక్ పట్టే దానికన్నా ఎక్కువ","Rig truck":"రిగ్ లారీ","Support truck":"సపోర్ట్ లారీ","Storage tank":"స్టోరేజ్ ట్యాంక్","Total":"మొత్తం"});
+ "FULL":"నిండా","No fill":"నింపలేదు","No fill yet":"ఇంకా నింపలేదు","in the tank":"ట్యాంకులో","More than the tank holds":"ట్యాంక్ పట్టే దానికన్నా ఎక్కువ","Rig truck":"రిగ్ లారీ","Support truck":"సపోర్ట్ లారీ","Storage tank":"స్టోరేజ్ ట్యాంక్","Total":"మొత్తం"});
 function on(){try{return localStorage.getItem(FK)!=='0';}catch(e){return true;}}
 function mode(){try{return localStorage.getItem(MK)==='lvl'?'lvl':'lit';}catch(e){return 'lit';}}
 var TNM={dRig:'Rig truck',dSup:'Support truck',dTank:'Storage tank'},CAP={dRig:350,dSup:350,dTank:4000},V={},SC={};   /* tank sizes in litres */   /* V[tank]={lit:'',odo:'',id:''} */
@@ -2622,13 +2652,19 @@ function draw(){if(!on()){BOX.innerHTML='<button type="button" class="btn alt sm
   var h='<div class="ftq">'+esc(T('Fill the tanks'))+'</div><div class="seg ftm"><button type="button" data-fm="lit" class="'+(m==='lit'?'on':'')+'">'+esc(T('By LITRES'))+'</button><button type="button" data-fm="lvl" class="'+(m==='lvl'?'on':'')+'">'+esc(T('By TANK LEVEL'))+'</button></div>'
    +'<div class="fth">'+esc(T('Drag the tank or type'))+'</div><div class="ftg">';
   TK.forEach(function(t){var b=before(t),lvl=m==='lvl'&&b!=null,l=V[t].lit,val=lvl?(num(l)>0?r1(b+num(l)):''):l;
-    h+='<div class="ftc" data-tc="'+t+'"><div class="ftn"><span class="ftico">'+tIco(t)+'</span>'+esc(T(TNM[t]))+'</div><div class="ftp">'+svg(t)+'</div><div class="ftt">'+txt(t)+'</div>'
+    h+='<div class="ftc" data-tc="'+t+'"><div class="ftn"><span class="ftico">'+tIco(t)+'</span>'+esc(T(TNM[t]))+'</div><div class="ftbody"><div class="ftleft"><div class="ftp">'+svg(t)+'</div><div class="ftt">'+txt(t)+'</div></div><div class="ftright">'
+      +'<div class="ftdl">'+dl(t)+'</div><div class="ftsum">'+sum(t)+'</div>'
       +'<label class="ftlab">'+esc(T(lvl?'Level after filling':'Litres filled'))+'</label><input class="ftin" data-ti="'+t+'" type="number" inputmode="decimal" min="0" step="any" value="'+esc(String(val))+'" placeholder="0">'
       +((t==='dRig'||t==='dSup')?'<div class="ftodo'+(num(l)>0?'':' hidden')+'"><label class="ftlab2">'+esc(T('Odometer (km)'))+'</label><input class="ftin2" data-to="'+t+'" type="number" inputmode="decimal" step="any" value="'+esc(String(V[t].odo||''))+'"></div>':'')
-      +'<button type="button" class="ftfull" data-full="'+t+'"'+(b==null?' disabled':'')+'>'+esc(T('FULL'))+' '+fmt(CAP[t])+' L</button><div class="fterr"></div></div>';});
+      +'<div class="ftbtns"><button type="button" class="ftfull" data-full="'+t+'"'+(b==null?' disabled':'')+'>'+esc(T('FULL'))+' '+fmt(CAP[t])+' L</button><button type="button" class="ftno" data-nofill="'+t+'">'+esc(T('No fill'))+'</button></div><div class="fterr"></div></div></div></div>';});
   h+='</div><div class="ftk">'+esc(T('Dark = in the tank now · Light = filled now · Line = level after'))+'</div><button type="button" class="btn alt sm" id="fTkOff">📋 '+esc(T('List view'))+'</button>';
   BOX.innerHTML=h;}
+/* dials: the level after filling (they start at the level now); with no reading yet they are the litres filled */
+function nd(t){return t==='dTank'?4:3;}
+function dl(t){if(!window.BLDIAL)return '';var b=before(t),l=num(V[t].lit);return b!=null?window.BLDIAL.html(t,Math.round(b+l),Math.round(b),nd(t),false):window.BLDIAL.html(t,l,0,nd(t),false);}
+function sum(t){var b=before(t),l=num(V[t].lit);if(!(l>0))return '<div class="fts0">'+esc(T('No fill yet'))+'</div>';return '<div class="fts1">+ '+fmt(l)+' L '+esc(T('filled'))+'</div>'+(b!=null?'<div class="fts2">= '+fmt(r1(b+l))+' L '+esc(T('in the tank'))+'</div>':'');}
 function part(t){var c=BOX.querySelector('[data-tc="'+t+'"]');if(!c)return;var b=before(t);c.querySelector('.ftp').innerHTML=svg(t);c.querySelector('.ftt').innerHTML=txt(t);
+  var dd=c.querySelector('.ftdl');if(dd)dd.innerHTML=dl(t);var ss=c.querySelector('.ftsum');if(ss)ss.innerHTML=sum(t);
   var o=c.querySelector('.ftodo');if(o)o.classList.toggle('hidden',!(num(V[t].lit)>0));
   var e=c.querySelector('.fterr'),inp=c.querySelector('.ftin');e.textContent='';if(mode()==='lvl'&&b!=null&&inp.value!==''&&num(inp.value)<b)e.textContent='⚠ '+T('Level after is less than now');
   else if(b!=null&&b+num(V[t].lit)>CAP[t]+0.5)e.textContent='⚠ '+T('More than the tank holds')+' ('+fmt(CAP[t])+' L)';}
@@ -2639,6 +2675,11 @@ BOX.addEventListener('input',function(e){var el=e.target,t=el.getAttribute('data
   if(mode()==='lvl'&&b!=null)setLit(t,num(v)-b);else setLit(t,num(v));});
 BOX.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-fm')){try{localStorage.setItem(MK,b.getAttribute('data-fm'));}catch(x){}draw();return;}
+  if(b.hasAttribute('data-dk')&&b.hasAttribute('data-di')){var t0=b.getAttribute('data-dk'),bf0=before(t0),l0=num(V[t0].lit),cur0=bf0!=null?Math.round(bf0+l0):l0;
+    var nv=window.BLDIAL.turn(cur0,nd(t0),+b.getAttribute('data-di'),+b.getAttribute('data-dd')),lit0=bf0!=null?nv-bf0:nv;
+    if(bf0!=null&&nv<bf0){var c0=BOX.querySelector('[data-tc="'+t0+'"] .fterr');setLit(t0,0);if(c0)c0.textContent='⚠ '+T('Level after is less than now');return;}
+    setLit(t0,lit0);var i0=BOX.querySelector('[data-ti="'+t0+'"]');if(i0)i0.value=num(V[t0].lit)>0?(mode()==='lvl'&&bf0!=null?r1(bf0+num(V[t0].lit)):V[t0].lit):'';return;}
+  if(b.hasAttribute('data-nofill')){var t1=b.getAttribute('data-nofill');setLit(t1,'');var i1=BOX.querySelector('[data-ti="'+t1+'"]');if(i1)i1.value='';return;}
   if(b.hasAttribute('data-full')){var t=b.getAttribute('data-full'),bf=before(t);if(bf==null)return;setLit(t,CAP[t]-bf);var inp=BOX.querySelector('[data-ti="'+t+'"]');if(inp)inp.value=num(V[t].lit)>0?(mode()==='lvl'?CAP[t]:V[t].lit):'';return;}
   if(b.id==='fTkOff'){try{localStorage.setItem(FK,'0');}catch(x){}drawFItems();return;}
   if(b.id==='fTkOn'){try{localStorage.setItem(FK,'1');}catch(x){}fromRows();draw();}});
@@ -2657,6 +2698,10 @@ var st=document.createElement('style');st.textContent=
 +'.ftc{border:3px solid #FFB74D;border-radius:14px;padding:6px;text-align:center;background:#fff;min-width:0}.ftn{font-size:18px;font-weight:900;color:#E65100;overflow-wrap:anywhere}'
 +'.ftp{display:flex;justify-content:center;user-select:none;-webkit-user-select:none}.ftb{font-size:15px;color:#555;font-weight:700}.ftl{font-size:26px;font-weight:900;color:#E65100}.fta{font-size:18px;font-weight:900;color:#2E7D32}.z{color:#aaa!important}'
 +'.ftlab,.ftlab2{display:block;font-size:14px;font-weight:800;color:#333;margin-top:4px}.ftin,.ftin2{width:100%;box-sizing:border-box;font-size:24px!important;font-weight:800;min-height:52px;text-align:center;border:3px solid #FFB74D;border-radius:10px}'
++'.ftg{grid-template-columns:1fr!important}.ftc{text-align:start}.ftn{display:flex;align-items:center;gap:8px;font-size:24px}.ftn .ftico{display:inline-block}.ftn .ftico img{width:54px!important;height:54px!important}'
++'.ftbody{display:flex;gap:12px;align-items:flex-start}.ftleft{flex:0 0 120px;text-align:center}.ftright{flex:1;min-width:0}.ftbtns{display:flex;gap:8px}.ftbtns button{flex:1}'
++'.ftno{margin-top:6px;min-height:46px;border:3px solid #bbb;border-radius:10px;background:#fff;color:#777;font-size:17px;font-weight:900}'
++'.fts0{font-size:18px;font-weight:800;color:#999}.fts1{font-size:30px;font-weight:900;color:#E65100}.fts2{font-size:20px;font-weight:900;color:#2E7D32}'
 +'.ftfull{width:100%;margin-top:6px;min-height:46px;border:3px solid #E65100;border-radius:10px;background:#FFF3E0;color:#E65100;font-size:17px;font-weight:900}.ftfull[disabled]{opacity:.4}'
 +'.ftico{display:block;line-height:0;margin-block-end:2px}.ftico img,.ftico svg{width:58px!important;height:58px!important;margin:0 auto;display:block}'
 +'.ftin2{font-size:18px!important;min-height:44px}.fterr{font-size:14px;font-weight:800;color:#C62828}';
@@ -2697,6 +2742,117 @@ document.head.appendChild(st);
 decoAll();
 window.BLCREW={deco:decoAll,info:info};
 })();}catch(e){try{console.log('crew photos: '+e.message);}catch(x){}}
+
+/* ===== 3.74 (26-Dec-2026): BORE IN PROGRESS. Once "Arrived" is tapped in the easy bore entry, the bore is kept on this phone as
+   "in progress" after every step and every change. The app can be closed; the Borewells list shows the bore in progress with a big
+   CONTINUE button, and the bore carries on from the next step until 💾 Save bore. Nothing is sent to the Google Sheet until the
+   bore is saved (same as before). One bore in progress per rig on a phone. Inside try. ===== */
+try{(function(){
+if(!window.BLEZ)return;
+var F=$('bwForm');
+Object.assign(TE,{"Bore in progress":"జరుగుతున్న బోర్","CONTINUE":"కొనసాగించు","Discard":"తీసివేయి","Saved on this phone – you can close the app and continue later.":"ఈ ఫోన్‌లో సేవ్ అయింది – యాప్ మూసి తర్వాత కొనసాగించవచ్చు.",
+ "A bore is in progress":"ఒక బోర్ జరుగుతోంది","Continue it? (Cancel = start a new bore)":"దాన్ని కొనసాగించాలా? (Cancel = కొత్త బోర్)","Discard the bore in progress?":"జరుగుతున్న బోర్‌ను తీసివేయాలా?",
+ "Arrived":"చేరుకున్నాం","Finish the bore in progress first":"ముందు జరుగుతున్న బోర్ పూర్తి చేయండి","A new bore can start after this bore is saved.":"ఈ బోర్ సేవ్ అయ్యాకే కొత్త బోర్ మొదలవుతుంది.","admin":"అడ్మిన్","Last step":"చివరి దశ","not saved to the Google Sheet yet":"ఇంకా గూగుల్ షీట్‌కు పంపలేదు"});
+function rg(){try{return window.BLRIG?window.BLRIG.mine():'';}catch(e){return '';}}
+function K(){return 'mb_bl_draft|'+rg();}
+function get(){try{var d=JSON.parse(localStorage.getItem(K())||'null');if(d&&d.l&&d.l.id&&logById(d.l.id)&&logById(d.l.id).savedAt&&String(logById(d.l.id).savedAt)>=String(d.at||'')){localStorage.removeItem(K());return null;}return d;}catch(e){return null;}}
+function drop(){try{localStorage.removeItem(K());}catch(e){}draw();}
+var NEW=false,T0=null;   /* NEW = the form holds a new bore (not an update of a saved one) */
+function save(){try{if(!NEW||EDIT||F.classList.contains('hidden')||!F.classList.contains('ez'))return;var t=window.BLEZ.t();if(!t.arr)return;
+  var l=readForm();if(!l||!l.id)return;var c=window.BLEZ.cur?window.BLEZ.cur():null;
+  localStorage.setItem(K(),JSON.stringify({l:l,ezt:t,ezv:window.BLEZ.v?window.BLEZ.v():{},at:new Date().toISOString(),step:c?c.m:null}));}catch(e){}}
+function later(){clearTimeout(T0);T0=setTimeout(save,700);}
+/* restore: the same way a saved bore is opened for change, but it stays a NEW bore */
+function resume(){var d=get();if(!d)return false;var l=d.l;
+  try{newLog();db.logs.push(l);try{editLog(l.id);}finally{var i=db.logs.indexOf(l);if(i>=0)db.logs.splice(i,1);}
+    EDIT=null;setV('lBore',l.id);setV('lJob',jobOf(l.id));$('lEditing').classList.add('hidden');$('lSave').textContent=T('Save bore log');
+    if(window.BLEZ.set)window.BLEZ.set(d.ezt||{},d.ezv||{});NEW=true;showBw(true);try{calc();}catch(e){}
+    if(d.step!=null&&window.BLEZ.home)window.BLEZ.home();return true;}catch(e){toast('⚠ '+e.message);return false;}}
+/* a new bore never takes the job number of the bore in progress */
+var njD=nextJob;nextJob=function(date){var m=njD.apply(this,arguments);try{var d=get();if(d&&d.l&&d.l.id){var pre=makeBoreId(date,1).replace(/\d+$/,'');if(String(d.l.id).indexOf(pre)===0){var x=/-(\d+)$/.exec(d.l.id);if(x&&+x[1]>=m)m=+x[1]+1;}}}catch(e){}return m;};
+var nlD=newLog;newLog=function(){var x=nlD.apply(this,arguments);NEW=true;return x;};
+var elD=editLog;editLog=function(){NEW=false;return elD.apply(this,arguments);};
+/* save after every step and every change */
+F.addEventListener('input',later);F.addEventListener('change',later);
+F.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#ezBox button,#ezNav button,.seg button,#bwForm button[data-n]'))setTimeout(save,60);},true);
+/* after 💾 Save: if the bore is now in the list, the bore in progress is finished */
+try{$('lSave').addEventListener('click',function(){setTimeout(function(){var d=null;try{d=JSON.parse(localStorage.getItem(K())||'null');}catch(e){}if(d&&d.l&&logById(d.l.id)){drop();NEW=false;}},400);});}catch(e){}
+/* the Borewells list: a big card for the bore in progress */
+var CARD=document.createElement('div');CARD.id='drCard';var L=$('bwList');if(L)L.insertBefore(CARD,L.firstChild);
+function t12(v){var m=/^(\d\d?):(\d\d)/.exec(v||'');if(!m)return '';var h=+m[1];return ((h+11)%12+1)+':'+m[2]+(h<12?' AM':' PM');}
+function draw(){var d=get();if(!d){CARD.innerHTML='';return;}var l=d.l,M=window.BLEZ.M||[],st=M[d.step!=null?d.step:0];
+  CARD.innerHTML='<div class="drc"><div class="drh">⏳ '+esc(T('Bore in progress'))+'</div><div class="dri"><b>'+esc(l.id)+'</b>'
+   +'<span>'+esc([l.cust,l.vil].filter(Boolean).join(' · '))+'</span><span>'+esc(T('Arrived'))+' '+esc(t12(d.ezt&&d.ezt.arr))+(st?' · '+esc(T('Last step'))+': '+esc(T(st.n)):'')+'</span>'
+   +'<small>'+esc(T('not saved to the Google Sheet yet'))+'</small></div>'
+   +'<button type="button" class="ezbig" id="drGo" style="background:#1565C0">▶ '+esc(T('CONTINUE'))+'</button>'+(adm()?'<button type="button" class="btn alt sm" id="drDel">✕ '+esc(T('Discard'))+' ('+esc(T('admin'))+')</button>':'<div class="drn">'+esc(T('A new bore can start after this bore is saved.'))+'</div>')+'</div>';}
+function adm(){try{return isAdmin();}catch(e){return false;}}
+CARD.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;
+  if(b.id==='drGo')resume();
+  if(b.id==='drDel'&&adm()&&confirm(T('Discard the bore in progress?')))drop();});
+var rbD=renderBw;renderBw=function(){var x=rbD.apply(this,arguments);try{draw();}catch(e){}return x;};
+/* no new bore until the bore in progress is saved: every "+ New" opens the bore in progress */
+function block(e){var d=get();if(!d)return;e.stopImmediatePropagation();e.preventDefault();toast('⏳ '+T('Finish the bore in progress first')+': '+d.l.id);resume();}
+['bwNew','lNew','lsNew'].forEach(function(id){try{$(id).addEventListener('click',block,true);}catch(e){}});
+/* after Arrived: tell the crew it is kept */
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#ezNext');if(!t)return;setTimeout(function(){try{var c=window.BLEZ.cur?window.BLEZ.cur():null;if(!c&&NEW&&window.BLEZ.t().arr&&!EDIT){save();toast('💾 '+T('Saved on this phone – you can close the app and continue later.'));}}catch(x){}},120);});
+var st=document.createElement('style');st.textContent=
+ '.drc{border:5px solid #1565C0;border-radius:18px;background:#E3F2FD;padding:12px;margin:0 0 14px}.drh{font-size:24px;font-weight:900;color:#1565C0}'
++'.dri{display:flex;flex-direction:column;gap:2px;margin:6px 0}.dri b{font-size:22px;font-weight:900}.dri span{font-size:18px;font-weight:700;color:#222}.dri small{font-size:14px;color:#B26A00;font-weight:800}'
++'#drDel{margin-top:8px}.drn{margin-top:8px;font-size:16px;font-weight:800;color:#1565C0}';
+document.head.appendChild(st);
+draw();
+window.BLDRAFT={save:save,get:get,resume:resume,drop:drop};
+})();}catch(e){try{console.log('bore in progress: '+e.message);}catch(x){}}
+
+/* ===== 3.76 (26-Dec-2026): COMPRESSOR METER DIALS. Big dials like the real meter, with two digits after the point (1246.50).
+   They start at the last bore's reading of this rig, so only the last digits are turned with ^ / v. Hours for this bore show at once,
+   with a clock check from the bore timeline (drilling start -> finished). The reading still goes into the same box, so saving,
+   checks and the Google Sheet stay the same. Inside try. ===== */
+try{(function(){
+var inp=$('lCM');if(!inp)return;var box=inp.closest('.f');if(!box)return;
+Object.assign(TE,{"Turn the dials to match the meter":"మీటర్‌లో ఉన్నట్లు డయల్స్ తిప్పండి","Last bore":"చివరి బోర్","This bore":"ఈ బోర్","hours":"గంటలు","minutes":"నిమిషాలు",
+ "Clock":"గడియారం","or type the reading":"లేదా రీడింగ్ టైప్ చేయండి","Meter is lower than the last bore":"మీటర్ చివరి బోర్ కంటే తక్కువ","Meter and clock are more than 1 hour apart – check the reading":"మీటర్, గడియారం మధ్య 1 గంట కంటే ఎక్కువ తేడా – రీడింగ్ చూడండి",
+ "First reading on this rig":"ఈ రిగ్‌లో మొదటి రీడింగ్"});
+var W=document.createElement('div');W.className='cmd';box.insertBefore(W,inp);
+var lab=document.createElement('div');lab.className='cmor';lab.textContent=T('or type the reading');box.insertBefore(lab,inp);
+var D=[],NI=4;   /* D = digits (NI whole digits + 2 after the point) */
+function prev(){try{var c=compOf(Object.assign(readForm(),{cMeter:1}));return c&&c.prev&&num(c.prev.cMeter)>0?num(c.prev.cMeter):null;}catch(e){return null;}}
+function fromVal(v){var s=(Math.round(Math.max(0,v)*100)/100).toFixed(2),p=s.split('.'),w=p[0];NI=Math.max(4,w.length);while(w.length<NI)w='0'+w;D=(w+p[1]).split('').map(Number);}
+function toVal(){var s=D.join(''),w=s.slice(0,NI),f=s.slice(NI);return parseFloat(w+'.'+f);}
+function hm(v){var m=/^(\d\d?):(\d\d)/.exec(v||'');return m?(+m[1])*60+(+m[2]):null;}
+function clock(){try{if(!window.BLEZ)return null;var t=window.BLEZ.t(),v=window.BLEZ.v?window.BLEZ.v():{};if(!t.drl||!v.fin)return null;var a=hm(t.drl),b=hm($('lTime').value);if(a==null||b==null)return null;var d=b-a;if(d<0)d+=1440;return d>=5?d:null;}catch(e){return null;}}   /* only when Drilling start and Bore finished were both tapped */
+function hmTxt(min){var h=Math.floor(min/60),m=Math.round(min%60);return h+' h '+(m<10?'0':'')+m+' m';}
+function draw(fresh){var cur=inp.value===''?null:num(inp.value),p=prev();if(fresh||!D.length)fromVal(cur!=null?cur:(p!=null?p:0));
+  var h='<div class="cmt">'+esc(T('Turn the dials to match the meter'))+'</div><div class="cmrow">';
+  D.forEach(function(dg,i){var dec=i>=NI;if(i===NI)h+='<span class="cmpt">.</span>';
+    h+='<div class="cmc"><button type="button" class="cmb" data-cu="'+i+'">▲</button><div class="cmd1'+(dec?' dec':'')+'">'+dg+'</div><button type="button" class="cmb" data-cd="'+i+'">▼</button></div>';});
+  h+='</div>';
+  var v=cur,hrs=v!=null&&p!=null?Math.round((v-p)*100)/100:null,ck=clock();
+  h+='<div class="cmsum"><div class="cml">'+(p!=null?esc(T('Last bore'))+' <b>'+p.toFixed(2)+'</b>':esc(T('First reading on this rig')))+'</div>';
+  if(hrs!=null){var bad=hrs<0;h+='<div class="cmh"><span>'+esc(T('This bore'))+'</span><b class="'+(bad?'bad':'')+'">'+hrs.toFixed(2)+' h</b></div>'
+      +(bad?'<div class="cmw">⚠ '+esc(T('Meter is lower than the last bore'))+'</div>':'<div class="cmm">= '+hmTxt(hrs*60)+'</div>');
+    if(ck!=null&&!bad){var off=Math.abs(hrs*60-ck)>60;h+='<div class="cmk'+(off?' off':'')+'">'+esc(T('Clock'))+': '+esc(hmTxt(ck))+(off?' · ⚠ '+esc(T('Meter and clock are more than 1 hour apart – check the reading')):'  ✓')+'</div>';}}
+  h+='</div>';W.innerHTML=h;}
+W.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;var u=b.getAttribute('data-cu'),d=b.getAttribute('data-cd'),i=+(u!=null?u:d);if(isNaN(i))return;
+  D[i]=(D[i]+(u!=null?1:9))%10;inp.value=toVal().toFixed(2);try{inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));}catch(x){}draw(false);});
+inp.addEventListener('input',function(){if(!W.contains(document.activeElement))draw(true);});
+/* redraw when a bore is opened, a new bore starts, or the compressor screen opens */
+var nlM=newLog;newLog=function(){var x=nlM.apply(this,arguments);try{draw(true);}catch(e){}return x;};
+var elM=editLog;editLog=function(){var x=elM.apply(this,arguments);try{draw(true);}catch(e){}return x;};
+if(window.BLEZ&&window.BLEZ.screen){var sc=window.BLEZ.screen;window.BLEZ.screen=function(){var x=sc.apply(this,arguments);try{draw(true);}catch(e){}return x;};}
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#ezNext,#ezPrev,[data-ezm],[data-ezgo]'))setTimeout(function(){try{if(!box.closest('.ezs,.ezx'))draw(true);}catch(x){}},30);});
+var st=document.createElement('style');st.textContent=
+ '.cmd{margin:6px 0 8px}.cmt{font-size:18px;font-weight:800;color:#6A1B9A;margin-bottom:6px}.cmrow{display:flex;align-items:flex-end;justify-content:center;gap:5px;flex-wrap:nowrap}'
++'.cmc{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1 1 0;max-width:72px;min-width:0}.cmb{width:100%;min-height:50px;border:3px solid #6A1B9A;border-radius:12px;background:#fff;color:#6A1B9A;font-size:22px;font-weight:900;padding:0}'
++'.cmd1{width:100%;height:84px;border-radius:12px;background:#212121;color:#fff;font-size:52px;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:monospace}.cmd1.dec{background:#B71C1C}'
++'.cmpt{font-size:56px;font-weight:900;line-height:1;align-self:center;margin:0 -2px}'
++'.cmsum{margin-top:10px;border:4px solid #6A1B9A;border-radius:16px;background:#F3E5F5;padding:10px 12px}.cml{font-size:18px;color:#555;font-weight:700}.cml b{color:#111}'
++'.cmh{display:flex;justify-content:space-between;align-items:baseline}.cmh span{font-size:22px;font-weight:900;color:#6A1B9A}.cmh b{font-size:44px;font-weight:900;color:#2E7D32}.cmh b.bad{color:#C62828}'
++'.cmm{font-size:18px;font-weight:800;color:#333}.cmw{font-size:18px;font-weight:900;color:#C62828}.cmk{margin-top:6px;font-size:17px;font-weight:800;color:#2E7D32}.cmk.off{color:#C62828}'
++'.cmor{font-size:14px;color:#666;font-weight:700;margin:4px 0 2px}';
+document.head.appendChild(st);
+draw(true);
+})();}catch(e){try{console.log('meter dials: '+e.message);}catch(x){}}
 
 })();
 
