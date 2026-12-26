@@ -620,7 +620,7 @@ document.addEventListener&&document.addEventListener('DOMContentLoaded',ap);
 (function(){
 'use strict';
 var KEY='mb_borelog_v1',SKEY='mb_bl_settings',QKEY='mb_bl_mailq',EKEY='mb_bl_mailerr',LKEY='mb_bl_lang',SHKEY='mb_bl_shared',BKEY='mb_bl_billbores';
-var APPVER='3.66 · 26-Dec-2026';
+var APPVER='3.67 · 26-Dec-2026';
 var COMPANY='MANIKANTA BOREWELLS PVT LTD';
 var DEF={autoMail:'Yes',mailUrl:'https://script.google.com/macros/s/AKfycbzPbLxHSnNRd4hTyZ98Xjr0BYrgDhpABCywbIvF5fcPChPRHxSz9MOXS4IZVarpleXP/exec',mailKey:'',devCode:''};
 /* Shared lists + extra (flex) fields. Come from the "Settings" tab of the Google Sheet (Sheet -> phone only).
@@ -1926,7 +1926,9 @@ function nt(t){var m=/^(\d{1,2}):(\d{2})/.exec(String(t||'').trim());return m?('
 kt=function(x){return String(x.date||'').slice(0,10)+' '+nt(x.time);};
 tkey=function(l){return String(l.date||'').slice(0,10)+' '+nt(l.time)+' '+String(l.created||'')+' '+l.id;};
 /* which bore a diesel fill belongs to: a fill with a Bore ID goes to that bore; otherwise by time (after the previous bore, up to this bore) */
-function fillIn(x,f,cur,a,b){if(x.tank!==f)return false;if(x.bore&&logById(x.bore))return x.bore===cur.id;var k=kt(x);return k>a&&k<=b;}
+/* 3.66: shared by the other diesel blocks and the rig block through window.BLFILL */
+function fillIn(){return window.BLFILL.apply(this,arguments);}
+window.BLFILL=function(x,f,cur,a,b){if(x.tank!==f)return false;if(x.bore&&logById(x.bore))return x.bore===cur.id;var k=kt(x);return k>a&&k<=b;};
 lvlChg=function(cur,f){var p=prevLvl(cur,f);if(!p||!hasV(cur[f]))return null;var a=kt(p),b=kt(cur),fill=0,cuL=0;
   (db.fills||[]).forEach(function(x){if(!fillIn(x,f,cur,a,b))return;fill+=num(x.lit);if(x.paid==='Customer')cuL+=num(x.lit);});
   var prev=num(p[f]),now=num(cur[f]),raw=prev+fill-now,o={prev:p,pl:prev,now:now,d:r2(now-prev),fill:r2(fill),cuL:r2(cuL),raw:r2(raw),used:r2(Math.max(0,raw)),warn:raw<-0.5},ak=ARR[f];
@@ -2050,11 +2052,11 @@ var rcz=renderCasing;renderCasing=function(){rcz.apply(this,arguments);try{var s
     return '<div class="rt dbg cbg'+(left<0?' red':'')+'" style="background-image:url(&quot;'+CBG+'&quot;)"><b><span class="dbig">'+esc(T(k))+'</span> '+fmt(Math.floor(Math.max(0,left)/fp))+' <small>'+esc(T('pipes'))+'</small></b><span>'+ICO.cust+' '+esc(T('Customer pipes in the vehicle'))+'<br>'+esc(fmt(left)+' ft · '+T('customer loaded')+' '+fmt(o.ld)+' − '+T('used')+' '+fmt(o.us))+'</span></div>';}).join('');}catch(e){}};
 /* first bore (no earlier level): start from the diesel filled before it */
 var lc2=lvlChg;lvlChg=function(cur,f){var o=lc2(cur,f);if(o||prevLvl(cur,f)||!hasV(cur[f]))return o;var b=kt(cur),fill=0,cuL=0;
-  (db.fills||[]).forEach(function(x){if(!fillIn(x,f,cur,'',b))return;fill+=num(x.lit);if(x.paid==='Customer')cuL+=num(x.lit);});
+  (db.fills||[]).forEach(function(x){if(!window.BLFILL(x,f,cur,'',b))return;fill+=num(x.lit);if(x.paid==='Customer')cuL+=num(x.lit);});
   if(!(fill>0))return null;var now=num(cur[f]),raw=fill-now;o={prev:{id:T('Start (no earlier reading)'),date:'',time:''},pl:0,now:now,d:now,fill:r2(fill),cuL:r2(cuL),raw:r2(raw),used:r2(Math.max(0,raw)),warn:raw<-0.5,first:true};
   var ak=ARR[f];if(ak&&hasV(cur[ak])){var arr=num(cur[ak]);o.arr=arr;o.trans=r2(Math.max(0,Math.min(o.used,fill-arr)));o.drill=r2(o.used-o.trans);}else if(f==='dSup'){o.trans=o.used;o.drill=0;}return o;};
 var df0=window.DSLFORM;window.DSLFORM=function(l){var h=df0(l);DSRC.forEach(function(x){var f=x[0];if(prevLvl(l,f))return;var start=0,F=[];
-    (db.fills||[]).forEach(function(z){if(!fillIn(z,f,l,'',kt(l)))return;F.push(z);start+=num(z.lit);});if(!F.length)return;
+    (db.fills||[]).forEach(function(z){if(!window.BLFILL(z,f,l,'',kt(l)))return;F.push(z);start+=num(z.lit);});if(!F.length)return;
     var nm=esc(T(TANKN[f]||x[1])),c=hasV(l[f])?lvlChg(l,f):null,box='<div style="border:1px solid var(--bd);border-radius:10px;padding:6px 10px;margin-block:6px"><div style="font-weight:700">⛽ '+nm+'</div>'
       +'<div class="line"><span>'+esc(T('Start (no earlier reading)'))+'</span><b>0 L</b></div>'
       +F.sort(function(a,b){return kt(a)<kt(b)?-1:1;}).map(function(z){return '<div class="line"><span>+ '+esc(T('filled'))+' '+esc(grpOf(z)||z.id)+' <small>'+esc(dmy(z.date)+' '+(z.time||''))+'</small></span><b>+ '+fmt(num(z.lit))+' L</b></div>';}).join('')
@@ -2069,7 +2071,7 @@ var df0=window.DSLFORM;window.DSLFORM=function(l){var h=df0(l);DSRC.forEach(func
 Object.assign(TE,{"expected now":"ఇప్పుడు ఉండాల్సినది"});
 var st=document.createElement('style');st.textContent='.xpn{display:block;font-weight:700;font-size:12px;line-height:1.35;color:#B26A00;white-space:normal;overflow-wrap:anywhere;margin-block-start:2px}';try{document.head.appendChild(st);}catch(e){}
 function startOf(l,f){var p=prevLvl(l,f),a=p?kt(p):'',b=kt(l),v=p?num(p[f]):0,any=!!p;
-  (db.fills||[]).forEach(function(x){if(!fillIn(x,f,l,a,b))return;v+=num(x.lit);any=true;});return any?r2(v):null;}
+  (db.fills||[]).forEach(function(x){if(!window.BLFILL(x,f,l,a,b))return;v+=num(x.lit);any=true;});return any?r2(v):null;}
 var df1=window.DSLFORM;window.DSLFORM=function(l){var h=df1(l);try{[['ARig','dRig'],['DRig','dRig'],['DSup','dSup'],['DTank','dTank']].forEach(function(z){var el=$('xp'+z[0]);if(!el)return;var v=startOf(l,z[1]);el.textContent=v==null?'':T('expected now')+' '+fmt(v)+' L';});}catch(e){}return h;};
 })();
 /* ===== 3.53 f: Diesel step kept short – "expected now · used" next to each box label; diesel filled between bores is always "on the way" ===== */
@@ -2317,7 +2319,7 @@ logRows=addCol(logRows);fillRows=addCol(fillRows);loadRows=addCol(loadRows);tool
 prevLvl=function(cur,f){var best=null,ck=tkey(cur),rg=rigOf(cur);db.logs.forEach(function(l){if(l.id===cur.id||!hasV(l[f])||rigOf(l)!==rg)return;var k=tkey(l);if(k<ck&&(!best||k>tkey(best)))best=l;});return best;};
 prevFor=function(cur,f){var best=null,ck=tkey(cur),rg=rigOf(cur);db.logs.forEach(function(l){if(l.id===cur.id||rigOf(l)!==rg)return;if(!(num(l[f])>0))return;var k=tkey(l);if(k<ck&&(!best||k>tkey(best)))best=l;});return best;};
 /* 3.65 (26-Dec-2026): keep the full diesel maths (fill linked to a bore, on the way / at the site, first bore, no minus) – only fills of the same rig count */
-var fi0=fillIn;fillIn=function(x,f,cur,a,b){if(rigOf(x)!==rigOf(cur))return false;return fi0.apply(this,arguments);};
+var fi0=window.BLFILL;if(fi0)window.BLFILL=function(x,f,cur,a,b){if(rigOf(x)!==rigOf(cur))return false;return fi0.apply(this,arguments);};
 lastLog=function(){var b=null,rg=myRig();db.logs.forEach(function(l){if(rigOf(l)===rg&&(!b||tkey(l)>tkey(b)))b=l;});return b;};
 latestOf=function(f){var b=null,rg=curRig();db.logs.forEach(function(l){if(rigOf(l)===rg&&hasV(l[f])&&(!b||tkey(l)>tkey(b)))b=l;});return b;};
 dieselNow=function(tank){var b=latestOf(tank);if(!b)return null;var k=kt(b),add=0,rg=curRig();(db.fills||[]).forEach(function(x){if(x.tank===tank&&rigOf(x)===rg&&kt(x)>k)add+=num(x.lit);});return {lvl:r2(num(b[tank])+add),log:b,add:r2(add)};};
