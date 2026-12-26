@@ -620,12 +620,12 @@ document.addEventListener&&document.addEventListener('DOMContentLoaded',ap);
 (function(){
 'use strict';
 var KEY='mb_borelog_v1',SKEY='mb_bl_settings',QKEY='mb_bl_mailq',EKEY='mb_bl_mailerr',LKEY='mb_bl_lang',SHKEY='mb_bl_shared',BKEY='mb_bl_billbores';
-var APPVER='3.67 · 26-Dec-2026';
+var APPVER='3.73 · 26-Dec-2026';
 var COMPANY='MANIKANTA BOREWELLS PVT LTD';
 var DEF={autoMail:'Yes',mailUrl:'https://script.google.com/macros/s/AKfycbzPbLxHSnNRd4hTyZ98Xjr0BYrgDhpABCywbIvF5fcPChPRHxSz9MOXS4IZVarpleXP/exec',mailKey:'',devCode:''};
 /* Shared lists + extra (flex) fields. Come from the "Settings" tab of the Google Sheet (Sheet -> phone only).
    flexN = "Label | type | options"  (type: text, number, list, yesno, date) */
-var SHDEF={crewRigs:'',AdminPin:'',BitLife:'12000',HammerLife:'50000',WarnPct:'90',drillers:'',drivers:'',drillDia:'6.5 inch, 8 inch',casingSizes:'7 inch, 10 inch',bitSizes:'6.5 inch, 8 inch, 9 inch, 10 inch',pipeFt:'20',hammers:'',bits:'',
+var SHDEF={crewRigs:'',crewInfo:'',AdminPin:'',BitLife:'12000',HammerLife:'50000',WarnPct:'90',drillers:'',drivers:'',drillDia:'6.5 inch, 8 inch',casingSizes:'7 inch, 10 inch',bitSizes:'6.5 inch, 8 inch, 9 inch, 10 inch',pipeFt:'20',hammers:'',bits:'',
   flex1:'Water yield (inches) | number',flex2:'Water found at (ft) | number',flex3:'Rock / soil type | list | Red soil, Black soil, Soft rock, Hard rock, Mixed, Boulders',
   flex4:'Collapse at (ft) | number',flex5:'Boulders at (ft) | number',flex6:'',flex7:'',flex8:'',flex9:'',flex10:'',flex11:'',flex12:'',flex13:'',flex14:'',flex15:''};
 var NFLEX=15;
@@ -2413,6 +2413,291 @@ function withCrew(fn,which){return function(){if(!SH||!SH.crewRigs)return fn.app
 var mine=function(){return window.BLRIG.mine();},cur=function(){return window.BLRIG.cur();};
 newLog=withCrew(newLog,mine);drawChips=withCrew(drawChips,mine);nameChips=withCrew(nameChips,cur);drawTForm=withCrew(drawTForm,cur);
 })();
+/* ===== 3.70 (26-Dec-2026): EASY ENTRY. The bore timeline is the home of every bore (Arrived -> Drilling start -> Bore finished -> Casing -> Diesel -> Meter).
+   Each moment opens big one-question screens with a speaker button; diesel is shown as tank pictures. It only shows and hides the SAME form
+   fields (nothing new is saved except the arrived / drilling-start times), so all checks, sums and the Google Sheet stay the same.
+   Rig truck AND support truck diesel are asked on arrival (the support truck does not run while drilling, so its level is the same after the bore).
+   "Expert view" brings back the old full form. Everything here is inside try so it can never stop the rest of the app. ===== */
+try{(function(){
+var EZK='mb_bl_ez',F=$('bwForm');if(!F)return;
+function ezOn(){try{return localStorage.getItem(EZK)!=='0';}catch(e){return true;}}
+Object.assign(TE,{"Arrived":"చేరుకున్నాం","Drilling start":"డ్రిల్లింగ్ మొదలు","Bore finished":"బోర్ పూర్తి","Casing":"కేసింగ్","Diesel after":"తర్వాత డీజిల్","Meter & finish":"మీటర్ & ముగింపు",
+ "Customer":"కస్టమర్","Village":"గ్రామం","Diesel on arrival":"చేరినప్పుడు డీజిల్","Who is drilling?":"ఎవరు డ్రిల్లింగ్ చేస్తున్నారు?","Hammers & bits":"హామర్లు & బిట్లు",
+ "Bore result?":"బోర్ ఫలితం?","Drilling depth (feet)":"డ్రిల్లింగ్ లోతు (అడుగులు)","Drilling diameter":"డ్రిల్లింగ్ డయామీటర్","Support & filter casing":"సపోర్ట్ & ఫిల్టర్ కేసింగ్",
+ "Diesel after the bore":"బోర్ తర్వాత డీజిల్","Compressor meter":"కంప్రెసర్ మీటర్","Truck drivers & odometer":"లారీ డ్రైవర్లు & ఓడోమీటర్","More details":"మరిన్ని వివరాలు","Date & check":"తేదీ & చెక్",
+ "TAP NOW":"ఇప్పుడు నొక్కండి","OPEN":"తెరవండి","NEXT":"తర్వాత","Back":"వెనుకకు","Save bore":"బోర్ సేవ్","Expert view":"పూర్తి ఫారం","Easy view":"సులభ వీక్షణ",
+ "Tap when you reach the site":"సైట్‌కు చేరగానే నొక్కండి","Tap when drilling starts":"డ్రిల్లింగ్ మొదలవగానే నొక్కండి","Tap when drilling stops":"డ్రిల్లింగ్ ఆగగానే నొక్కండి",
+ "expected":"ఉండాల్సినది","Drag the level or type the litres":"లెవెల్ లాగండి లేదా లీటర్లు టైప్ చేయండి","Fix the red box":"ఎరుపు బాక్స్ సరిచేయండి","Done":"పూర్తి",
+ "Rig truck":"రిగ్ లారీ","Support truck":"సపోర్ట్ లారీ","Storage tank":"స్టోరేజ్ ట్యాంక్","Support truck does not run while drilling – its level now is also its level after the bore.":"డ్రిల్లింగ్ సమయంలో సపోర్ట్ లారీ నడవదు – ఇప్పటి లెవెలే బోర్ తర్వాత లెవెల్."});
+/* the moments and their screens. Each screen shows the parts of the form that hold these fields.
+   sub = also show the small heading just above that field; hide = hide just that field's box (when two fields share a row) */
+var M=[
+ {k:'arr',n:'Arrived',c:'#1565C0',stamp:'Tap when you reach the site',s:[{q:'Customer',ids:['lIdBox','lIdInfo','lBillW','lCust','lPick']},{q:'Village',ids:['lVil']},
+   {q:'Diesel on arrival',ids:['lARig','lDSup'],sub:['lARig'],hide:['lDRig'],tank:['lARig','lDSup'],note:'Support truck does not run while drilling – its level now is also its level after the bore.'}]},
+ {k:'drl',n:'Drilling start',c:'#2E7D32',stamp:'Tap when drilling starts',s:[{q:'Who is drilling?',ids:['lDriller']},{q:'Hammers & bits',sec:'lDHSel'}]},
+ {k:'fin',n:'Bore finished',c:'#2E7D32',stamp:'Tap when drilling stops',s:[{q:'Bore result?',ids:['lRes']},{q:'Drilling depth (feet)',ids:['lDepth','lRodChk']},{q:'Drilling diameter',ids:['lDia']}]},
+ {k:'cas',n:'Casing',c:'#6D4C41',s:[{q:'Casing',ids:['lFailCasW','lCasSplit','lCasInfo']},{q:'Support & filter casing',ids:['lPassOnly']}]},
+ {k:'dsl',n:'Diesel after',c:'#E65100',s:[{q:'Diesel after the bore',after:'lDRig',hide:['lDSup'],tank:['lDRig','lDTank']}]},
+ {k:'end',n:'Meter & finish',c:'#6A1B9A',s:[{q:'Compressor meter',sec:'lCM'},{q:'Truck drivers & odometer',sec:'lORig'},{q:'More details',sec:'lGpsInfo',sec2:'lFlexCard'},{q:'Date & check',ids:['lDate'],sec:'lRevCard',last:1}]}];
+var EZT={arr:'',drl:''},EZV={},CUR=null;   /* CUR = null (timeline) or {m,s} */
+function secs(){return Array.prototype.filter.call(F.children,function(n){return n.tagName==='SECTION'&&n.classList.contains('card');});}
+function secOf(el){while(el&&el.parentNode&&el.parentNode!==F){if(el.parentNode.tagName==='SECTION'&&el.parentNode.parentNode===F)return el.parentNode;el=el.parentNode;}return el&&el.tagName==='SECTION'?el:null;}
+function top(el){var s=secOf(el);if(!s)return null;while(el&&el.parentNode!==s)el=el.parentNode;return el;}
+function box(id){var e=$(id);return e&&e.closest?e.closest('.f'):null;}
+function nodes(S){var out=[],ss=[];
+  if(S.sec){var a=$(S.sec);a=a&&(a.tagName==='SECTION'?a:secOf(a));if(a)ss.push(a);}
+  if(S.sec2){var b=$(S.sec2);b=b&&(b.tagName==='SECTION'?b:secOf(b));if(b)ss.push(b);}
+  (S.ids||[]).forEach(function(id){var e=$(id),t=e&&top(e);if(t&&out.indexOf(t)<0){out.push(t);
+    if((S.sub||[]).indexOf(id)>=0){var p=t.previousElementSibling;if(p&&p.classList.contains('sub'))out.push(p);}}});
+  if(S.after){var e2=$(S.after),t2=e2&&top(e2);if(t2){var p2=t2.previousElementSibling;if(p2&&p2.classList.contains('sub'))t2=p2;
+    while(t2){if(t2.id!=='ezNav'&&!(t2.classList.contains('hint')&&t2.hasAttribute('data-t')&&!t2.id))out.push(t2);t2=t2.nextElementSibling;}}}
+  return {ns:out,ss:ss};}
+function hid(n){return n.classList.contains('hidden')||n.style.display==='none';}
+function empty(S){var x=nodes(S);if(x.ss.length)return false;return !x.ns.some(function(n){return !hid(n)&&!n.classList.contains('sub');});}
+function clear(){Array.prototype.forEach.call(F.querySelectorAll('.ezx,.ezs'),function(n){n.classList.remove('ezx','ezs');});}
+function show(S){clear();var x=nodes(S),keep=x.ns;
+  secs().forEach(function(sec){var whole=x.ss.indexOf(sec)>=0,part=keep.some(function(n){return sec.contains(n);});
+    if(!whole&&!part){sec.classList.add('ezs');return;}
+    if(whole)return;Array.prototype.forEach.call(sec.children,function(ch){if(keep.indexOf(ch)<0)ch.classList.add('ezx');});});
+  (S.hide||[]).forEach(function(id){var b=box(id);if(b)b.classList.add('ezx');});}
+function hm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+function t12(v){var m=/^(\d\d?):(\d\d)/.exec(v||'');if(!m)return '';var h=+m[1];return ((h+11)%12+1)+':'+m[2]+(h<12?' AM':' PM');}
+function done(k){if(k==='arr'||k==='drl')return !!EZT[k]||!!EZV[k];return !!EZV[k];}
+function val(id){var e=$(id);return e?String(e.value||''):'';}
+function sumOf(k){try{if(k==='arr')return [t12(EZT.arr),val('lCust'),val('lVil'),val('lARig')!==''?T('Rig truck')+' '+val('lARig')+' L':'',val('lDSup')!==''?T('Support truck')+' '+val('lDSup')+' L':''].filter(Boolean).join(' · ');
+  if(k==='drl')return [t12(EZT.drl),val('lDriller')].filter(Boolean).join(' · ');
+  if(k==='fin')return !EZV.fin?'':[t12(val('lTime')),T(RES||''),val('lDepth')?val('lDepth')+' ft':'',DIA].filter(Boolean).join(' · ');
+  if(k==='cas')return [T(CASBY||''),val('lCasCo')?val('lCasCo')+' ft':'',val('lCasCu')?val('lCasCu')+' ft':''].filter(Boolean).join(' · ');
+  if(k==='dsl')return [val('lDRig')!==''?T('Rig truck')+' '+val('lDRig')+' L':'',val('lDTank')!==''?T('Storage tank')+' '+val('lDTank')+' L':''].filter(Boolean).join(' · ');
+  if(k==='end')return val('lCM')?T('Compressor meter')+' '+val('lCM'):'';}catch(e){}return '';}
+function speak(t){try{var u=new SpeechSynthesisUtterance(t);u.lang=LANG==='te'?'te-IN':LANG==='ta'?'ta-IN':'en-IN';u.rate=0.9;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){toast('🔈 –');}}
+var BOX=document.createElement('div');BOX.id='ezBox';F.insertBefore(BOX,F.firstChild);
+var NAV=document.createElement('div');NAV.id='ezNav';F.appendChild(NAV);
+var SPK='<svg viewBox="0 0 24 24" width="30" height="30"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5.5a8.5 8.5 0 0 1 0 13" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+function rigName(){try{return window.BLRIG&&window.BLRIG.mine?window.BLRIG.mine():'';}catch(e){return '';}}
+function home(){CUR=null;clear();secs().forEach(function(s){s.classList.add('ezs');});var nx=-1;
+  var h='<div class="ezhd" style="background:var(--g)"><span>'+esc(T('Bore'))+' '+esc(($('lBoreV')||{}).textContent||'')+'</span><span>'+esc(rigName())+'</span></div><div class="eztl">';
+  M.forEach(function(m,i){var ok=done(m.k);if(!ok&&nx<0)nx=i;var now=i===nx,c=ok||now?m.c:'#9E9E9E',sm=sumOf(m.k);
+    h+='<div class="ezev'+(now?' now':'')+'" data-ezm="'+i+'" style="--c:'+m.c+'"><span class="ezdot" style="background:'+(ok||now?m.c:'#ccc')+'">'+(ok?'✓':(i+1))+'</span><div class="ezevb">'
+      +'<b style="color:'+c+'">'+esc(T(m.n))+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')
+      +(now?(m.stamp?'<small>'+esc(T(m.stamp))+'</small>':'')+'<button type="button" class="ezbig" data-ezgo="'+i+'" style="background:'+m.c+'">'+esc(T(m.stamp?'TAP NOW':'OPEN'))+'</button>':'')+'</div></div>';});
+  h+='</div><div class="ezrow"><button type="button" class="btn alt" id="ezBackL">'+esc(T('← Borewells'))+'</button><button type="button" class="btn alt" id="ezExp">📜 '+esc(T('Expert view'))+'</button></div>';
+  BOX.innerHTML=h;NAV.innerHTML='<button type="button" class="ezbig" id="ezSaveH" style="background:var(--g)">💾 '+esc(T('Save bore'))+'</button>';F.style.setProperty('--ezc','#1B4D42');window.scrollTo(0,0);}
+function vis(m){var L=[];M[m].s.forEach(function(S,i){if(!empty(S))L.push(i);});return L;}
+function screen(m,s){var L=vis(m);if(!L.length){EZV[M[m].k]=1;return home();}if(L.indexOf(s)<0)s=L[0];CUR={m:m,s:s};var S=M[m].s[s],c=M[m].c,pos=L.indexOf(s);
+  show(S);
+  BOX.innerHTML='<div class="ezhd" style="background:'+c+'"><span>'+esc(T(M[m].n))+'</span><span>'+(pos+1)+' / '+L.length+'</span></div><div class="ezbar" style="background:'+c+'"></div>'
+    +'<div class="ezq"><span>'+esc(T(S.q))+'</span><button type="button" class="ezspk" style="background:'+c+'" aria-label="speak">'+SPK+'</button></div>'
+    +(S.tank?'<div class="ezhint">'+esc(T('Drag the level or type the litres'))+'</div>':'')+(S.note?'<div class="ezhint" style="color:'+c+'">'+esc(T(S.note))+'</div>':'');
+  var last=S.last&&pos===L.length-1;
+  NAV.innerHTML='<button type="button" class="ezbig alt" id="ezPrev">◀ '+esc(T('Back'))+'</button><button type="button" class="ezbig" id="ezNext" style="background:'+(last?'var(--g)':c)+'">'+(last?'💾 '+esc(T('Save bore')):esc(T('NEXT'))+' ▶')+'</button>';
+  if(S.tank)S.tank.forEach(function(id){tank(id,true);});
+  if(S.last){try{if(window.BLREV)window.BLREV();}catch(e){}}
+  F.style.setProperty('--ezc',c);window.scrollTo(0,0);}
+function step(d){if(!CUR)return home();var L=vis(CUR.m),p=L.indexOf(CUR.s)+d;
+  if(p<0)return home();if(p>=L.length){EZV[M[CUR.m].k]=1;if(M[CUR.m].s[CUR.s].last)return save();return home();}screen(CUR.m,L[p]);}
+function save(){$('lSave').click();setTimeout(function(){if(F.classList.contains('hidden')||!F.classList.contains('ez'))return;var b=F.querySelector('.mbbad');
+  if(b){for(var i=0;i<M.length;i++)for(var j=0;j<M[i].s.length;j++){var x=nodes(M[i].s[j]);if(x.ns.concat(x.ss).some(function(n){return n.contains(b);})){screen(i,j);toast('⚠ '+T('Fix the red box'));try{b.scrollIntoView({block:'center'});}catch(e){}return;}}}
+  var er=$('lErr');if(er&&er.textContent)toast('⚠ '+er.textContent);},80);}
+function fire(el){try{el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}
+function stampGo(i){var m=M[i];if(m.k==='arr'&&!EZT.arr)EZT.arr=hm();if(m.k==='drl'&&!EZT.drl)EZT.drl=hm();
+  if(m.k==='fin'&&!EDIT){var t=$('lTime');if(t){t.value=hm();fire(t);}}
+  screen(i,0);}
+/* ---- tank pictures for diesel ---- */
+var TNAME={lARig:'Rig truck',lDRig:'Rig truck',lDSup:'Support truck',lDTank:'Storage tank'},XP={lARig:'xpARig',lDRig:'xpDRig',lDSup:'xpDSup',lDTank:'xpDTank'};
+function expOf(id){var x=$(XP[id]),m=x&&/(\d[\d,]*(?:\.\d+)?)\s*L/.exec(x.textContent||'');return m?parseFloat(m[1].replace(/,/g,'')):null;}
+function nice(v){var p=Math.pow(10,Math.floor(Math.log(Math.max(v,1))/Math.LN10)),r=v/p;return (r<=1?1:r<=2?2:r<=2.5?2.5:r<=5?5:10)*p;}
+function tank(id,fresh){var inp=$(id);if(!inp)return;var f=inp.closest('.f');if(!f)return;var w=f.querySelector('.eztank');
+  if(!w){w=document.createElement('div');w.className='eztank';f.insertBefore(w,inp);
+    var drag=function(ev){var sv=w.querySelector('svg');if(!sv)return;var r=sv.getBoundingClientRect(),y=(ev.touches?ev.touches[0].clientY:ev.clientY)-r.top,k=r.height/240,hgt=220*k,sc=+w.dataset.sc||100;
+      var v=Math.round(Math.max(0,Math.min(1,1-(y-10*k)/hgt))*sc);inp.value=v;fire(inp);tank(id);if(ev.cancelable)ev.preventDefault();};
+    var on=false;w.addEventListener('pointerdown',function(e){if(!e.target.closest||!e.target.closest('svg'))return;on=true;try{w.setPointerCapture(e.pointerId);}catch(x){}drag(e);});
+    w.addEventListener('pointermove',function(e){if(on)drag(e);});w.addEventListener('pointerup',function(){on=false;});w.addEventListener('pointercancel',function(){on=false;});}
+  var v=parseFloat(inp.value),ex=expOf(id);w.dataset.sc=Math.max(id==='lDTank'?4000:350,isNaN(v)?0:v,ex||0);   /* trucks hold 350 L, storage 4000 L */
+  var sc=+w.dataset.sc,H=220,Wd=120,lv=isNaN(v)?0:Math.max(0,Math.min(sc,v)),fh=(H-8)*lv/sc,ey=ex!=null?10+4+(H-8)*(1-Math.min(sc,ex)/sc):null,cy=10+H-4-fh;
+  var used=ex!=null&&!isNaN(v)?Math.round((ex-v)*10)/10:null;
+  var ic='';try{ic=(id==='lDTank'?ICO.comp:(id==='lDSup'?ICO.sup:ICO.rig))||'';}catch(e){}
+  w.innerHTML='<div class="eztn"><span class="ezico">'+ic+'</span>'+esc(T(TNAME[id]))+'</div><svg viewBox="0 0 '+(Wd+60)+' 240" width="'+(Wd+60)+'" height="240" style="touch-action:none;cursor:ns-resize">'
+   +'<rect x="30" y="10" width="'+Wd+'" height="'+H+'" rx="18" fill="#fff" stroke="#555" stroke-width="5"/>'
+   +(fh>0?'<rect x="34" y="'+cy+'" width="'+(Wd-8)+'" height="'+fh+'" rx="14" fill="#FFB74D"/>':'')
+   +(ey!=null?'<line x1="18" x2="'+(Wd+42)+'" y1="'+ey+'" y2="'+ey+'" stroke="#2E7D32" stroke-width="5"/>':'')
+   +'<circle cx="'+(30+Wd/2)+'" cy="'+cy+'" r="22" fill="#E65100"/><text x="'+(30+Wd/2)+'" y="'+(cy+8)+'" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">=</text></svg>'
+   +'<div class="eztv"><b>'+(isNaN(v)?'–':v)+' L</b>'+(ex!=null?'<small style="color:#2E7D32">'+esc(T('expected'))+' '+ex+' L</small>':'')
+   +(used!=null&&id!=='lARig'?'<small style="color:'+(used<0?'#C62828':'#2E7D32')+'">'+esc(T('used'))+' '+used+' L</small>':'')+'</div>';}
+F.addEventListener('input',function(e){if(!F.classList.contains('ez')||!CUR)return;
+  setTimeout(function(){Object.keys(XP).forEach(function(id){var w=box(id);if(w&&w.querySelector('.eztank')&&!w.classList.contains('ezx')&&!(w.closest('.ezx,.ezs')))tank(id);});},30);});
+/* ---- buttons ---- */
+F.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#ezBox button,#ezBox [data-ezm],#ezNav button');if(!t)return;
+  if(t.hasAttribute('data-ezgo')){e.stopPropagation();return stampGo(+t.getAttribute('data-ezgo'));}
+  if(t.hasAttribute('data-ezm')){if(t.classList.contains('now'))return;return screen(+t.getAttribute('data-ezm'),0);}
+  if(t.id==='ezPrev')return step(-1);if(t.id==='ezNext')return step(1);if(t.id==='ezSaveH')return save();
+  if(t.id==='ezBackL')return $('bwBack').click();if(t.id==='ezExp')return setMode(false);
+  if(t.classList.contains('ezspk')){var q=BOX.querySelector('.ezq span');speak(q?q.textContent:'');}});
+var ON=document.createElement('button');ON.type='button';ON.id='ezOnB';ON.textContent='🟢 '+T('Easy view');
+try{var tl=F.querySelector('.lstool > span:last-child')||F.querySelector('.lstool');if(tl)tl.appendChild(ON);}catch(e){}
+ON.addEventListener('click',function(){setMode(true);});
+function pageLayout(){try{if(localStorage.getItem('mb_bl_layout')!=='page'){localStorage.setItem('mb_bl_layout_ez',localStorage.getItem('mb_bl_layout')||'steps');localStorage.setItem('mb_bl_layout','page');}}catch(e){}}
+function setMode(on){try{localStorage.setItem(EZK,on?'1':'0');
+    if(on)pageLayout();else{var p=localStorage.getItem('mb_bl_layout_ez');if(p){localStorage.setItem('mb_bl_layout',p);localStorage.removeItem('mb_bl_layout_ez');}}}catch(e){}
+  if(!on){try{$('lsMode').click();$('lsMode').click();}catch(e){}}
+  apply();}
+function apply(){var on=ezOn()&&!F.classList.contains('hidden');F.classList.toggle('ez',on);ON.textContent='🟢 '+T('Easy view');
+  if(!on){clear();BOX.innerHTML='';NAV.innerHTML='';return;}
+  F.classList.remove('stepmode');secs().forEach(function(s){s.classList.remove('lsoff');});if(CUR)screen(CUR.m,CUR.s);else home();}
+/* ---- keep the timeline times with the bore (two new columns in the Bore Logs tab, added by the script on its own) ---- */
+var rfE=readForm;readForm=function(){var l=rfE.apply(this,arguments);if(l){l.arrAt=EZT.arr||'';l.drlAt=EZT.drl||'';}return l;};
+var lrE=logRows;logRows=function(L){var r=lrE.apply(this,arguments);if(!r||!r.length)return r;r[0]=r[0].concat(['Arrived At','Drilling Started At']);
+  for(var i=1;i<r.length;i++)r[i]=r[i].concat([(L[i-1]||{}).arrAt||'',(L[i-1]||{}).drlAt||'']);return r;};
+var lfE=logFromRow;logFromRow=function(r){var x=lfE.apply(this,arguments);if(x){x.arrAt=String(r['Arrived At']||'').trim();x.drlAt=String(r['Drilling Started At']||'').trim();}return x;};
+var nlE=newLog;newLog=function(){var x=nlE.apply(this,arguments);EZT={arr:'',drl:''};EZV={};CUR=null;return x;};
+var elE=editLog;editLog=function(id){var x=elE.apply(this,arguments);try{var l=logById(id);EZT={arr:(l&&l.arrAt)||'',drl:(l&&l.drlAt)||''};EZV={arr:1,drl:1,fin:1,cas:1,dsl:1,end:1};CUR=null;}catch(e){}return x;};
+var sbE=showBw;showBw=function(f){var x=sbE.apply(this,arguments);try{if(f&&ezOn())pageLayout();if(f)CUR=null;apply();}catch(e){}return x;};
+try{$('btnLang').addEventListener('click',function(){setTimeout(function(){try{if(F.classList.contains('ez')){if(CUR)screen(CUR.m,CUR.s);else home();}}catch(e){}},60);});}catch(e){}
+var st=document.createElement('style');st.textContent=
+ '#ezOnB{margin-inline-start:6px}#bwForm.ez #ezOnB{display:none}#bwForm:not(.ez) #ezBox,#bwForm:not(.ez) #ezNav{display:none}'
++'#bwForm.ez .ezs,#bwForm.ez .ezx{display:none!important}#bwForm.ez>#bwBack,#bwForm.ez>#lNew,#bwForm.ez>.lstop,#bwForm.ez>.lstool,#bwForm.ez>#lSteps,#bwForm.ez>#lsBar,#bwForm.ez>#lSave{display:none!important}'
++'#bwForm.ez{padding-block-end:130px}#bwForm.ez section.card{border-inline-start:8px solid var(--ezc,#1B4D42)}#bwForm.ez section.card>h2{display:none}'
++'#bwForm.ez section.card .hint[data-t]:not([id]){display:none}'
++'#bwForm.ez label,#bwForm.ez .sub{font-size:22px!important;font-weight:800!important;color:#111;line-height:1.3}'
++'#bwForm.ez input,#bwForm.ez select{font-size:28px!important;font-weight:700;min-height:64px;border-width:3px}'
++'#bwForm.ez .seg button{font-size:22px!important;font-weight:800;min-height:62px;padding:10px 14px}'
++'#bwForm.ez .hint,#bwForm.ez .info{font-size:17px!important}#bwForm.ez .tot{font-size:20px;font-weight:800}#bwForm.ez .row{display:block}#bwForm.ez .xpn{font-size:16px!important}'
++'.ezhd{display:flex;justify-content:space-between;align-items:center;color:#fff;font-weight:800;font-size:22px;padding:14px 16px;border-radius:14px 14px 0 0}'
++'.ezbar{height:6px;margin-block-end:10px}.ezq{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 4px 10px}.ezq span{font-size:34px;font-weight:900;line-height:1.2;color:#111}'
++'.ezspk{flex:0 0 auto;width:62px;height:62px;border-radius:50%;border:0;display:flex;align-items:center;justify-content:center}.ezhint{font-size:18px;font-weight:700;color:#555;margin:0 4px 8px}'
++'.eztl{padding:12px 4px}.ezev{display:flex;gap:14px;align-items:flex-start;padding:10px 6px;border-inline-start:5px solid #ddd;margin-inline-start:22px;cursor:pointer}'
++'.ezev .ezdot{flex:0 0 auto;width:46px;height:46px;border-radius:50%;color:#fff;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;margin-inline-start:-31px}'
++'.ezevb{flex:1;min-width:0}.ezevb b{display:block;font-size:26px;font-weight:900}.ezevb small{display:block;font-size:18px;color:#333;margin-top:2px;overflow-wrap:anywhere}'
++'.ezev.now .ezevb{border:4px solid var(--c);border-radius:16px;padding:12px;background:#fff}'
++'.ezbig{display:block;width:100%;border:0;border-radius:16px;color:#fff;font-size:26px;font-weight:900;padding:18px 10px;margin-top:10px}.ezbig.alt{background:#fff;color:#333;border:3px solid #999}'
++'.ezrow{display:flex;gap:8px;margin:8px 0}.ezrow .btn{flex:1;font-size:18px;font-weight:800}'
++'#ezNav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(247,248,247,.97);box-shadow:0 -2px 10px rgba(0,0,0,.15)}'
++'#ezNav .ezbig{margin:0}#ezNav #ezPrev{flex:0 0 32%}'
++'.eztank{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 10px;user-select:none;-webkit-user-select:none}.eztn{flex:0 0 100%;font-size:22px;font-weight:900;color:#E65100}'
++'.eztn{display:flex;align-items:center;gap:10px}.ezico{line-height:0}.ezico img,.ezico svg{width:56px!important;height:56px!important}'
++'.eztv b{display:block;font-size:40px;font-weight:900;color:#111}.eztv small{display:block;font-size:18px;font-weight:800}';
+document.head.appendChild(st);
+window.BLEZ={home:home,screen:screen,on:ezOn,M:M,t:function(){return EZT;},cur:function(){return CUR;}};
+apply();
+})();}catch(e){try{console.log('easy entry: '+e.message);}catch(x){}}
+
+/* ===== 3.71 (26-Dec-2026): DIESEL FILL WITH TANK PICTURES. The 3 tanks (rig truck, support truck, storage tank) are always shown as pictures:
+   dark = diesel in the tank now, light = what is being filled, line = level after. Type the LITRES pumped, or the TANK LEVEL after filling
+   (the app works out the other). It only fills the same tank rows as before, so saving, the Google Sheet and MB Office stay the same.
+   "List view" brings back the old rows. Everything is inside try so it can never stop the rest of the app. ===== */
+try{(function(){
+var FK='mb_bl_fillv',MK='mb_bl_fillmode',SEC=$('fItems')&&$('fItems').parentNode;if(!SEC)return;
+Object.assign(TE,{"Fill the tanks":"ట్యాంకులు నింపండి","By LITRES":"లీటర్లతో","By TANK LEVEL":"ట్యాంక్ లెవెల్‌తో","List view":"జాబితా వీక్షణ","Tank pictures":"ట్యాంక్ చిత్రాలు",
+ "now":"ఇప్పుడు","filled":"నింపినది","after":"తర్వాత","Litres filled":"నింపిన లీటర్లు","Level after filling":"నింపిన తర్వాత లెవెల్","no reading yet":"ఇంకా రీడింగ్ లేదు",
+ "Dark = in the tank now · Light = filled now · Line = level after":"ముదురు = ఇప్పుడు ట్యాంకులో · లేత = ఇప్పుడు నింపినది · గీత = తర్వాత లెవెల్",
+ "Drag the tank or type":"ట్యాంక్‌ను లాగండి లేదా టైప్ చేయండి","Level after is less than now":"తర్వాత లెవెల్ ఇప్పటికన్నా తక్కువ","Odometer (km)":"ఓడోమీటర్ (కి.మీ)",
+ "FULL":"నిండా","More than the tank holds":"ట్యాంక్ పట్టే దానికన్నా ఎక్కువ","Rig truck":"రిగ్ లారీ","Support truck":"సపోర్ట్ లారీ","Storage tank":"స్టోరేజ్ ట్యాంక్","Total":"మొత్తం"});
+function on(){try{return localStorage.getItem(FK)!=='0';}catch(e){return true;}}
+function mode(){try{return localStorage.getItem(MK)==='lvl'?'lvl':'lit';}catch(e){return 'lit';}}
+var TNM={dRig:'Rig truck',dSup:'Support truck',dTank:'Storage tank'},CAP={dRig:350,dSup:350,dTank:4000},V={},SC={};   /* tank sizes in litres */   /* V[tank]={lit:'',odo:'',id:''} */
+/* same pictures as the reports: rig truck, support truck, compressor (storage tank feeds the compressor) */
+function tIco(t){try{return (t==='dRig'?ICO.rig:t==='dSup'?ICO.sup:ICO.comp)||'';}catch(e){return '';}}
+function r1(n){return Math.round(n*10)/10;}
+function before(tank){try{var z=dieselNow(tank);if(!z)return null;var lv=num(z.lvl);
+    if(FEDIT&&z.log){var k=kt(z.log),rg=window.BLRIG?window.BLRIG.cur():'';fillsOfGrp(FEDIT).forEach(function(x){if(x.tank===tank&&kt(x)>k&&(!rg||!window.BLRIG||window.BLRIG.of(x)===rg))lv-=num(x.lit);});}
+    return r1(lv);}catch(e){return null;}}
+function nice(v){var p=Math.pow(10,Math.floor(Math.log(Math.max(v,1))/Math.LN10)),r=v/p;return (r<=1?1:r<=2?2:r<=2.5?2.5:r<=5?5:10)*p;}
+function fromRows(){V={};TK.forEach(function(t){V[t]={lit:'',odo:'',id:''};});(FROWS||[]).forEach(function(r){if(r.tank&&V[r.tank]){V[r.tank].lit=r.lit||'';V[r.tank].odo=r.odo||'';V[r.tank].id=r.id||'';V[r.tank].rate=r.rate||'';}});}
+function toRows(){var R=[];TK.forEach(function(t){var x=V[t];if(num(x.lit)>0){var o={tank:t,lit:String(x.lit),rate:x.rate||'',odo:x.odo||''};if(x.id)o.id=x.id;R.push(o);}});
+  FROWS.length=0;(R.length?R:[fRow('dRig')]).forEach(function(r){FROWS.push(r);});try{fTotals();}catch(e){}}
+var BOX=document.createElement('div');BOX.id='fTk';SEC.insertBefore(BOX,$('fItems'));
+function scale(t,b,l){var need=Math.max((b||0)+(l||0),b||0);SC[t]=Math.max(CAP[t],need);return SC[t];}
+function svg(t){var b=before(t),l=num(V[t].lit),sc=scale(t,b,l),H=260,W=110,bh=b==null?0:(H-8)*Math.min(sc,b)/sc,ah=(H-8)*Math.min(sc,(b||0)+l)/sc,ly=10+H-4-ah;
+  return '<svg viewBox="0 0 150 290" width="100%" style="max-width:150px;touch-action:none;cursor:ns-resize" data-tk="'+t+'">'
+   +'<rect x="20" y="10" width="'+W+'" height="'+H+'" rx="18" fill="#fff" stroke="#555" stroke-width="5"/>'
+   +(l>0?'<rect x="24" y="'+ly+'" width="'+(W-8)+'" height="'+ah+'" rx="14" fill="#FFE0B2"/>':'')
+   +(bh>0?'<rect x="24" y="'+(10+H-4-bh)+'" width="'+(W-8)+'" height="'+bh+'" rx="14" fill="#FFB74D"/>':'')
+   +(l>0?'<line x1="8" x2="142" y1="'+ly+'" y2="'+ly+'" stroke="#E65100" stroke-width="5"/>':'')
+   +'<circle cx="75" cy="'+ly+'" r="20" fill="#E65100"/><text x="75" y="'+(ly+8)+'" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">=</text></svg>';}
+function txt(t){var b=before(t),l=num(V[t].lit),a=b==null?null:r1(b+l);
+  return '<div class="ftb">'+(b==null?esc(T('no reading yet')):esc(T('now'))+' '+fmt(b)+' L')+'</div>'
+   +'<div class="ftl'+(l>0?'':' z')+'">+ '+fmt(l)+' L</div>'+(a!=null?'<div class="fta'+(l>0?'':' z')+'">= '+fmt(a)+' L</div>':'');}
+function draw(){if(!on()){BOX.innerHTML='<button type="button" class="btn alt sm" id="fTkOn">🛢 '+esc(T('Tank pictures'))+'</button>';SEC.classList.remove('ftkon');return;}
+  SEC.classList.add('ftkon');var m=mode();
+  var h='<div class="ftq">'+esc(T('Fill the tanks'))+'</div><div class="seg ftm"><button type="button" data-fm="lit" class="'+(m==='lit'?'on':'')+'">'+esc(T('By LITRES'))+'</button><button type="button" data-fm="lvl" class="'+(m==='lvl'?'on':'')+'">'+esc(T('By TANK LEVEL'))+'</button></div>'
+   +'<div class="fth">'+esc(T('Drag the tank or type'))+'</div><div class="ftg">';
+  TK.forEach(function(t){var b=before(t),lvl=m==='lvl'&&b!=null,l=V[t].lit,val=lvl?(num(l)>0?r1(b+num(l)):''):l;
+    h+='<div class="ftc" data-tc="'+t+'"><div class="ftn"><span class="ftico">'+tIco(t)+'</span>'+esc(T(TNM[t]))+'</div><div class="ftp">'+svg(t)+'</div><div class="ftt">'+txt(t)+'</div>'
+      +'<label class="ftlab">'+esc(T(lvl?'Level after filling':'Litres filled'))+'</label><input class="ftin" data-ti="'+t+'" type="number" inputmode="decimal" min="0" step="any" value="'+esc(String(val))+'" placeholder="0">'
+      +((t==='dRig'||t==='dSup')?'<div class="ftodo'+(num(l)>0?'':' hidden')+'"><label class="ftlab2">'+esc(T('Odometer (km)'))+'</label><input class="ftin2" data-to="'+t+'" type="number" inputmode="decimal" step="any" value="'+esc(String(V[t].odo||''))+'"></div>':'')
+      +'<button type="button" class="ftfull" data-full="'+t+'"'+(b==null?' disabled':'')+'>'+esc(T('FULL'))+' '+fmt(CAP[t])+' L</button><div class="fterr"></div></div>';});
+  h+='</div><div class="ftk">'+esc(T('Dark = in the tank now · Light = filled now · Line = level after'))+'</div><button type="button" class="btn alt sm" id="fTkOff">📋 '+esc(T('List view'))+'</button>';
+  BOX.innerHTML=h;}
+function part(t){var c=BOX.querySelector('[data-tc="'+t+'"]');if(!c)return;var b=before(t);c.querySelector('.ftp').innerHTML=svg(t);c.querySelector('.ftt').innerHTML=txt(t);
+  var o=c.querySelector('.ftodo');if(o)o.classList.toggle('hidden',!(num(V[t].lit)>0));
+  var e=c.querySelector('.fterr'),inp=c.querySelector('.ftin');e.textContent='';if(mode()==='lvl'&&b!=null&&inp.value!==''&&num(inp.value)<b)e.textContent='⚠ '+T('Level after is less than now');
+  else if(b!=null&&b+num(V[t].lit)>CAP[t]+0.5)e.textContent='⚠ '+T('More than the tank holds')+' ('+fmt(CAP[t])+' L)';}
+function setLit(t,lit){V[t].lit=lit===''||lit==null?'':String(r1(Math.max(0,lit)));toRows();part(t);}
+BOX.addEventListener('input',function(e){var el=e.target,t=el.getAttribute('data-ti'),o=el.getAttribute('data-to');
+  if(o){V[o].odo=el.value;toRows();return;}if(!t)return;var b=before(t),v=el.value;
+  if(v===''){V[t].lit='';toRows();part(t);return;}
+  if(mode()==='lvl'&&b!=null)setLit(t,num(v)-b);else setLit(t,num(v));});
+BOX.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;
+  if(b.hasAttribute('data-fm')){try{localStorage.setItem(MK,b.getAttribute('data-fm'));}catch(x){}draw();return;}
+  if(b.hasAttribute('data-full')){var t=b.getAttribute('data-full'),bf=before(t);if(bf==null)return;setLit(t,CAP[t]-bf);var inp=BOX.querySelector('[data-ti="'+t+'"]');if(inp)inp.value=num(V[t].lit)>0?(mode()==='lvl'?CAP[t]:V[t].lit):'';return;}
+  if(b.id==='fTkOff'){try{localStorage.setItem(FK,'0');}catch(x){}drawFItems();return;}
+  if(b.id==='fTkOn'){try{localStorage.setItem(FK,'1');}catch(x){}fromRows();draw();}});
+var DR=null;
+function drag(e){if(!DR)return;var sv=BOX.querySelector('svg[data-tk="'+DR+'"]');if(!sv)return;var r=sv.getBoundingClientRect(),k=r.height/290,y=(e.touches?e.touches[0].clientY:e.clientY)-r.top;
+  var lev=Math.max(0,Math.min(1,1-(y-14*k)/(252*k)))*(SC[DR]||100),b=before(DR)||0,lit=Math.max(0,Math.round(lev-b));
+  setLit(DR,lit);var inp=BOX.querySelector('[data-ti="'+DR+'"]');if(inp)inp.value=lit>0?(mode()==='lvl'&&before(DR)!=null?r1(b+lit):lit):'';if(e.cancelable)e.preventDefault();}
+BOX.addEventListener('pointerdown',function(e){var sv=e.target.closest&&e.target.closest('svg[data-tk]');if(!sv)return;DR=sv.getAttribute('data-tk');try{BOX.setPointerCapture(e.pointerId);}catch(x){}drag(e);});
+BOX.addEventListener('pointermove',drag);BOX.addEventListener('pointerup',function(){DR=null;});BOX.addEventListener('pointercancel',function(){DR=null;});
+/* the old row list is drawn as before; with tank pictures on, it is hidden and the pictures follow the same rows */
+var dfI=drawFItems;drawFItems=function(){var x=dfI.apply(this,arguments);try{fromRows();SC={};draw();}catch(e){}return x;};
+var st=document.createElement('style');st.textContent=
+ '#fTk{margin-block-end:8px}.ftkon .ithead,.ftkon #fItems,.ftkon #fAddItem{display:none!important}'
++'.ftq{font-size:30px;font-weight:900;color:#111;margin:4px 0 8px}.ftm{margin-block-end:8px}.ftm button{font-size:20px!important;font-weight:900;min-height:56px}'
++'.fth,.ftk{font-size:16px;font-weight:700;color:#555;margin:4px 0}.ftg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}'
++'.ftc{border:3px solid #FFB74D;border-radius:14px;padding:6px;text-align:center;background:#fff;min-width:0}.ftn{font-size:18px;font-weight:900;color:#E65100;overflow-wrap:anywhere}'
++'.ftp{display:flex;justify-content:center;user-select:none;-webkit-user-select:none}.ftb{font-size:15px;color:#555;font-weight:700}.ftl{font-size:26px;font-weight:900;color:#E65100}.fta{font-size:18px;font-weight:900;color:#2E7D32}.z{color:#aaa!important}'
++'.ftlab,.ftlab2{display:block;font-size:14px;font-weight:800;color:#333;margin-top:4px}.ftin,.ftin2{width:100%;box-sizing:border-box;font-size:24px!important;font-weight:800;min-height:52px;text-align:center;border:3px solid #FFB74D;border-radius:10px}'
++'.ftfull{width:100%;margin-top:6px;min-height:46px;border:3px solid #E65100;border-radius:10px;background:#FFF3E0;color:#E65100;font-size:17px;font-weight:900}.ftfull[disabled]{opacity:.4}'
++'.ftico{display:block;line-height:0;margin-block-end:2px}.ftico img,.ftico svg{width:58px!important;height:58px!important;margin:0 auto;display:block}'
++'.ftin2{font-size:18px!important;min-height:44px}.fterr{font-size:14px;font-weight:800;color:#C62828}';
+document.head.appendChild(st);
+window.BLFILLV={draw:draw,V:function(){return V;}};
+})();}catch(e){try{console.log('fill pictures: '+e.message);}catch(x){}}
+
+/* ===== 3.73 (26-Dec-2026): CREW PHOTO BUTTONS. Drillers, rig / support truck drivers, diesel "Filled by" and casing "Loaded by" are shown
+   as big photo tiles (photo + name + work) instead of small name buttons. Photos come from MB Office → Employees through the Google
+   script (crewInfo). No photo = coloured circle with the first letter. Saved data is the same: the names. Inside try. ===== */
+try{(function(){
+var COL=['#8D6E63','#5C6BC0','#26A69A','#EF5350','#AB47BC','#FFA726','#42A5F5','#66BB6A','#EC407A','#78909C'];
+function info(){try{if(SH&&SH.crewInfo){if(info.k!==SH.crewInfo){info.k=SH.crewInfo;info.m=JSON.parse(SH.crewInfo)||{};}return info.m;}}catch(e){}return {};}
+function key(n){return String(n||'').trim().toLowerCase();}
+function find(n){var m=info(),k=key(n);if(m[n])return m[n];for(var x in m)if(key(x)===k)return m[x];return null;}
+function col(n){var h=0,s=String(n||'');for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return COL[h%COL.length];}
+Object.assign(TE,{"Driller":"డ్రిల్లర్","Driver":"డ్రైవర్","Helper":"హెల్పర్","Driller + Driver":"డ్రిల్లర్ + డ్రైవర్"});
+function deco(box){if(!box)return;var bs=box.querySelectorAll('button[data-n]');if(!bs.length){box.classList.remove('pcg');return;}box.classList.add('pcg');
+  Array.prototype.forEach.call(bs,function(b){var n=b.getAttribute('data-n'),p=find(n),on=b.classList.contains('on'),ph=p&&p.p?p.p:'';
+    b.innerHTML='<span class="pav" style="background:'+col(n)+'">'+(ph?'<img alt="" src="'+esc(ph)+'">':esc(String(n).trim().charAt(0).toUpperCase()))+'</span>'
+      +'<b>'+esc(n)+'</b>'+(p&&p.r?'<small>'+esc(T(p.r))+'</small>':'')+(on?'<i class="pok">✓</i>':'');});}
+function decoAll(){try{Object.keys(CHIPS).forEach(function(id){deco($(id+'C'));});['fBy','cBy','tBy'].forEach(function(id){if($(id+'C'))deco($(id+'C'));});}catch(e){}}
+var dcP=drawChips;drawChips=function(){var x=dcP.apply(this,arguments);decoAll();return x;};
+var ncP=nameChips;nameChips=function(id){var x=ncP.apply(this,arguments);try{deco($(id+'C'));}catch(e){}return x;};
+/* chips drawn some other way (for example after loading the Google Sheet) are decorated too */
+try{var mo=new MutationObserver(function(ms){ms.forEach(function(m){var t=m.target;if(t&&t.id&&/C$/.test(t.id)&&t.querySelector&&t.querySelector('button[data-n]')&&!t.querySelector('.pav'))deco(t);});});
+  ['lDrillerC','lRDrvC','lSDrvC','fByC','cByC','tByC'].forEach(function(id){var e=$(id);if(e)mo.observe(e,{childList:true});});}catch(e){}
+var st=document.createElement('style');st.textContent=
+ '.seg.pcg{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}'
++'.seg.pcg button[data-n]{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:10px 6px 8px!important;min-height:136px;border:3px solid #ddd!important;border-radius:16px!important;background:#fff!important;color:#111!important;font-size:16px!important;line-height:1.2;white-space:normal}'
++'.seg.pcg button[data-n].on{border-color:#E65100!important;background:#FFF3E0!important;box-shadow:0 0 0 2px #E65100 inset}'
++'.seg.pcg .pav{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:30px;font-weight:900;overflow:hidden;flex:0 0 auto}'
++'.seg.pcg .pav img{width:100%;height:100%;object-fit:cover;display:block}'
++'.seg.pcg button b{font-size:17px;font-weight:900;overflow-wrap:anywhere;text-align:center}.seg.pcg button small{font-size:13px;color:#666;font-weight:700}'
++'.seg.pcg .pok{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;background:#2E7D32;color:#fff;font-style:normal;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center}'
++'#bwForm.ez .seg.pcg button[data-n]{min-height:150px;font-size:18px!important}#bwForm.ez .seg.pcg .pav{width:74px;height:74px}';
+document.head.appendChild(st);
+decoAll();
+window.BLCREW={deco:decoAll,info:info};
+})();}catch(e){try{console.log('crew photos: '+e.message);}catch(x){}}
+
 })();
 
 
