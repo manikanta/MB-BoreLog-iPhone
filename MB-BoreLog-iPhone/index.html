@@ -620,12 +620,12 @@ document.addEventListener&&document.addEventListener('DOMContentLoaded',ap);
 (function(){
 'use strict';
 var KEY='mb_borelog_v1',SKEY='mb_bl_settings',QKEY='mb_bl_mailq',EKEY='mb_bl_mailerr',LKEY='mb_bl_lang',SHKEY='mb_bl_shared',BKEY='mb_bl_billbores';
-var APPVER='3.63 · 26-Dec-2026';
+var APPVER='3.64 · 26-Dec-2026';
 var COMPANY='MANIKANTA BOREWELLS PVT LTD';
 var DEF={autoMail:'Yes',mailUrl:'https://script.google.com/macros/s/AKfycbzPbLxHSnNRd4hTyZ98Xjr0BYrgDhpABCywbIvF5fcPChPRHxSz9MOXS4IZVarpleXP/exec',mailKey:'',devCode:''};
 /* Shared lists + extra (flex) fields. Come from the "Settings" tab of the Google Sheet (Sheet -> phone only).
    flexN = "Label | type | options"  (type: text, number, list, yesno, date) */
-var SHDEF={AdminPin:'',BitLife:'12000',HammerLife:'50000',WarnPct:'90',drillers:'',drivers:'',drillDia:'6.5 inch, 8 inch',casingSizes:'7 inch, 10 inch',bitSizes:'6.5 inch, 8 inch, 9 inch, 10 inch',pipeFt:'20',hammers:'',bits:'',
+var SHDEF={crewRigs:'',AdminPin:'',BitLife:'12000',HammerLife:'50000',WarnPct:'90',drillers:'',drivers:'',drillDia:'6.5 inch, 8 inch',casingSizes:'7 inch, 10 inch',bitSizes:'6.5 inch, 8 inch, 9 inch, 10 inch',pipeFt:'20',hammers:'',bits:'',
   flex1:'Water yield (inches) | number',flex2:'Water found at (ft) | number',flex3:'Rock / soil type | list | Red soil, Black soil, Soft rock, Hard rock, Mixed, Boulders',
   flex4:'Collapse at (ft) | number',flex5:'Boulders at (ft) | number',flex6:'',flex7:'',flex8:'',flex9:'',flex10:'',flex11:'',flex12:'',flex13:'',flex14:'',flex15:''};
 var NFLEX=15;
@@ -2373,7 +2373,7 @@ document.addEventListener('click',function(e){var t=e.target;if(!t)return;if(t.i
 /* saving needs a signed-in rig (when the owner gave that rig a password) */
 document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('#lSave,#fSave,#cSave,#tSave,#lsNext');if(!t)return;if(t.id==='lsNext'&&!/💾/.test(t.textContent))return;
   if(signedIn())return;e.preventDefault();e.stopImmediatePropagation();toast('⚠ '+T('Sign in to the rig first (⚙ → Rigs)'));},true);
-async function rigSync(show){var m=show?$('rigMsg'):null,say=function(t){if(m){m.textContent=t;m.style.color='';}};
+async function rigSync(show){if(show)try{loadShared(true);}catch(e){}var m=show?$('rigMsg'):null,say=function(t){if(m){m.textContent=t;m.style.color='';}};
   if(!S.mailUrl||!S.mailKey){say(T('Add the email link and key in Settings (⚙) first.'));return;}if(navigator.onLine===false){say(T('No internet. Try again when online.'));return;}
   say(T('Downloading…'));
   try{var r=await post({key:S.mailKey,type:'rigs'});
@@ -2401,8 +2401,9 @@ bar();setCard();
 
 /* 3.58: drillers / drivers lists show only people of this rig (Employees app → Works on rig); people with no rig (office / all rigs) show on every rig */
 (function(){
-function crew(){var m={};String(SH.crewRigs||'').split(';').forEach(function(p){var i=p.indexOf('=');if(i>0)m[p.slice(0,i).trim()]=p.slice(i+1).trim();});return m;}
-function forRig(list,rg){var m=crew();return splitList(list).filter(function(n){return !m[n]||m[n]===rg;}).join(', ');}
+function crew(){var m={};String(SH.crewRigs||'').split(';').forEach(function(p){var i=p.indexOf('=');if(i>0)m[nk(p.slice(0,i))]=nk(p.slice(i+1));});return m;}
+function nk(x){return String(x||'').replace(/\s+/g,' ').trim().toLowerCase();}
+function forRig(list,rg){var m=crew(),g=nk(rg);return splitList(list).filter(function(n){var r=m[nk(n)];return !r||r===g;}).join(', ');}
 function withCrew(fn,which){return function(){if(!SH||!SH.crewRigs)return fn.apply(this,arguments);var d=SH.drillers,v=SH.drivers,rg=which();SH.drillers=forRig(d,rg);SH.drivers=forRig(v,rg);
   try{return fn.apply(this,arguments);}finally{SH.drillers=d;SH.drivers=v;}};}
 var mine=function(){return window.BLRIG.mine();},cur=function(){return window.BLRIG.cur();};
