@@ -620,7 +620,7 @@ document.addEventListener&&document.addEventListener('DOMContentLoaded',ap);
 (function(){
 'use strict';
 var KEY='mb_borelog_v1',SKEY='mb_bl_settings',QKEY='mb_bl_mailq',EKEY='mb_bl_mailerr',LKEY='mb_bl_lang',SHKEY='mb_bl_shared',BKEY='mb_bl_billbores';
-var APPVER='3.89 · 27-Dec-2026';
+var APPVER='3.91 · 27-Dec-2026';
 var COMPANY='MANIKANTA BOREWELLS PVT LTD';
 var DEF={autoMail:'Yes',mailUrl:'https://script.google.com/macros/s/AKfycbzPbLxHSnNRd4hTyZ98Xjr0BYrgDhpABCywbIvF5fcPChPRHxSz9MOXS4IZVarpleXP/exec',mailKey:'',devCode:''};
 /* Shared lists + extra (flex) fields. Come from the "Settings" tab of the Google Sheet (Sheet -> phone only).
@@ -3071,7 +3071,7 @@ function rowOf(d,status){var l=d.l||{},M=window.BLEZ.M||[],st='Arrived',n=new Da
 async function send(row){if(!row||!row['Bore ID'])return;var P=lj(PK)||{};P[row['Bore ID']]=row;sj(PK,P);await flush();}
 var BUSY=false;
 async function flush(){if(BUSY)return;var P=lj(PK)||{},ks=Object.keys(P);if(!ks.length||!S.mailUrl||!S.mailKey||navigator.onLine===false)return;BUSY=true;
-  try{for(var i=0;i<ks.length;i++){var row=P[ks[i]];try{var j=await post({key:S.mailKey,type:'borelogongoing',row:row});if(j&&j.ok){var Q=lj(PK)||{};if(Q[ks[i]]&&Q[ks[i]]['Updated At']===row['Updated At']&&Q[ks[i]]['Status']===row['Status']){delete Q[ks[i]];sj(PK,Q);}}}catch(e){break;}}}
+  try{for(var i=0;i<ks.length;i++){var row=P[ks[i]];try{var j=await post({key:S.mailKey,type:'borelogongoing',row:row});try{localStorage.setItem('mb_bl_ong_res',JSON.stringify({id:ks[i],ok:!!(j&&j.ok),err:(j&&!j.ok&&j.error)?String(j.error):'',at:Date.now()}));}catch(e){}if(j&&j.ok){var Q=lj(PK)||{};if(Q[ks[i]]&&Q[ks[i]]['Updated At']===row['Updated At']&&Q[ks[i]]['Status']===row['Status']){delete Q[ks[i]];sj(PK,Q);}}}catch(e){break;}}}
   finally{BUSY=false;}}
 /* in progress: after Arrived is finished, and after each change */
 function tick(){try{var d=window.BLDRAFT.get();if(d&&d.l&&d.ezt&&d.ezt.arr&&d.ezv&&d.ezv.arr){var row=rowOf(d,'In progress'),sig=JSON.stringify(Object.assign({},row,{'Updated At':''}));
@@ -3133,6 +3133,101 @@ $('dvOther').addEventListener('input',function(){$('fVen').value=this.value.trim
 $('dvBill').addEventListener('input',function(){$('fBill').value=this.value.trim();});
 try{new MutationObserver(function(){setTimeout(draw,0);}).observe(paid,{childList:true,subtree:true,attributes:true});}catch(e){}
 draw();
+})();}catch(e){}
+
+/* ===== 3.90 (27-Dec-2026): L6.2 banner (same as MB Office) ===== */
+try{(function(){
+/* ===== 27-Dec-2026: L6.2 banner – top row: company + coloured sync status + ⟳ ; page row: Home, page name, EN/TE, ⚙ ===== */
+window.MBBANNER=function(cfg){try{
+ if(document.getElementById('mbBn'))return;
+ var L=function(){var l=document.documentElement.lang||'en';return /^(te|ta)$/.test(l)?l:'en';};
+ var TX={en:{ok:'Up to date',wait:'waiting',off:'Offline',sync:'Syncing…',noi:'No internet – entries stay safe on this phone',done:'Up to date ✓'},
+   te:{ok:'అప్‌డేట్ అయింది',wait:'వేచి ఉన్నాయి',off:'ఇంటర్నెట్ లేదు',sync:'సింక్ అవుతోంది…',noi:'ఇంటర్నెట్ లేదు – నమోదులు ఈ ఫోన్‌లో భద్రంగా ఉన్నాయి',done:'అప్‌డేట్ అయింది ✓'},
+   ta:{ok:'புதுப்பிக்கப்பட்டது',wait:'காத்திருக்கிறது',off:'இணையம் இல்லை',sync:'ஒத்திசைக்கிறது…',noi:'இணையம் இல்லை – பதிவுகள் இந்த போனில் பாதுகாப்பாக உள்ளன',done:'புதுப்பிக்கப்பட்டது ✓'}};
+ function t(k){return (TX[L()]||TX.en)[k];}
+ var css=document.createElement('style');css.textContent=
+ '#mbBn{position:sticky;top:0;z-index:50;font-family:inherit;box-shadow:0 2px 6px rgba(0,0,0,.18)}#mbBn *{box-sizing:border-box}'+
+ '#mbBn .r1{display:flex;align-items:center;gap:8px;height:38px;padding:0 8px 0 10px;background:#123A31;color:#A5D6A7}'+
+ '#mbBn .lg{flex:none;width:26px;height:24px;border-radius:6px;background:#fff;color:#1B4D42;font-weight:800;font-size:10px;display:flex;align-items:center;justify-content:center}'+
+ '#mbBn .co{flex:1;min-width:0;font-weight:800;font-size:13px;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+ '#mbBn .st{flex:none;max-width:58%;display:flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:13px;border:none;color:#fff;font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:inherit}'+
+ '#mbBn .st i{flex:none;width:8px;height:8px;border-radius:50%;background:#fff}#mbBn .st.ok{background:#2E7D32}#mbBn .st.wait{background:#F9A825}#mbBn .st.off{background:#C62828}#mbBn .st.sync{background:#1E88E5}'+
+ '#mbBn .rf{flex:none;width:34px;height:30px;border:none;background:transparent;color:#fff;font-size:22px;line-height:1;padding:0;font-family:inherit}#mbBn .rf.spin{animation:mbspin 1s linear infinite}@keyframes mbspin{to{transform:rotate(360deg)}}'+
+ '#mbBn .r2{display:flex;align-items:center;gap:8px;min-height:62px;padding:6px 8px 6px 8px;background:#1B4D42;color:#fff}'+
+ '#mbBn .hm{flex:none;width:44px;height:44px;border:none;border-radius:12px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;padding:0}'+
+ '#mbBn .nm{flex:1;min-width:0;line-height:1.15}#mbBn .nm b{display:block;font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#mbBn .nm small{display:block;font-size:12px;color:#C8E6C9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'+
+ '#mbBn .lp{flex:none;display:flex;background:#2E6B5C;border-radius:20px;padding:3px}#mbBn .lp button{border:none;background:transparent;color:#fff;font-weight:800;font-size:14px;min-width:38px;height:32px;border-radius:16px;padding:0 8px;font-family:inherit}#mbBn .lp button.on{background:#fff;color:#1B4D42}'+
+ '#mbBn .gr{flex:none;width:44px;height:44px;border:none;background:transparent;color:#fff;font-size:28px;line-height:1;padding:0}'+
+ '#mbBnT{position:fixed;left:50%;top:110px;transform:translateX(-50%);z-index:9999;background:#1A1A1A;color:#fff;border-radius:20px;padding:8px 16px;font-weight:700;font-size:14px;max-width:90%;text-align:center;display:none}';
+ document.head.appendChild(css);
+ var HOME='<svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M12 3 2 11h3v9h5v-6h4v6h5v-9h3z"/></svg>';
+ var b=document.createElement('div');b.id='mbBn';
+ b.innerHTML='<div class="r1"><span class="lg">MB</span><span class="co">MANIKANTA BOREWELLS</span><button type="button" class="st ok" id="mbBnS"><i></i><span></span></button><button type="button" class="rf" id="mbBnR" aria-label="Refresh">⟳</button></div>'+
+  '<div class="r2">'+(cfg.home?'<button type="button" class="hm" id="mbBnH" aria-label="Home">'+HOME+'</button>':'')+'<div class="nm"><b id="mbBnN"></b><small id="mbBnSub"></small></div>'+
+  '<div class="lp" id="mbBnL"><button type="button" data-l="en">EN</button><button type="button" data-l="te">తె</button><button type="button" data-l="ta">த</button></div><button type="button" class="gr" id="mbBnG" aria-label="Settings">⚙</button></div>';
+ var hd=cfg.header||document.querySelector('header');if(hd){hd.parentNode.insertBefore(b,hd);hd.style.display='none';}else document.body.insertBefore(b,document.body.firstChild);
+ var toastT=document.createElement('div');toastT.id='mbBnT';document.body.appendChild(toastT);
+ function toast(m){toastT.textContent=m;toastT.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){toastT.style.display='none';},2600);}
+ var SY=0;function last(){return localStorage.getItem('mb_last_sync')||'';}
+ function hhmm(){var d=new Date();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+ function pend(){try{return +cfg.pend()||0;}catch(e){return 0;}}
+ function draw(){try{var n=pend(),st,tx;
+   if(SY&&Date.now()-SY<15000){st='sync';tx=t('sync');}
+   else if(navigator.onLine===false){st='off';tx=t('off')+(n?' – '+n+' '+t('wait'):'');}
+   else if(n>0){st='wait';tx=n+' '+t('wait');}else{st='ok';tx=t('ok')+(last()?' '+last():'');}
+   var s=document.getElementById('mbBnS');s.className='st '+st;s.lastChild.textContent=tx;document.getElementById('mbBnR').classList.toggle('spin',st==='sync');
+   var nm=cfg.name(),sb=cfg.sub?cfg.sub():'';document.getElementById('mbBnN').textContent=nm;var sm=document.getElementById('mbBnSub');sm.textContent=sb||'';sm.style.display=sb?'':'none';
+   var l=L();Array.prototype.forEach.call(document.querySelectorAll('#mbBnL button'),function(x){x.classList.toggle('on',x.getAttribute('data-l')===l);});
+   if(cfg.home){var hb=document.getElementById('mbBnH');var sh=cfg.showHome?cfg.showHome():true;hb.style.visibility=sh?'visible':'hidden';}
+   fitNav();}catch(e){}}
+ function fitNav(){try{var h=b.getBoundingClientRect().height||100;(cfg.navs||['nav']).forEach(function(sel){Array.prototype.forEach.call(document.querySelectorAll(sel),function(n){n.style.top=h+'px';n.style.insetBlockStart=h+'px';});});}catch(e){}}
+ function sync(){if(navigator.onLine===false){toast(t('noi'));draw();return;}if(SY&&Date.now()-SY<15000)return;SY=Date.now();draw();
+   try{cfg.sync();}catch(e){}var k=0,iv=setInterval(function(){k++;if((pend()===0&&k>=4)||k>=15){clearInterval(iv);SY=0;if(pend()===0){try{localStorage.setItem('mb_last_sync',hhmm());}catch(e){}toast(t('done'));}draw();}},1000);}
+ document.getElementById('mbBnS').addEventListener('click',sync);document.getElementById('mbBnR').addEventListener('click',sync);
+ document.getElementById('mbBnG').addEventListener('click',function(){try{cfg.settings();}catch(e){}});
+ if(cfg.home)document.getElementById('mbBnH').addEventListener('click',function(){try{cfg.home();}catch(e){}});
+ document.getElementById('mbBnL').addEventListener('click',function(e){var x=e.target.closest('button[data-l]');if(!x)return;var l=x.getAttribute('data-l');if(l===L())return;try{cfg.lang(l);}catch(er){}setTimeout(draw,300);});
+ window.addEventListener('online',draw);window.addEventListener('offline',draw);window.addEventListener('resize',fitNav);setInterval(draw,2000);
+ window.MBBNSYNC=sync;window.MBBNDRAW=draw;draw();setTimeout(fitNav,500);
+}catch(e){try{console.log('banner',e);}catch(_){}}};
+
+var NM=['Bore Log','బోర్ లాగ్','போர் லாக்'];
+window.MBBANNER({name:function(){var l=document.documentElement.lang;return l==='te'?NM[1]:l==='ta'?NM[2]:NM[0];},
+ sub:function(){try{var r=window.BLRIG&&(BLRIG.mine?BLRIG.mine():BLRIG.cur());return r||'';}catch(e){return '';}},
+ home:function(){var b=document.querySelector('nav .secrow button, #secrow button');if(b)b.click();window.scrollTo(0,0);},
+ settings:function(){var b=document.getElementById('btnSet');if(b)b.click();},
+ lang:function(l){var b=document.getElementById('btnLang'),k=0;while(b&&document.documentElement.lang!==l&&k++<3)b.click();},
+ pend:function(){return window.MBPEND?window.MBPEND():0;},sync:function(){if(window.MBSYNC)window.MBSYNC();},navs:['nav']});
+})();}catch(e){}
+
+/* ===== 3.91 (27-Dec-2026): after the Arrived step the bore in progress is saved, sent to the office (Google Sheet "Ongoing Bores")
+   and the app goes back to the Borewells page. CONTINUE opens step 2 (Bore finished). The in-progress card shows whether the office has it.
+   Waiting ongoing bores count in the banner's "waiting" and ⟳ sends them. ===== */
+try{(function(){
+if(!window.BLDRAFT||!window.BLEZ||!window.BLONG)return;
+try{Object.assign(TE,{"Arrived saved – sent to the office":"చేరుకున్నది సేవ్ అయింది – ఆఫీసుకు పంపబడింది","Arrived saved – will be sent to the office when online":"చేరుకున్నది సేవ్ అయింది – ఇంటర్నెట్ వచ్చాక ఆఫీసుకు పంపబడుతుంది","Tap CONTINUE when drilling stops":"డ్రిల్లింగ్ ఆగినప్పుడు CONTINUE నొక్కండి","✓ The office can see this bore":"✓ ఆఫీసు ఈ బోర్‌ను చూడగలదు","⏳ Waiting to send to the office":"⏳ ఆఫీసుకు పంపడానికి వేచి ఉంది","⚠ Office did not take it":"⚠ ఆఫీసు తీసుకోలేదు","update the Google script":"గూగుల్ స్క్రిప్ట్ అప్‌డేట్ చేయండి"});}catch(e){}
+try{Object.assign(TAMIL,{"Arrived saved – sent to the office":"வந்தது சேமிக்கப்பட்டது – அலுவலகத்திற்கு அனுப்பப்பட்டது","Arrived saved – will be sent to the office when online":"வந்தது சேமிக்கப்பட்டது – இணையம் வந்ததும் அனுப்பப்படும்","Tap CONTINUE when drilling stops":"துளையிடல் நின்றதும் CONTINUE அழுத்தவும்","✓ The office can see this bore":"✓ அலுவலகம் இந்த போரைப் பார்க்க முடியும்","⏳ Waiting to send to the office":"⏳ அலுவலகத்திற்கு அனுப்ப காத்திருக்கிறது","⚠ Office did not take it":"⚠ அலுவலகம் ஏற்கவில்லை","update the Google script":"கூகுள் ஸ்கிரிப்டை புதுப்பிக்கவும்"});}catch(e){}
+var DONE={};
+function res(){try{return JSON.parse(localStorage.getItem('mb_bl_ong_res')||'null');}catch(e){return null;}}
+document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('#ezNext');if(!t)return;
+  setTimeout(function(){try{var c=window.BLEZ.cur?window.BLEZ.cur():null,tt=window.BLEZ.t(),v=window.BLEZ.v?window.BLEZ.v():{};
+    if(c||!tt.arr||!v.arr||v.fin||$('bwForm').classList.contains('hidden'))return;
+    window.BLDRAFT.save();var d=window.BLDRAFT.get();if(!d||!d.l||!d.l.id||DONE[d.l.id])return;DONE[d.l.id]=1;
+    window.BLONG.tick();var on=navigator.onLine!==false&&S.mailUrl&&S.mailKey;
+    showBw(false);setTimeout(function(){try{window.BLONG.flush();}catch(x){}},300);
+    toast((on?'✓ '+T('Arrived saved – sent to the office'):'💾 '+T('Arrived saved – will be sent to the office when online'))+' · '+T('Tap CONTINUE when drilling stops'));
+    setTimeout(card,2500);setTimeout(card,6000);}catch(x){}},400);},true);
+function card(){try{var sm=document.querySelector('.drc .dri small');if(!sm)return;var d=window.BLDRAFT.get();if(!d||!d.l)return;var id=d.l.id,P=window.BLONG.pending()||{},r=res(),txt,col;
+  if(P[id]){if(r&&r.id===id&&!r.ok&&r.err){txt=T('⚠ Office did not take it')+': '+r.err+' – '+T('update the Google script');col='#C62828';}else{txt=T('⏳ Waiting to send to the office');col='#B26A00';}}
+  else if(r&&r.id===id&&r.ok){txt=T('✓ The office can see this bore');col='#2E7D32';}else{txt=T('⏳ Waiting to send to the office');col='#B26A00';}
+  sm.textContent=txt;sm.style.color=col;}catch(e){}}
+var rb3=renderBw;renderBw=function(){var x=rb3.apply(this,arguments);try{card();}catch(e){}return x;};
+/* banner: ongoing bores waiting to send count as "waiting"; ⟳ also sends them */
+function hook(){try{if(window.MBPEND&&!window.MBPEND.__ong){var p0=window.MBPEND;window.MBPEND=function(){var n=0;try{n=Object.keys(window.BLONG.pending()||{}).length;}catch(e){}return (+p0()||0)+n;};window.MBPEND.__ong=1;}
+  if(window.MBSYNC&&!window.MBSYNC.__ong){var s0=window.MBSYNC;window.MBSYNC=function(){try{window.BLONG.flush();}catch(e){}return s0.apply(this,arguments);};window.MBSYNC.__ong=1;}}catch(e){}}
+setTimeout(hook,1500);setTimeout(hook,5000);
+setInterval(function(){try{if(navigator.onLine!==false)window.BLONG.flush();card();}catch(e){}},60000);
+setTimeout(card,1500);
 })();}catch(e){}
 
 })();
