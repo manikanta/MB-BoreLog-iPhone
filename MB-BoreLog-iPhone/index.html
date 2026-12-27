@@ -620,7 +620,7 @@ document.addEventListener&&document.addEventListener('DOMContentLoaded',ap);
 (function(){
 'use strict';
 var KEY='mb_borelog_v1',SKEY='mb_bl_settings',QKEY='mb_bl_mailq',EKEY='mb_bl_mailerr',LKEY='mb_bl_lang',SHKEY='mb_bl_shared',BKEY='mb_bl_billbores';
-var APPVER='3.77 · 26-Dec-2026';
+var APPVER='3.81 · 26-Dec-2026';
 var COMPANY='MANIKANTA BOREWELLS PVT LTD';
 var DEF={autoMail:'Yes',mailUrl:'https://script.google.com/macros/s/AKfycbzPbLxHSnNRd4hTyZ98Xjr0BYrgDhpABCywbIvF5fcPChPRHxSz9MOXS4IZVarpleXP/exec',mailKey:'',devCode:''};
 /* Shared lists + extra (flex) fields. Come from the "Settings" tab of the Google Sheet (Sheet -> phone only).
@@ -2440,7 +2440,7 @@ function ezOn(){try{return localStorage.getItem(EZK)!=='0';}catch(e){return true
 Object.assign(TE,{"Arrived":"చేరుకున్నాం","Drilling start":"డ్రిల్లింగ్ మొదలు","Bore finished":"బోర్ పూర్తి","Casing":"కేసింగ్","Diesel after":"తర్వాత డీజిల్","Meter & finish":"మీటర్ & ముగింపు",
  "Customer":"కస్టమర్","Village":"గ్రామం","Diesel on arrival":"చేరినప్పుడు డీజిల్","Who is drilling?":"ఎవరు డ్రిల్లింగ్ చేస్తున్నారు?","Hammers & bits":"హామర్లు & బిట్లు","Hammers & bits used":"వాడిన హామర్లు & బిట్లు",
  "Bore result?":"బోర్ ఫలితం?","Drilling depth (feet)":"డ్రిల్లింగ్ లోతు (అడుగులు)","Drilling diameter":"డ్రిల్లింగ్ డయామీటర్","Support & filter casing":"సపోర్ట్ & ఫిల్టర్ కేసింగ్",
- "Diesel after the bore":"బోర్ తర్వాత డీజిల్","Compressor meter":"కంప్రెసర్ మీటర్","Truck drivers & odometer":"లారీ డ్రైవర్లు & ఓడోమీటర్","More details":"మరిన్ని వివరాలు","Date & check":"తేదీ & చెక్",
+ "Diesel after the bore":"బోర్ తర్వాత డీజిల్","Compressor meter":"కంప్రెసర్ మీటర్","Truck drivers & odometer":"లారీ డ్రైవర్లు & ఓడోమీటర్","More details":"మరిన్ని వివరాలు","Open bore location in Maps":"బోర్ స్థలాన్ని మ్యాప్స్‌లో తెరవండి","Bore location (GPS)":"బోర్ స్థలం (GPS)","Date & check":"తేదీ & చెక్",
  "TAP NOW":"ఇప్పుడు నొక్కండి","OPEN":"తెరవండి","NEXT":"తర్వాత","Back":"వెనుకకు","Save bore":"బోర్ సేవ్","Expert view":"పూర్తి ఫారం","Easy view":"సులభ వీక్షణ",
  "Tap when you reach the site":"సైట్‌కు చేరగానే నొక్కండి","Tap when drilling starts":"డ్రిల్లింగ్ మొదలవగానే నొక్కండి","Tap when drilling stops":"డ్రిల్లింగ్ ఆగగానే నొక్కండి",
  "expected":"ఉండాల్సినది","Drag the level or type the litres":"లెవెల్ లాగండి లేదా లీటర్లు టైప్ చేయండి","Fix the red box":"ఎరుపు బాక్స్ సరిచేయండి","Done":"పూర్తి",
@@ -2450,13 +2450,15 @@ Object.assign(TE,{"Arrived":"చేరుకున్నాం","Drilling start"
    sub = also show the small heading just above that field; hide = hide just that field's box (when two fields share a row) */
 var M=[
  {k:'arr',n:'Arrived',c:'#1565C0',stamp:'Tap when you reach the site',s:[{q:'Customer',ids:['lIdBox','lIdInfo','lBillW','lCust','lPick']},{q:'Village',ids:['lVil']},
-   {q:'Diesel on arrival',ids:['lARig','lDSup'],sub:['lARig'],hide:['lDRig'],tank:['lARig','lDSup'],note:'Support truck does not run while drilling – its level now is also its level after the bore.'}]},
+   {q:'Diesel on arrival',ids:['lARig','lDSup'],sub:['lARig'],hide:['lDRig'],tank:['lARig','lDSup'],note:'Support truck does not run while drilling – its level now is also its level after the bore.'},
+   {q:'Truck drivers & odometer',sec:'lORig'},
+   {q:'Bore location (GPS)',sec:'lGpsInfo'}]},   /* 26-Dec: GPS at the bore site, before drilling */   /* 26-Dec: odometer on arrival, before the bore */
  {k:'drl',n:'Drilling start',c:'#2E7D32',stamp:'Tap when drilling starts',s:[{q:'Who is drilling?',ids:['lDriller']}]},
  {k:'fin',n:'Bore finished',c:'#2E7D32',stamp:'Tap when drilling stops',s:[{q:'Bore result?',ids:['lRes']},{q:'Drilling depth (feet)',ids:['lDepth','lRodChk']},{q:'Drilling diameter',ids:['lDia']}]},
  {k:'cas',n:'Casing',c:'#6D4C41',s:[{q:'Casing',ids:['lFailCasW','lCasSplit','lCasInfo']},{q:'Support & filter casing',ids:['lPassOnly']}]},
  {k:'hb',n:'Hammers & bits',c:'#455A64',s:[{q:'Hammers & bits used',sec:'lDHSel'}]},   /* 26-Dec: after the bore is finished (casing and support casing known) */
  {k:'dsl',n:'Diesel after',c:'#E65100',s:[{q:'Diesel after the bore',after:'lDRig',hide:['lDSup'],tank:['lDRig','lDTank']}]},
- {k:'end',n:'Meter & finish',c:'#6A1B9A',s:[{q:'Compressor meter',sec:'lCM'},{q:'Truck drivers & odometer',sec:'lORig'},{q:'More details',sec:'lGpsInfo',sec2:'lFlexCard'},{q:'Date & check',ids:['lDate'],sec:'lRevCard',last:1}]}];
+ {k:'end',n:'Meter & finish',c:'#6A1B9A',s:[{q:'Compressor meter',sec:'lCM'},{q:'More details',sec:'lFlexCard'},{q:'Date & check',ids:['lDate'],sec:'lRevCard',last:1}]}];
 var EZT={arr:'',drl:''},EZV={},CUR=null;   /* CUR = null (timeline) or {m,s} */
 function secs(){return Array.prototype.filter.call(F.children,function(n){return n.tagName==='SECTION'&&n.classList.contains('card');});}
 function secOf(el){while(el&&el.parentNode&&el.parentNode!==F){if(el.parentNode.tagName==='SECTION'&&el.parentNode.parentNode===F)return el.parentNode;el=el.parentNode;}return el&&el.tagName==='SECTION'?el:null;}
@@ -2496,6 +2498,7 @@ var SPK='<svg viewBox="0 0 24 24" width="30" height="30"><path d="M4 9h4l5-4v14l
 function rigName(){try{return window.BLRIG&&window.BLRIG.mine?window.BLRIG.mine():'';}catch(e){return '';}}
 function home(){CUR=null;clear();secs().forEach(function(s){s.classList.add('ezs');});var nx=-1;
   var h='<div class="ezhd" style="background:var(--g)"><span>'+esc(T('Bore'))+' '+esc(($('lBoreV')||{}).textContent||'')+'</span><span>'+esc(rigName())+'</span></div><div class="eztl">';
+  try{if(GPS&&GPS.lat!==''&&GPS.lat!=null)h=h.replace('<div class="eztl">','<button type="button" class="ezmap" id="ezMap">🗺 '+esc(T('Open bore location in Maps'))+'</button><div class="eztl">');}catch(e){}
   M.forEach(function(m,i){var ok=done(m.k);if(!ok&&nx<0)nx=i;var now=i===nx,c=ok||now?m.c:'#9E9E9E',sm=sumOf(m.k);
     h+='<div class="ezev'+(now?' now':'')+'" data-ezm="'+i+'" style="--c:'+m.c+'"><span class="ezdot" style="background:'+(ok||now?m.c:'#ccc')+'">'+(ok?'✓':(i+1))+'</span><div class="ezevb">'
       +'<b style="color:'+c+'">'+esc(T(m.n))+'</b>'+(sm?'<small>'+esc(sm)+'</small>':'')
@@ -2519,7 +2522,7 @@ function save(){$('lSave').click();setTimeout(function(){if(F.classList.contains
   if(b){for(var i=0;i<M.length;i++)for(var j=0;j<M[i].s.length;j++){var x=nodes(M[i].s[j]);if(x.ns.concat(x.ss).some(function(n){return n.contains(b);})){screen(i,j);toast('⚠ '+T('Fix the red box'));try{b.scrollIntoView({block:'center'});}catch(e){}return;}}}
   var er=$('lErr');if(er&&er.textContent)toast('⚠ '+er.textContent);},80);}
 function fire(el){try{el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}
-function stampGo(i){var m=M[i];if(m.k==='arr'&&!EZT.arr)EZT.arr=hm();if(m.k==='drl'&&!EZT.drl)EZT.drl=hm();
+function stampGo(i){var m=M[i];if(m.k==='arr'&&!EZT.arr){EZT.arr=hm();try{if(!EDIT){clearTimeout(GPSRETRY);GPSERR='';getGps();}}catch(e){}}   /* take the bore location now, at the site */if(m.k==='drl'&&!EZT.drl)EZT.drl=hm();
   if(m.k==='fin'&&!EDIT){var t=$('lTime');if(t){t.value=hm();fire(t);}}
   screen(i,0);}
 /* ---- tank pictures for diesel ---- */
@@ -2560,6 +2563,7 @@ F.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest(
   if(t.hasAttribute('data-ezgo')){e.stopPropagation();return stampGo(+t.getAttribute('data-ezgo'));}
   if(t.hasAttribute('data-ezm')){if(t.classList.contains('now'))return;return screen(+t.getAttribute('data-ezm'),0);}
   if(t.id==='ezPrev')return step(-1);if(t.id==='ezNext')return step(1);if(t.id==='ezSaveH')return save();
+  if(t.id==='ezMap'){try{openUrl(mapUrl(GPS));}catch(x){}return;}
   if(t.id==='ezBackL')return $('bwBack').click();if(t.id==='ezExp')return setMode(false);
   if(t.classList.contains('ezspk')){var q=BOX.querySelector('.ezq span');speak(q?q.textContent:'');}});
 var ON=document.createElement('button');ON.type='button';ON.id='ezOnB';ON.textContent='🟢 '+T('Easy view');
@@ -2599,6 +2603,7 @@ var st=document.createElement('style');st.textContent=
 +'.ezevb{flex:1;min-width:0}.ezevb b{display:block;font-size:26px;font-weight:900}.ezevb small{display:block;font-size:18px;color:#333;margin-top:2px;overflow-wrap:anywhere}'
 +'.ezev.now .ezevb{border:4px solid var(--c);border-radius:16px;padding:12px;background:#fff}'
 +'.ezbig{display:block;width:100%;border:0;border-radius:16px;color:#fff;font-size:26px;font-weight:900;padding:18px 10px;margin-top:10px}.ezbig.alt{background:#fff;color:#333;border:3px solid #999}'
++'.ezmap{display:block;width:100%;margin:10px 0 0;padding:12px;border:3px solid #2E7D32;border-radius:14px;background:#fff;color:#2E7D32;font-size:20px;font-weight:900}'
 +'.ezrow{display:flex;gap:8px;margin:8px 0}.ezrow .btn{flex:1;font-size:18px;font-weight:800}'
 +'#ezNav{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(247,248,247,.97);box-shadow:0 -2px 10px rgba(0,0,0,.15)}'
 +'#ezNav .ezbig{margin:0}#ezNav #ezPrev{flex:0 0 32%}'
@@ -2729,6 +2734,14 @@ var ncP=nameChips;nameChips=function(id){var x=ncP.apply(this,arguments);try{dec
 /* chips drawn some other way (for example after loading the Google Sheet) are decorated too */
 try{var mo=new MutationObserver(function(ms){ms.forEach(function(m){var t=m.target;if(t&&t.id&&/C$/.test(t.id)&&t.querySelector&&t.querySelector('button[data-n]')&&!t.querySelector('.pav'))deco(t);});});
   ['lDrillerC','lRDrvC','lSDrvC','fByC','cByC','tByC'].forEach(function(id){var e=$(id);if(e)mo.observe(e,{childList:true});});}catch(e){}
+/* 3.81: one person only – one driller, one rig truck driver, one support truck driver (diesel "Filled by" and casing "Loaded by" are already one).
+   Tapping a person chooses only that person; tapping the chosen person again clears it. */
+['lDriller','lRDrv','lSDrv'].forEach(function(id){var c=$(id+'C');if(!c)return;
+  c.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('button[data-n]');if(!b)return;ev.stopImmediatePropagation();ev.preventDefault();
+    var n=b.getAttribute('data-n'),cur=splitList($(id).value);$(id).value=(cur.length===1&&cur[0]===n)?'':n;
+    try{$(id).dispatchEvent(new Event('change',{bubbles:true}));}catch(x){}drawChips();},true);});
+/* a new bore takes only the first name from the last bore */
+var nlC=newLog;newLog=function(){var x=nlC.apply(this,arguments);try{['lDriller','lRDrv','lSDrv'].forEach(function(id){var L=splitList($(id).value);if(L.length>1)$(id).value=L[0];});drawChips();}catch(e){}return x;};
 var st=document.createElement('style');st.textContent=
  '.seg.pcg{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}'
 +'.seg.pcg button[data-n]{position:relative;display:flex!important;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;padding:10px 6px 8px!important;min-height:136px;border:3px solid #ddd!important;border-radius:16px!important;background:#fff!important;color:#111!important;font-size:16px!important;line-height:1.2;white-space:normal}'
@@ -2752,7 +2765,7 @@ if(!window.BLEZ)return;
 var F=$('bwForm');
 Object.assign(TE,{"Bore in progress":"జరుగుతున్న బోర్","CONTINUE":"కొనసాగించు","Discard":"తీసివేయి","Saved on this phone – you can close the app and continue later.":"ఈ ఫోన్‌లో సేవ్ అయింది – యాప్ మూసి తర్వాత కొనసాగించవచ్చు.",
  "A bore is in progress":"ఒక బోర్ జరుగుతోంది","Continue it? (Cancel = start a new bore)":"దాన్ని కొనసాగించాలా? (Cancel = కొత్త బోర్)","Discard the bore in progress?":"జరుగుతున్న బోర్‌ను తీసివేయాలా?",
- "Arrived":"చేరుకున్నాం","Finish the bore in progress first":"ముందు జరుగుతున్న బోర్ పూర్తి చేయండి","A new bore can start after this bore is saved.":"ఈ బోర్ సేవ్ అయ్యాకే కొత్త బోర్ మొదలవుతుంది.","admin":"అడ్మిన్","Last step":"చివరి దశ","not saved to the Google Sheet yet":"ఇంకా గూగుల్ షీట్‌కు పంపలేదు"});
+ "Arrived":"చేరుకున్నాం","Open bore location in Maps":"బోర్ స్థలాన్ని మ్యాప్స్‌లో తెరవండి","No GPS location yet":"ఇంకా GPS స్థలం లేదు","Finish the bore in progress first":"ముందు జరుగుతున్న బోర్ పూర్తి చేయండి","A new bore can start after this bore is saved.":"ఈ బోర్ సేవ్ అయ్యాకే కొత్త బోర్ మొదలవుతుంది.","admin":"అడ్మిన్","Last step":"చివరి దశ","not saved to the Google Sheet yet":"ఇంకా గూగుల్ షీట్‌కు పంపలేదు"});
 function rg(){try{return window.BLRIG?window.BLRIG.mine():'';}catch(e){return '';}}
 function K(){return 'mb_bl_draft|'+rg();}
 function get(){try{var d=JSON.parse(localStorage.getItem(K())||'null');if(d&&d.l&&d.l.id&&logById(d.l.id)&&logById(d.l.id).savedAt&&String(logById(d.l.id).savedAt)>=String(d.at||'')){localStorage.removeItem(K());return null;}return d;}catch(e){return null;}}
@@ -2784,10 +2797,12 @@ function draw(){var d=get();if(!d){CARD.innerHTML='';return;}var l=d.l,M=window.
   CARD.innerHTML='<div class="drc"><div class="drh">⏳ '+esc(T('Bore in progress'))+'</div><div class="dri"><b>'+esc(l.id)+'</b>'
    +'<span>'+esc([l.cust,l.vil].filter(Boolean).join(' · '))+'</span><span>'+esc(T('Arrived'))+' '+esc(t12(d.ezt&&d.ezt.arr))+(st?' · '+esc(T('Last step'))+': '+esc(T(st.n)):'')+'</span>'
    +'<small>'+esc(T('not saved to the Google Sheet yet'))+'</small></div>'
+   +(mapUrl(l)?'<button type="button" class="drmap" id="drMap">🗺 '+esc(T('Open bore location in Maps'))+'<small>'+esc(l.lat+', '+l.lng)+'</small></button>':'<div class="drnog">📍 '+esc(T('No GPS location yet'))+'</div>')
    +'<button type="button" class="ezbig" id="drGo" style="background:#1565C0">▶ '+esc(T('CONTINUE'))+'</button>'+(adm()?'<button type="button" class="btn alt sm" id="drDel">✕ '+esc(T('Discard'))+' ('+esc(T('admin'))+')</button>':'<div class="drn">'+esc(T('A new bore can start after this bore is saved.'))+'</div>')+'</div>';}
 function adm(){try{return isAdmin();}catch(e){return false;}}
 CARD.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(!b)return;
   if(b.id==='drGo')resume();
+  if(b.id==='drMap'){var d0=get();if(d0&&d0.l)openUrl(mapUrl(d0.l));}
   if(b.id==='drDel'&&adm()&&confirm(T('Discard the bore in progress?')))drop();});
 var rbD=renderBw;renderBw=function(){var x=rbD.apply(this,arguments);try{draw();}catch(e){}return x;};
 /* no new bore until the bore in progress is saved: every "+ New" opens the bore in progress */
@@ -2798,6 +2813,7 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
 var st=document.createElement('style');st.textContent=
  '.drc{border:5px solid #1565C0;border-radius:18px;background:#E3F2FD;padding:12px;margin:0 0 14px}.drh{font-size:24px;font-weight:900;color:#1565C0}'
 +'.dri{display:flex;flex-direction:column;gap:2px;margin:6px 0}.dri b{font-size:22px;font-weight:900}.dri span{font-size:18px;font-weight:700;color:#222}.dri small{font-size:14px;color:#B26A00;font-weight:800}'
++'.drmap{display:flex;flex-direction:column;align-items:flex-start;width:100%;margin:4px 0 8px;padding:12px 14px;border:3px solid #2E7D32;border-radius:14px;background:#fff;color:#2E7D32;font-size:20px;font-weight:900;text-align:start}.drmap small{font-size:14px;color:#555;font-weight:700}.drnog{font-size:16px;font-weight:800;color:#B26A00;margin:4px 0 8px}'
 +'#drDel{margin-top:8px}.drn{margin-top:8px;font-size:16px;font-weight:800;color:#1565C0}';
 document.head.appendChild(st);
 draw();
@@ -2853,6 +2869,42 @@ var st=document.createElement('style');st.textContent=
 document.head.appendChild(st);
 draw(true);
 })();}catch(e){try{console.log('meter dials: '+e.message);}catch(x){}}
+
+/* ===== 3.78 (26-Dec-2026): ODOMETER DIALS for the rig truck and the support truck (bore entry). Big dials like the truck's odometer,
+   whole km, 6 dials. They start at the last bore's reading of that truck (same rig), so only the last digits are turned.
+   "km since the last bore" shows at once (red if lower). The reading goes into the same box. Inside try. ===== */
+try{(function(){
+if(!window.BLDIAL)return;
+Object.assign(TE,{"Turn the dials to match the odometer":"ఓడోమీటర్‌లో ఉన్నట్లు డయల్స్ తిప్పండి","Last bore":"చివరి బోర్","since the last bore":"చివరి బోర్ నుండి",
+ "Odometer is lower than the last bore":"ఓడోమీటర్ చివరి బోర్ కంటే తక్కువ","First reading":"మొదటి రీడింగ్","Same as the last bore (truck did not move)":"చివరి బోర్ లాగే (లారీ కదలలేదు)","or type the reading":"లేదా రీడింగ్ టైప్ చేయండి"});
+var F=[['lORig','oRig'],['lOSup','oSup']];
+function prev(f){try{var p=prevFor(Object.assign(readForm(),{}),f);return p&&num(p[f])>0?Math.round(num(p[f])):null;}catch(e){return null;}}
+function nd(v){return Math.max(6,String(Math.round(v||0)).length);}
+function draw(id,f){var inp=$(id);if(!inp)return;var box=inp.closest('.f');if(!box)return;var w=box.querySelector('.odw');
+  if(!w){w=document.createElement('div');w.className='odw';box.insertBefore(w,inp);var o=document.createElement('div');o.className='cmor';o.textContent=T('or type the reading');box.insertBefore(o,inp);}
+  var p=prev(f),v=inp.value===''?null:Math.round(num(inp.value)),n=nd(Math.max(v||0,p||0)),shown=v!=null?v:(p||0);
+  var h='<div class="odt">'+esc(T('Turn the dials to match the odometer'))+'</div>'+window.BLDIAL.html(id,shown,p||0,n,v==null);
+  h+='<div class="ods">'+(p!=null?esc(T('Last bore'))+' <b>'+fmt(p)+' km</b>':esc(T('First reading')))+'</div>';
+  if(v!=null&&p!=null){var km=v-p;h+='<div class="odk'+(km<0?' bad':'')+'">'+(km<0?'⚠ '+esc(T('Odometer is lower than the last bore')):'<b>'+fmt(km)+' km</b> '+esc(T('since the last bore')))+'</div>';}
+  if(p!=null)h+='<button type="button" class="odsame" data-ods="'+id+'">= '+esc(T('Same as the last bore (truck did not move)'))+'</button>';
+  w.innerHTML=h;}
+function all(){F.forEach(function(x){try{draw(x[0],x[1]);}catch(e){}});}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.odw [data-dk][data-di],.odw [data-ods]');if(!b)return;e.preventDefault();
+  var id=b.getAttribute('data-dk')||b.getAttribute('data-ods'),f=id==='lORig'?'oRig':'oSup',inp=$(id),p=prev(f);if(!inp)return;
+  if(b.hasAttribute('data-ods')){if(p==null)return;inp.value=p;}
+  else{var cur=inp.value===''?(p||0):Math.round(num(inp.value));inp.value=window.BLDIAL.turn(cur,nd(Math.max(cur,p||0)),+b.getAttribute('data-di'),+b.getAttribute('data-dd'));}
+  try{inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));}catch(x){}draw(id,f);});
+F.forEach(function(x){var i=$(x[0]);if(i)i.addEventListener('input',function(){if(!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('.odw')))draw(x[0],x[1]);});});
+var nlO=newLog;newLog=function(){var r=nlO.apply(this,arguments);all();return r;};
+var elO=editLog;editLog=function(){var r=elO.apply(this,arguments);all();return r;};
+document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#ezNext,#ezPrev,[data-ezm],[data-ezgo],#drGo'))setTimeout(all,40);});
+var st=document.createElement('style');st.textContent=
+ '.odw{margin:6px 0}.odt{font-size:17px;font-weight:800;color:#6A1B9A}.odw .bldc{width:52px}.odw .bldd{height:68px;font-size:40px}.odw .bldb{border-color:#6A1B9A;color:#6A1B9A;min-height:42px}'
++'.ods{font-size:17px;font-weight:700;color:#555}.ods b{color:#111}.odk{font-size:20px;font-weight:800;color:#2E7D32}.odk b{font-size:26px}.odk.bad{color:#C62828}'
++'.odsame{margin-top:6px;width:100%;min-height:48px;border:3px solid #2E7D32;border-radius:12px;background:#fff;color:#2E7D32;font-size:16px;font-weight:900}';
+document.head.appendChild(st);
+all();
+})();}catch(e){try{console.log('odometer dials: '+e.message);}catch(x){}}
 
 })();
 
