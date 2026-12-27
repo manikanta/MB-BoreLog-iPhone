@@ -620,12 +620,12 @@ document.addEventListener&&document.addEventListener('DOMContentLoaded',ap);
 (function(){
 'use strict';
 var KEY='mb_borelog_v1',SKEY='mb_bl_settings',QKEY='mb_bl_mailq',EKEY='mb_bl_mailerr',LKEY='mb_bl_lang',SHKEY='mb_bl_shared',BKEY='mb_bl_billbores';
-var APPVER='3.88 · 27-Dec-2026';
+var APPVER='3.89 · 27-Dec-2026';
 var COMPANY='MANIKANTA BOREWELLS PVT LTD';
 var DEF={autoMail:'Yes',mailUrl:'https://script.google.com/macros/s/AKfycbzPbLxHSnNRd4hTyZ98Xjr0BYrgDhpABCywbIvF5fcPChPRHxSz9MOXS4IZVarpleXP/exec',mailKey:'',devCode:''};
 /* Shared lists + extra (flex) fields. Come from the "Settings" tab of the Google Sheet (Sheet -> phone only).
    flexN = "Label | type | options"  (type: text, number, list, yesno, date) */
-var SHDEF={crewRigs:'',crewInfo:'',AdminPin:'',BitLife:'12000',HammerLife:'50000',WarnPct:'90',drillers:'',drivers:'',drillDia:'6.5 inch, 8 inch',casingSizes:'7 inch, 10 inch',bitSizes:'6.5 inch, 8 inch, 9 inch, 10 inch',pipeFt:'20',hammers:'',bits:'',
+var SHDEF={crewRigs:'',crewInfo:'',dieselVendors:'',AdminPin:'',BitLife:'12000',HammerLife:'50000',WarnPct:'90',drillers:'',drivers:'',drillDia:'6.5 inch, 8 inch',casingSizes:'7 inch, 10 inch',bitSizes:'6.5 inch, 8 inch, 9 inch, 10 inch',pipeFt:'20',hammers:'',bits:'',
   flex1:'Water yield (inches) | number',flex2:'Water found at (ft) | number',flex3:'Rock / soil type | list | Red soil, Black soil, Soft rock, Hard rock, Mixed, Boulders',
   flex4:'Collapse at (ft) | number',flex5:'Boulders at (ft) | number',flex6:'',flex7:'',flex8:'',flex9:'',flex10:'',flex11:'',flex12:'',flex13:'',flex14:'',flex15:''};
 var NFLEX=15;
@@ -1196,7 +1196,7 @@ function fillKvG(L){var f=L[0],amt=L.reduce(function(s,x){return s+num(x.amt);},
   .concat(L.map(function(x){return [T(TANKN[x.tank]),fmt(num(x.lit))+' L'+(hasV(x.rate)?' × ₹'+fmt(num(x.rate)):'')+(hasV(x.amt)?' = ₹'+fmt(num(x.amt)):'')+(hasV(x.odo)?' · '+fmt(num(x.odo))+' km':'')+' ('+x.id+')'];}))
   .concat([['Total litres',fmt(L.reduce(function(s,x){return s+num(x.lit);},0))+' L'],['Bill total ₹',amt?fmt(amt):''],['Filled by',f.by],['Note',f.note]]).filter(function(r){return hasV(r[1])||r[0]==='Whose diesel';});}
 function fillKv(f){return fillKvG([f]);}
-$('fSave').addEventListener('click',function(){var e=[],base={date:$('fDate').value,time:$('fTime').value,paid:FPAID,cust:FPAID==='Customer'?$('fCust').value.trim():'',bore:FPAID==='Customer'?normId($('fBore').value):'',bill:'',ven:'',by:$('fBy').value,note:$('fNote').value.trim()};
+$('fSave').addEventListener('click',function(){var e=[],base={date:$('fDate').value,time:$('fTime').value,paid:FPAID,cust:FPAID==='Customer'?$('fCust').value.trim():'',bore:FPAID==='Customer'?normId($('fBore').value):'',bill:FPAID!=='Customer'?String($('fBill').value||'').trim():'',ven:FPAID!=='Customer'?String($('fVen').value||'').trim():'',by:$('fBy').value,note:$('fNote').value.trim()};
   var rows=FROWS.filter(function(r){return r.tank&&num(r.lit)>0;}),seen={};
   if(!base.date)e.push(T('Date is needed'));if(!base.time)e.push(T('Time is needed'));if(!rows.length)e.push(T('Add at least one tank with litres'));if(base.paid==='Customer'&&!base.cust)e.push(T('Pick or type the customer name'));if(base.paid==='Customer'&&base.cust){var fx=custExtra('f');base.cph=fx.cph;base.cvil=fx.cvil;var fo=phoneOwner(fx.cph,base.cust);if(fo)e.push(phoneMsg(fo));if(fx.isNew){if(fx.cph.replace(/\D/g,'').length<10)e.push(T('Enter the contact number (10 digits) for the new customer'));if(!fx.cvil)e.push(T('Enter the village for the new customer'));}}
   rows.forEach(function(r){if(seen[r.tank])e.push(T('This tank is entered twice'));seen[r.tank]=1;});
@@ -3108,6 +3108,32 @@ document.addEventListener('click',function(ev){var t=ev.target&&ev.target.closes
   try{var b=document.querySelector('#bwForm .mbbad');if(b)b.scrollIntoView({block:'center'});}catch(z){}},true);
 window.BLGUARD={check:bad};
 })();}catch(e){try{console.log('meter guard: '+e.message);}catch(x){}}
+
+/* ===== 3.89 (27-Dec-2026): company diesel – optional bunk / vendor and bunk bill no. on the diesel fill.
+   Names come from MB Office → Vendors (vendors that supply Diesel, via the Settings download) and from earlier fills.
+   Saved in the same Vendor / Bill No columns, so MB Office → Vendors can put the fill under that vendor. ===== */
+try{(function(){
+var paid=$('fPaid');if(!paid)return;var fw=paid.closest('.f');if(!fw)return;
+try{Object.assign(TE,{"Bunk / vendor (optional)":"బంక్ / వెండర్ (ఐచ్ఛికం)","Not sure":"తెలియదు","Bunk bill no. (optional)":"బంక్ బిల్ నం. (ఐచ్ఛికం)","Type another bunk":"వేరే బంక్ టైప్ చేయండి"});}catch(e){}
+var st=document.createElement('style');st.textContent='#dvBox{border:2px solid #1565C0;border-radius:12px;padding:10px;margin-block-end:10px}#dvBox .lb{font-weight:800;color:#1565C0;margin-block-end:6px}#dvChips{display:flex;flex-wrap:wrap;gap:6px;margin-block-end:8px}#dvChips button{padding:9px 14px;border:2px solid #1565C0;border-radius:20px;background:#fff;color:#1565C0;font-weight:800;font-size:15px;font-family:inherit}#dvChips button.on{background:#1565C0;color:#fff}#dvBox input{font-size:18px}';document.head.appendChild(st);
+var box=document.createElement('div');box.id='dvBox';box.className='hidden';
+box.innerHTML='<div class="lb">⛽ '+T('Bunk / vendor (optional)')+'</div><div id="dvChips"></div><input id="dvOther" autocomplete="off" placeholder="'+T('Type another bunk')+'" style="margin-block-end:8px"><label style="font-weight:700">'+T('Bunk bill no. (optional)')+'</label><input id="dvBill" autocomplete="off" inputmode="text">';
+fw.parentNode.insertBefore(box,fw.nextSibling);
+function names(){var o=[],add=function(x){x=String(x||'').trim();if(x&&o.map(function(y){return y.toLowerCase();}).indexOf(x.toLowerCase())<0)o.push(x);};
+  try{String((typeof SH!=='undefined'&&SH.dieselVendors)||'').split(',').forEach(add);}catch(e){}
+  try{(db.fills||[]).slice().reverse().forEach(function(f){if(f.paid!=='Customer')add(f.ven);});}catch(e){}return o.slice(0,8);}
+function mode(){var b=paid.querySelector('button.on');return b?b.getAttribute('data-v'):'Company';}
+function draw(){var co=mode()!=='Customer';box.classList.toggle('hidden',!co);if(!co)return;var cur=$('fVen').value.trim(),L=names(),h='';
+  L.forEach(function(n){h+='<button type="button" data-n="'+esc(n)+'" class="'+(n.toLowerCase()===cur.toLowerCase()?'on':'')+'">'+esc(n)+'</button>';});
+  h+='<button type="button" data-n="" class="'+(cur?'':'on')+'">'+T('Not sure')+'</button>';$('dvChips').innerHTML=h;
+  var known=L.some(function(n){return n.toLowerCase()===cur.toLowerCase();});if(document.activeElement!==$('dvOther'))$('dvOther').value=known?'':cur;
+  if(document.activeElement!==$('dvBill'))$('dvBill').value=$('fBill').value;}
+$('dvChips').addEventListener('click',function(ev){var b=ev.target.closest('button[data-n]');if(!b)return;$('fVen').value=b.getAttribute('data-n');$('dvOther').value='';draw();});
+$('dvOther').addEventListener('input',function(){$('fVen').value=this.value.trim();var cur=this.value.trim().toLowerCase();Array.prototype.forEach.call($('dvChips').querySelectorAll('button'),function(b){b.classList.toggle('on',b.getAttribute('data-n').toLowerCase()===cur);});});
+$('dvBill').addEventListener('input',function(){$('fBill').value=this.value.trim();});
+try{new MutationObserver(function(){setTimeout(draw,0);}).observe(paid,{childList:true,subtree:true,attributes:true});}catch(e){}
+draw();
+})();}catch(e){}
 
 })();
 
