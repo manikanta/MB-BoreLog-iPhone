@@ -620,7 +620,7 @@ document.addEventListener&&document.addEventListener('DOMContentLoaded',ap);
 (function(){
 'use strict';
 var KEY='mb_borelog_v1',SKEY='mb_bl_settings',QKEY='mb_bl_mailq',EKEY='mb_bl_mailerr',LKEY='mb_bl_lang',SHKEY='mb_bl_shared',BKEY='mb_bl_billbores';
-var APPVER='4.0 · 28-Dec-2026';
+var APPVER='4.1 · 28-Dec-2026';
 var COMPANY='MANIKANTA BOREWELLS PVT LTD';
 var DEF={autoMail:'Yes',mailUrl:'https://script.google.com/macros/s/AKfycbzPbLxHSnNRd4hTyZ98Xjr0BYrgDhpABCywbIvF5fcPChPRHxSz9MOXS4IZVarpleXP/exec',mailKey:'',devCode:''};
 /* Shared lists + extra (flex) fields. Come from the "Settings" tab of the Google Sheet (Sheet -> phone only).
@@ -4258,6 +4258,236 @@ at();setTimeout(at,800);document.addEventListener('DOMContentLoaded',at);
 function hook(){try{var s0=window.MBSYNC;if(typeof s0==='function'&&!s0.__vil53){window.MBSYNC=function(){try{if(window.MBVIL)window.MBVIL.pull(true);}catch(e){}return s0.apply(this,arguments);};window.MBSYNC.__vil53=1;}}catch(e){}}
 setTimeout(hook,2500);setTimeout(hook,7000);
 })();}catch(e){}
+
+/* ===== 4.1 (28-Dec-2026): WORK ORDERS on the rig phone. The office sends a work order to this rig (name, phone, village, bores, planned
+   date, priority, note – never rates). It pops up once when it arrives, sits under the "📋 Work orders" tab (Overdue, Today, dates),
+   and can be accepted, called, rescheduled with a reason, started (the easy bore entry opens with the customer filled in and the work
+   order attached), and closed. After a bore of a work order is saved: try another bore next to it (a retry – it does not count toward
+   a fixed number), next bore, stop for today, or work order done. News goes to the office through the same upload queue as bores.
+   Bores without a work order work exactly as before. Inside try. ===== */
+try{(function(){
+var CK='mb_bl_wo',SK='mb_bl_wo_seen',LK='mb_bl_wo_loc',UK='mb_bl_wocur';
+try{Object.assign(TE,{"Work orders":"వర్క్ ఆర్డర్లు","Work order":"వర్క్ ఆర్డర్","New work order":"కొత్త వర్క్ ఆర్డర్","Work order updated":"వర్క్ ఆర్డర్ మారింది","Planned":"ప్లాన్","Bores":"బోర్లు","Open":"ఓపెన్","URGENT":"అత్యవసరం","Note":"గమనిక","Call":"కాల్","Accept":"ఒప్పుకో",
+ "Later":"తర్వాత","Can't do – reschedule":"చేయలేను – తేదీ మార్చు","New":"కొత్తది","Accepted":"ఒప్పుకున్నారు","Continue":"కొనసాగించు","Done":"పూర్తి","Overdue":"గడువు దాటింది","Today":"ఈరోజు","Tomorrow":"రేపు","No date":"తేదీ లేదు","Done recently":"ఇటీవల పూర్తయినవి",
+ "(no village)":"(గ్రామం లేదు)","{a} of {b} done":"{b}లో {a} పూర్తి","Open – {n} done":"ఓపెన్ – {n} పూర్తి","{n} bores":"{n} బోర్లు","1 bore":"1 బోర్","Start bore":"బోర్ మొదలుపెట్టు","Reschedule":"తేదీ మార్చు","Work order done":"వర్క్ ఆర్డర్ పూర్తి",
+ "New date":"కొత్త తేదీ","Pick date":"తేదీ ఎంచుకో","Reason":"కారణం","Rig breakdown":"రిగ్ రిపేర్","Rain":"వర్షం","Customer not ready":"కస్టమర్ సిద్ధంగా లేరు","Other job running":"వేరే పని జరుగుతోంది","No diesel":"డీజిల్ లేదు","Other":"ఇతర","Type the reason":"కారణం టైప్ చేయండి",
+ "Move to {d}":"{d}కి మార్చు","Office sees: \"{r} moved to {d} – {why}\"":"ఆఫీసుకు కనిపిస్తుంది: \"{r} {d}కి మార్చింది – {why}\"","Choose the new date":"కొత్త తేదీ ఎంచుకోండి","Choose the reason":"కారణం ఎంచుకోండి","Bore finished":"బోర్ పూర్తి","What next?":"తర్వాత ఏమిటి?",
+ "Try another bore next to it":"దాని పక్కనే మరో బోర్","new bore on the same work order, marked \"retry of {b}\"":"అదే వర్క్ ఆర్డర్‌లో కొత్త బోర్, \"{b}కి బదులు\" అని గుర్తు","Next bore on work order":"వర్క్ ఆర్డర్‌లో తర్వాతి బోర్","a planned bore (if the work order has more)":"ప్లాన్ చేసిన బోర్ (ఇంకా ఉంటే)",
+ "Stop for today":"ఈరోజుకు ఆపు","work order stays open – reschedule":"వర్క్ ఆర్డర్ తెరిచే ఉంటుంది – తేదీ మార్చండి","close it – office is told":"మూసివేయి – ఆఫీసుకు తెలుస్తుంది","A retry does not count toward a fixed number of bores.":"మళ్లీ వేసిన బోర్ నిర్ణీత సంఖ్యలో లెక్కకు రాదు.",
+ "This bore stays on record (failed casing etc.)":"ఈ బోర్ రికార్డులో ఉంటుంది (ఫెయిల్ కేసింగ్ మొదలైనవి)","FAIL at {ft} ft":"{ft} అడుగుల వద్ద ఫెయిల్","PASS at {ft} ft":"{ft} అడుగుల వద్ద పాస్","Finish the bore in progress first":"ముందుగా జరుగుతున్న బోర్ పూర్తి చేయండి",
+ "Accepted – the office is told":"ఒప్పుకున్నారు – ఆఫీసుకు తెలుస్తుంది","Moved to {d} – the office is told":"{d}కి మార్చారు – ఆఫీసుకు తెలుస్తుంది","Work order done – the office is told":"వర్క్ ఆర్డర్ పూర్తి – ఆఫీసుకు తెలుస్తుంది","Stopped for today":"ఈరోజుకు ఆపారు",
+ "No work orders for this rig":"ఈ రిగ్‌కు వర్క్ ఆర్డర్లు లేవు","{n} open":"{n} తెరిచి ఉన్నవి","Bores on this work order":"ఈ వర్క్ ఆర్డర్ బోర్లు","retry of":"మళ్లీ ప్రయత్నం –","Close this work order as done?":"ఈ వర్క్ ఆర్డర్ పూర్తిగా మూసివేయాలా?","tap to open":"తెరవడానికి నొక్కండి",
+ "FAIL":"ఫెయిల్","PASS":"పాస్","Sun":"ఆది","Mon":"సోమ","Tue":"మంగళ","Wed":"బుధ","Thu":"గురు","Fri":"శుక్ర","Sat":"శని","Close":"మూసివేయి","Work order {id}":"వర్క్ ఆర్డర్ {id}"});}catch(e){}
+try{Object.assign(TAMIL,{"Work orders":"பணி ஆணைகள்","Work order":"பணி ஆணை","New work order":"புதிய பணி ஆணை","Work order updated":"பணி ஆணை மாற்றப்பட்டது","Planned":"திட்டம்","Bores":"போர்கள்","Open":"ஓப்பன்","URGENT":"அவசரம்","Note":"குறிப்பு","Call":"அழை","Accept":"ஏற்றுக்கொள்",
+ "Later":"பிறகு","Can't do – reschedule":"முடியாது – தேதி மாற்று","New":"புதியது","Accepted":"ஏற்கப்பட்டது","Continue":"தொடர்","Done":"முடிந்தது","Overdue":"தாமதம்","Today":"இன்று","Tomorrow":"நாளை","No date":"தேதி இல்லை","Done recently":"சமீபத்தில் முடிந்தவை",
+ "(no village)":"(கிராமம் இல்லை)","{a} of {b} done":"{b}இல் {a} முடிந்தது","Open – {n} done":"ஓப்பன் – {n} முடிந்தது","{n} bores":"{n} போர்கள்","1 bore":"1 போர்","Start bore":"போர் தொடங்கு","Reschedule":"தேதி மாற்று","Work order done":"பணி ஆணை முடிந்தது",
+ "New date":"புதிய தேதி","Pick date":"தேதி தேர்வு","Reason":"காரணம்","Rig breakdown":"ரிக் பழுது","Rain":"மழை","Customer not ready":"வாடிக்கையாளர் தயாராக இல்லை","Other job running":"வேறு வேலை நடக்கிறது","No diesel":"டீசல் இல்லை","Other":"மற்றவை","Type the reason":"காரணத்தை தட்டச்சு செய்யவும்",
+ "Move to {d}":"{d}க்கு மாற்று","Office sees: \"{r} moved to {d} – {why}\"":"அலுவலகம் பார்க்கும்: \"{r} {d}க்கு மாற்றியது – {why}\"","Choose the new date":"புதிய தேதியைத் தேர்வு செய்யவும்","Choose the reason":"காரணத்தைத் தேர்வு செய்யவும்","Bore finished":"போர் முடிந்தது","What next?":"அடுத்து என்ன?",
+ "Try another bore next to it":"அதன் அருகில் இன்னொரு போர்","new bore on the same work order, marked \"retry of {b}\"":"அதே பணி ஆணையில் புதிய போர், \"{b} மறு முயற்சி\" என குறிக்கப்படும்","Next bore on work order":"பணி ஆணையின் அடுத்த போர்","a planned bore (if the work order has more)":"திட்டமிட்ட போர் (இன்னும் இருந்தால்)",
+ "Stop for today":"இன்றைக்கு நிறுத்து","work order stays open – reschedule":"பணி ஆணை திறந்தே இருக்கும் – தேதி மாற்றவும்","close it – office is told":"மூடு – அலுவலகத்திற்கு தெரிவிக்கப்படும்","A retry does not count toward a fixed number of bores.":"மறு முயற்சி போர் நிர்ணய எண்ணிக்கையில் சேராது.",
+ "This bore stays on record (failed casing etc.)":"இந்த போர் பதிவில் இருக்கும் (ஃபெயில் கேசிங் முதலியன)","FAIL at {ft} ft":"{ft} அடியில் ஃபெயில்","PASS at {ft} ft":"{ft} அடியில் பாஸ்","Finish the bore in progress first":"முதலில் நடக்கும் போரை முடிக்கவும்",
+ "Accepted – the office is told":"ஏற்கப்பட்டது – அலுவலகத்திற்கு தெரிவிக்கப்படும்","Moved to {d} – the office is told":"{d}க்கு மாற்றப்பட்டது – அலுவலகத்திற்கு தெரிவிக்கப்படும்","Work order done – the office is told":"பணி ஆணை முடிந்தது – அலுவலகத்திற்கு தெரிவிக்கப்படும்","Stopped for today":"இன்றைக்கு நிறுத்தப்பட்டது",
+ "No work orders for this rig":"இந்த ரிக்குக்கு பணி ஆணைகள் இல்லை","{n} open":"{n} திறந்தவை","Bores on this work order":"இந்த பணி ஆணையின் போர்கள்","retry of":"மறு முயற்சி –","Close this work order as done?":"இந்த பணி ஆணையை முடிந்ததாக மூடவா?","tap to open":"திறக்க அழுத்தவும்",
+ "FAIL":"ஃபெயில்","PASS":"பாஸ்","Sun":"ஞா","Mon":"திங்","Tue":"செவ்","Wed":"புத","Thu":"வியா","Fri":"வெள்","Sat":"சனி","Close":"மூடு","Work order {id}":"பணி ஆணை {id}"});}catch(e){}
+function F(k,o){var s=T(k);Object.keys(o||{}).forEach(function(x){s=s.split('{'+x+'}').join(o[x]==null?'':o[x]);});return s;}
+function gj(k,d){try{var v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v;}catch(e){return d;}}
+function sj(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+function addDays(ymd,n){var p=String(ymd).split('-');return istYmd(new Date(+p[0],+p[1]-1,+p[2]+n));}
+function dlab(ymd){var p=String(ymd||'').split('-');if(p.length!==3)return '';var d=new Date(+p[0],+p[1]-1,+p[2]);return T(DOW[d.getDay()])+' '+p[2]+'-'+MON[+p[1]-1];}
+function myRig(){try{return (window.BLRIG&&(window.BLRIG.mine()||window.BLRIG.cur()))||'Rig 1';}catch(e){return 'Rig 1';}}
+function sid(id){var m=/^WO-(\d{2}[A-Za-z]{3})\d{4}-(\d+)$/.exec(String(id||''));return m?'WO-'+m[1]+'-'+m[2]:String(id||'');}
+function bsid(id){var m=/-(R\d+-\d+|[A-Z]{0,2}\d+)$/.exec(String(id||''));return m?m[1]:String(id||'');}
+function p10(s){return String(s||'').replace(/\D/g,'').slice(-10);}
+function tel(ph){return 'tel:'+String(ph||'').replace(/[^\d+]/g,'');}
+function fireIn(el){try{el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}
+/* ---------- data: the office's copy (cache) + what this phone did and has not uploaded yet ---------- */
+function cache(){return gj(CK,[])||[];}
+function loc(){return gj(LK,{})||{};}
+function pendFor(id){try{return getQ().some(function(q){return q.kind==='woact'&&q.id===id;});}catch(e){return false;}}
+function eff(w){var o=Object.assign({},w),l=loc()[w.id];if(l){if(l.acc&&o.status==='Sent')o.status='Accepted';if(l.date!=null)o.date=l.date;if(l.start&&o.status!=='Done')o.status='In progress';if(l.done)o.status='Done';}return o;}
+/* only open work orders live on the rig phone: Done, Cancelled or taken back (Draft) ones are dropped from this phone's copy (never from the Google Sheet) */
+function isOpenS(s){return s==='Sent'||s==='Accepted'||s==='In progress';}
+function drop(id){sj(CK,cache().filter(function(w){return w.id!==id;}));}
+function all(){return cache().map(eff).filter(function(w){return isOpenS(w.status);});}
+function byId(id){var w=null;all().forEach(function(x){if(x.id===id)w=x;});return w;}
+function logsOf(id){return (db.logs||[]).filter(function(l){return l.wo===id;}).sort(function(a,b){return String(a.id)<String(b.id)?-1:1;});}
+function isOpen(w){return w.status==='Sent'||w.status==='Accepted'||w.status==='In progress';}
+function chip(w){if(w.status==='In progress'||logsOf(w.id).length)return ['Continue','#EF6C00'];if(w.status==='Accepted')return ['Accepted','#43A047'];return ['New','#E64A19'];}
+function boresTxt(w){var L=logsOf(w.id),open=String(w.bores)==='Open'||!w.bores;
+  if(!L.length)return open?T('Open'):(+w.bores===1?T('1 bore'):F('{n} bores',{n:w.bores}));
+  return open?F('Open – {n} done',{n:L.length}):F('{a} of {b} done',{a:L.filter(function(l){return !l.retryOf;}).length,b:w.bores});}
+function gkey(w,t){if(!isOpen(w))return 'z';if(!w.date)return 'y';if(w.date<t)return 'a';if(w.date===t)return 'b';if(w.date===addDays(t,1))return 'c';return 'd'+w.date;}
+function sorted(){var t=today();return all().map(function(w){return {w:w,k:gkey(w,t)};}).sort(function(a,b){if(a.k!==b.k)return a.k<b.k?-1:1;return ((b.w.pri==='Urgent')-(a.w.pri==='Urgent'))||String(a.w.date||'').localeCompare(String(b.w.date||''))||String(a.w.id).localeCompare(String(b.w.id));});}
+function glab(k){var t=today();if(k==='a')return T('Overdue');if(k==='b')return T('Today')+' – '+dlab(t);if(k==='c')return T('Tomorrow')+' – '+dlab(addDays(t,1));if(k==='y')return T('No date');return dlab(k.slice(1));}
+function badge(){var t=today();return all().filter(function(w){return isOpen(w)&&(w.status==='Sent'||(w.date&&w.date<=t));}).length;}
+/* ---------- news to the office: the same upload queue as bores (no email) ---------- */
+function tell(id,act,x){var a=Object.assign({id:id,act:act,rig:myRig(),at:istIso()},x||{});
+  try{queue({kind:'woact',id:id,subject:'Work order '+id+' – '+act+' – '+a.rig,body:JSON.stringify(a)});}catch(e){}
+  var L=loc(),o=L[id]||{};if(act==='accept')o.acc=1;if(act==='resched')o.date=a.date;if(act==='start')o.start=1;if(act==='done')o.done=1;L[id]=o;sj(LK,L);if(act==='done')drop(id);}
+/* ---------- download (this rig's work orders only) ---------- */
+var PULLING=false;
+async function pull(){if(PULLING||!S.mailUrl||!S.mailKey||navigator.onLine===false)return false;PULLING=true;
+  try{var j=await post({key:S.mailKey||'',type:'borelogwo',rig:myRig()});if(!j||!j.ok||!Array.isArray(j.wos))return false;
+    sj(CK,j.wos.filter(function(w){return w&&isOpenS(w.status);}));var L=loc();Object.keys(L).forEach(function(k){if(!pendFor(k))delete L[k];});sj(LK,L);draw();popNext();return true;}
+  catch(e){return false;}finally{PULLING=false;}}
+/* ---------- screens ---------- */
+var css=document.createElement('style');css.id='wo41css';css.textContent=
+'#woTile{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 10px;padding:12px 14px;border:0;border-radius:14px;background:linear-gradient(180deg,#FF8A65,#E64A19);color:#fff;font-family:inherit;text-align:start;box-shadow:0 3px 8px rgba(0,0,0,.18)}'
++'#woTile b{font-size:18px;flex:1}#woTile small{display:block;font-size:12px;font-weight:600;opacity:.9}#woTile i{font-style:normal;font-size:26px}'
++'.wobd{display:inline-block;min-width:24px;height:24px;line-height:24px;border-radius:12px;background:#D50000;color:#fff;font-size:13px;font-weight:900;text-align:center;padding:0 6px;margin-inline-start:4px}#woTile .wobd{background:#fff;color:#D50000;font-size:15px;min-width:30px;height:30px;line-height:30px;border-radius:15px}'
++'.wog{font-size:14px;font-weight:900;margin:12px 2px 6px;padding-bottom:3px;border-bottom:2px solid currentColor}.wog.a{color:#C62828}.wog.b{color:#2E7D32}.wog.c{color:#1565C0}.wog.d{color:#283593}.wog.y,.wog.z{color:#607D8B}'
++'.wor{position:relative;display:block;width:100%;text-align:start;background:var(--card,#fff);color:var(--tx,#111);border:1px solid var(--bd,#ddd);border-inline-start:7px solid #FF7043;border-radius:12px;padding:10px 12px;margin-bottom:8px;font-family:inherit;box-shadow:0 2px 6px rgba(0,0,0,.06);min-height:96px}'
++'.wor.a{border-inline-start-color:#E53935;background:#FFF6F5}.wor.z{opacity:.75;border-inline-start-color:#90A4AE}'
++'.wor b.n{display:block;font-size:18px;padding-inline-end:100px}.wor .ph{display:block;color:#1565C0;font-weight:900;font-size:17px;letter-spacing:.5px}.wor small{display:block;color:var(--mu,#666);font-size:13px}'
++'.wost{position:absolute;top:8px;inset-inline-end:8px;border-radius:12px;padding:3px 12px;color:#fff;font-size:12px;font-weight:900}.woug{position:absolute;top:34px;inset-inline-end:8px;border-radius:12px;padding:2px 10px;color:#fff;background:#E53935;font-size:11px;font-weight:900}'
++'.wocall{position:absolute;bottom:10px;inset-inline-end:10px;border:0;border-radius:12px;padding:10px 14px;color:#fff;font-weight:900;font-size:15px;background:linear-gradient(180deg,#42A5F5,#1565C0);font-family:inherit}'
++'.wocd{background:var(--card,#fff);border:1px solid var(--bd,#ddd);border-radius:14px;overflow:hidden;margin-bottom:10px}.wocd>.zkt{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(180deg,#FF8A65,#E64A19);color:#fff;padding:8px 13px;font-size:17px;font-weight:900}'
++'.wocd .in{padding:10px 13px}.wocd .nm{font-size:22px;font-weight:900}.wocd .ph{font-size:21px;font-weight:900;color:#1565C0;letter-spacing:.5px;text-decoration:none;display:block;margin:2px 0}'
++'.wobig{display:block;width:100%;border:0;border-radius:14px;padding:16px;margin:0 0 10px;font-size:19px;font-weight:900;color:#fff;font-family:inherit;box-shadow:0 3px 8px rgba(0,0,0,.18);text-align:start}'
++'.wobig small{display:block;font-size:12px;font-weight:600;opacity:.92;margin-top:3px}.wobig.g{background:linear-gradient(180deg,#66BB6A,#2E7D32)}.wobig.b{background:linear-gradient(180deg,#42A5F5,#1565C0)}.wobig.p{background:linear-gradient(180deg,#9575CD,#5E35B1)}.wobig.y{background:linear-gradient(180deg,#90A4AE,#546E7A)}.wobig.o{background:linear-gradient(180deg,#FFA726,#EF6C00)}'
++'.wobig.po{background:var(--card,#fff);color:#5E35B1;border:3px solid #5E35B1;text-align:center;box-shadow:none}'
++'#woOv{position:fixed;inset:0;z-index:9500;background:rgba(40,50,60,.55);display:flex;align-items:center;justify-content:center;padding:16px}#woOv.sheet{align-items:flex-end;padding:0}'
++'#woOv .box{background:var(--card,#fff);color:var(--tx,#111);width:100%;max-width:520px;border-radius:16px;overflow:hidden;max-height:92vh;overflow-y:auto;box-shadow:0 10px 30px rgba(0,0,0,.35)}#woOv.sheet .box{border-radius:18px 18px 0 0;padding-bottom:env(safe-area-inset-bottom)}'
++'#woOv .hd{background:linear-gradient(180deg,#FF7043,#E64A19);color:#fff;font-size:19px;font-weight:900;padding:12px 16px}#woOv .in{padding:14px 16px}'
++'#woOv .nm{font-size:24px;font-weight:900}#woOv .ph{display:block;font-size:22px;font-weight:900;color:#1565C0;text-decoration:none;margin:4px 0}#woOv .pl{color:#2E7D32;font-weight:900;margin-top:8px}#woOv .bo{color:#C62828;font-weight:900;margin-top:4px}'
++'#woOv .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}#woOv .two button{border:0;border-radius:14px;padding:15px;color:#fff;font-size:18px;font-weight:900;font-family:inherit}'
++'#woOv .lk{display:flex;justify-content:center;gap:16px;margin-top:12px}#woOv .lk button{border:0;background:none;color:#5E35B1;font-weight:900;font-size:15px;text-decoration:underline;font-family:inherit}'
++'.woch{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}.woch button{border:2px solid #5E35B1;background:var(--card,#fff);color:#4527A0;border-radius:12px;padding:10px 14px;font-weight:900;font-size:15px;font-family:inherit}.woch button.on{background:#4527A0;color:#fff}'
++'#woOv label.wl{display:block;font-weight:900;margin-top:6px}#woOv input{width:100%;padding:12px;font-size:17px;border:2px solid #B39DDB;border-radius:10px;background:var(--card,#fff);color:var(--tx,#111);font-family:inherit;margin-bottom:8px}'
++'.wofl{background:#FFEBEE;border:1px solid #EF9A9A;border-radius:14px;padding:12px 14px;margin-bottom:10px}.wofl b{display:block;font-size:24px;color:#C62828}.wofl.ok{background:#E8F5E9;border-color:#A5D6A7}.wofl.ok b{color:#2E7D32}.wofl small{display:block;color:#555}'
++'.wobl{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px dashed var(--bd,#ddd);font-size:14px}.wobl:last-child{border-bottom:0}.wobl .f{color:#C62828;font-weight:900}.wobl .p{color:#2E7D32;font-weight:900}';
+document.head.appendChild(css);
+/* tab + tile + view */
+var TAB=document.createElement('button');TAB.type='button';TAB.setAttribute('data-tab','wo');TAB.id='woTab';
+var tr=$('tabrow');if(tr)tr.insertBefore(TAB,tr.firstChild.nextSibling?tr.children[1]:null);
+var TILE=document.createElement('button');TILE.type='button';TILE.id='woTile';var BL=$('bwList');if(BL){var dc=$('drCard');BL.insertBefore(TILE,dc&&dc.parentNode===BL?dc.nextSibling:BL.firstChild);}
+var V=document.createElement('div');V.id='view-wo';V.className='hidden';var VE=$('view-entry');VE.parentNode.insertBefore(V,VE.nextSibling);
+var OPEN=null;   /* work order open on the view (null = list) */
+var go0=go;go=function(v){if(v==='wo'){go0('entry');$('view-entry').classList.add('hidden');V.classList.remove('hidden');VIEW='wo';
+    document.querySelectorAll('#tabrow button').forEach(function(b){b.classList.toggle('on',b===TAB);});draw();return;}
+  V.classList.add('hidden');OPEN=null;return go0.apply(this,arguments);};
+function draw(){var n=badge();TAB.innerHTML='📋 <span>'+esc(T('Work orders'))+'</span>'+(n?'<span class="wobd">'+n+'</span>':'');
+  var op=all().filter(isOpen).length;TILE.style.display=cache().length?'':'none';
+  TILE.innerHTML='<i>📋</i><b>'+esc(T('Work orders'))+'<small>'+esc(F('{n} open',{n:op}))+' · '+esc(T('tap to open'))+'</small></b>'+(n?'<span class="wobd">'+n+'</span>':'');
+  if(V.classList.contains('hidden'))return;if(OPEN&&byId(OPEN))drawOne(byId(OPEN));else{OPEN=null;drawList();}}
+function drawList(){var h='<div class="bwhead"><div><h2>📋 '+esc(T('Work orders'))+'</h2><small>'+esc(myRig())+' · '+esc(F('{n} open',{n:all().filter(isOpen).length}))+'</small></div></div>',last=null,S0=sorted();
+  if(!S0.length)h+='<div class="empty">'+esc(T('No work orders for this rig'))+'</div>';
+  S0.forEach(function(x){var w=x.w,g=x.k.charAt(0),c=chip(w);if(x.k!==last){last=x.k;h+='<div class="wog '+g+'">'+esc(glab(x.k))+'</div>';}
+    h+='<div class="wor '+(g==='a'?'a':g==='z'?'z':'')+'" data-wo="'+esc(w.id)+'"><b class="n">'+esc(w.name||'—')+'</b><span class="ph">'+esc(w.phone||'')+'</span><small>'+esc(w.vil||T('(no village)'))+'</small><small>'+esc(boresTxt(w))+'</small>'
+     +'<span class="wost" style="background:'+c[1]+'">'+esc(T(c[0]))+'</span>'+(w.pri==='Urgent'&&isOpen(w)?'<span class="woug">'+esc(T('URGENT'))+'</span>':'')
+     +(w.phone?'<button type="button" class="wocall" data-call="'+esc(w.phone)+'">📞 '+esc(T('Call'))+'</button>':'')+'</div>';});
+  V.innerHTML=h;}
+function drawOne(w){var L=logsOf(w.id),c=chip(w),lastF=L.length&&/^f/i.test(L[L.length-1].res||'');
+  var h='<button class="btn alt wide" type="button" data-wb="list" style="margin-block-end:8px">← '+esc(T('Work orders'))+'</button>'
+   +'<div class="wocd"><div class="zkt"><span>'+esc(sid(w.id))+'</span><span>'+esc(T(c[0]))+'</span></div><div class="in"><div class="nm">'+esc(w.name||'—')+'</div>'
+   +(w.phone?'<a class="ph" href="'+esc(tel(w.phone))+'" data-call="'+esc(w.phone)+'">📞 '+esc(w.phone)+'</a>':'')+'<div>'+esc(w.vil||T('(no village)'))+'</div>'
+   +'<div style="color:#2E7D32;font-weight:900;margin-top:6px">'+esc(T('Planned'))+': '+esc(w.date?(w.date===today()?T('Today')+', ':'')+dlab(w.date):T('No date'))+'</div>'
+   +'<div style="color:#C62828;font-weight:900">'+esc(T('Bores'))+': '+esc(boresTxt(w))+(lastF?' ('+T('FAIL')+')':'')+(w.pri==='Urgent'?' · '+T('URGENT'):'')+'</div>'
+   +(w.note?'<div style="margin-top:4px">'+esc(T('Note'))+': '+esc(w.note)+'</div>':'')+'</div></div>';
+  if(isOpen(w)){if(w.status==='Sent')h+='<button type="button" class="wobig b" data-wa="acc">✓ '+esc(T('Accept'))+'</button>';
+    h+='<button type="button" class="wobig g" data-wa="start">▶ '+esc(T('Start bore'))+'</button><button type="button" class="wobig po" data-wa="res">📅 '+esc(T('Reschedule'))+'</button>'
+     +'<button type="button" class="wobig y" data-wa="done">✔ '+esc(T('Work order done'))+'</button>';}
+  if(L.length)h+='<div class="wocd"><div class="zkt" style="background:linear-gradient(180deg,#26A69A,#00695C)"><span>'+esc(T('Bores on this work order'))+'</span></div><div class="in">'+L.map(function(l){var f=/^f/i.test(l.res||'');
+    return '<div class="wobl"><span><b>'+esc(l.id)+'</b>'+(l.retryOf?'<br><small>'+esc(T('retry of'))+' '+esc(bsid(l.retryOf))+'</small>':'')+'</span><span class="'+(f?'f':'p')+'">'+esc(T(f?'FAIL':'PASS'))+' '+esc(l.depth||'')+' ft</span></div>';}).join('')+'</div></div>';
+  V.innerHTML=h;}
+function openOne(id){OPEN=id;go('wo');window.scrollTo(0,0);}
+/* ---------- pop-up when a new / changed work order arrives (each once) ---------- */
+var OV=null;
+function overlay(html,sheet){closeOv();OV=document.createElement('div');OV.id='woOv';if(sheet)OV.className='sheet';OV.innerHTML='<div class="box">'+html+'</div>';document.body.appendChild(OV);
+  OV.addEventListener('click',function(e){if(e.target===OV&&sheet)closeOv();});return OV;}
+function closeOv(){if(OV){try{OV.remove();}catch(e){}OV=null;}}
+function formOpen(){var f=$('bwForm');return f&&!f.classList.contains('hidden');}
+function popNext(){if(OV||formOpen())return;var seen=gj(SK,{})||{},w=null;
+  all().forEach(function(x){if(w||!isOpen(x))return;var r=+x.rev||0;if(seen[x.id]==null||seen[x.id]<r)w=x;});if(!w)return;
+  var upd=seen[w.id]!=null;seen[w.id]=+w.rev||0;sj(SK,seen);
+  overlay('<div class="hd">'+esc(T(upd?'Work order updated':'New work order'))+'</div><div class="in"><div class="nm">'+esc(w.name||'—')+'</div>'+(w.phone?'<a class="ph" href="'+esc(tel(w.phone))+'" data-call="'+esc(w.phone)+'">'+esc(w.phone)+'</a>':'')
+   +'<div>'+esc(w.vil||'')+'</div><div class="pl">'+esc(T('Planned'))+': '+esc(w.date?(w.date===today()?T('Today')+', ':w.date===addDays(today(),1)?T('Tomorrow')+', ':'')+dlab(w.date):T('No date'))+'</div>'
+   +'<div class="bo">'+esc(T('Bores'))+': '+esc(String(w.bores)==='Open'?T('Open'):w.bores)+(w.pri==='Urgent'?'  –  '+esc(T('URGENT')):'')+'</div>'+(w.note?'<div style="margin-top:6px">'+esc(T('Note'))+': '+esc(w.note)+'</div>':'')
+   +'<div class="two">'+(w.phone?'<button type="button" style="background:linear-gradient(180deg,#42A5F5,#1565C0)" data-call="'+esc(w.phone)+'">📞 '+esc(T('Call'))+'</button>':'<span></span>')
+   +(w.status==='Sent'?'<button type="button" style="background:linear-gradient(180deg,#66BB6A,#2E7D32)" data-pa="acc">✓ '+esc(T('Accept'))+'</button>':'<button type="button" style="background:linear-gradient(180deg,#66BB6A,#2E7D32)" data-pa="ok">'+esc(T('Close'))+'</button>')+'</div>'
+   +'<div class="lk"><button type="button" data-pa="later">'+esc(T('Later'))+'</button><button type="button" data-pa="res">'+esc(T("Can't do – reschedule"))+'</button></div></div>');
+  OV.setAttribute('data-id',w.id);
+  OV.addEventListener('click',function(e){var b=e.target.closest('[data-pa]');if(!b)return;var a=b.getAttribute('data-pa'),id=OV.getAttribute('data-id');closeOv();
+    if(a==='acc'){accept(id);setTimeout(popNext,300);}else if(a==='res'){openOne(id);resched(id);}else setTimeout(popNext,300);});}
+function accept(id){tell(id,'accept');toast(T('Accepted – the office is told'));draw();}
+/* ---------- reschedule (bottom sheet) ---------- */
+var RS=null;
+function resched(id){var w=byId(id);if(!w)return;var t=today(),D=[addDays(t,1),addDays(t,2),addDays(t,3)];RS={id:id,date:'',reason:'',other:''};
+  var R=['Rig breakdown','Rain','Customer not ready','Other job running','No diesel','Other'];
+  overlay('<div class="hd" style="background:linear-gradient(180deg,#9575CD,#5E35B1)">📅 '+esc(T('Reschedule'))+' · '+esc(w.name||'')+'</div><div class="in">'
+   +'<label class="wl">'+esc(T('New date'))+'</label><div class="woch" id="woRsD">'+D.map(function(d,i){return '<button type="button" data-d="'+d+'">'+esc(i===0?T('Tomorrow'):dlab(d))+'</button>';}).join('')+'<button type="button" data-d="pick">'+esc(T('Pick date'))+'</button></div>'
+   +'<input type="date" id="woRsP" class="hidden" min="'+t+'">'
+   +'<label class="wl">'+esc(T('Reason'))+'</label><div class="woch" id="woRsR">'+R.map(function(r){return '<button type="button" data-r="'+r+'">'+esc(T(r))+'</button>';}).join('')+'</div>'
+   +'<input id="woRsO" class="hidden" autocomplete="off" placeholder="'+esc(T('Type the reason'))+'">'
+   +'<div class="hint" id="woRsH"></div><button type="button" class="wobig p" id="woRsGo" style="text-align:center">'+esc(T('Choose the new date'))+'</button></div>',true);
+  function up(){OV.querySelectorAll('#woRsD [data-d]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-d')===RS.date||(b.getAttribute('data-d')==='pick'&&RS.pick));});
+    OV.querySelectorAll('#woRsR [data-r]').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-r')===RS.reason);});
+    $('woRsO').classList.toggle('hidden',RS.reason!=='Other');$('woRsP').classList.toggle('hidden',!RS.pick);
+    var why=RS.reason==='Other'?(RS.other||T('Other')):T(RS.reason);
+    $('woRsGo').textContent=!RS.date?T('Choose the new date'):!RS.reason?T('Choose the reason'):F('Move to {d}',{d:dlab(RS.date)});
+    $('woRsH').textContent=RS.date&&RS.reason?F('Office sees: "{r} moved to {d} – {why}"',{r:myRig(),d:dlab(RS.date),why:why}):'';}
+  OV.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-d')){var d=b.getAttribute('data-d');if(d==='pick'){RS.pick=1;RS.date=$('woRsP').value||'';}else{RS.pick=0;RS.date=d;}up();}
+    else if(b.hasAttribute('data-r')){RS.reason=b.getAttribute('data-r');up();if(RS.reason==='Other')setTimeout(function(){var x=$('woRsO');if(x)x.focus();},50);}
+    else if(b.id==='woRsGo'){if(!RS.date||!RS.reason||(RS.reason==='Other'&&!RS.other.trim())){up();if(RS.reason==='Other'&&!RS.other.trim())$('woRsO').focus();return;}
+      var why=RS.reason==='Other'?RS.other.trim():RS.reason;tell(RS.id,'resched',{date:RS.date,reason:why});closeOv();toast(F('Moved to {d} – the office is told',{d:dlab(RS.date)}));draw();}});
+  $('woRsP').addEventListener('change',function(){RS.date=this.value;up();});$('woRsO').addEventListener('input',function(){RS.other=this.value;up();});up();}
+/* ---------- start a bore on the work order: easy entry with the customer filled in and the work order attached ---------- */
+var CUR=gj(UK,null),PENDING=null;
+function setCur(c){CUR=c&&c.wo?c:null;sj(UK,CUR);}
+function startBore(id,retryOf){var w=byId(id);if(!w)return false;
+  try{if(window.BLDRAFT&&window.BLDRAFT.get()){toast(T('Finish the bore in progress first'));go('entry');return false;}}catch(e){}
+  closeOv();PENDING={wo:w.id,retryOf:retryOf||''};go('entry');$('bwNew').click();
+  if(!CUR||CUR.wo!==w.id){PENDING=null;return false;}
+  ['lCust','lPhone','lVil'].forEach(function(k,i){var el=$(k);if(el){el.value=[w.name,w.phone,w.vil][i]||'';fireIn(el);}});
+  tell(w.id,'start',{bore:$('lBore').value,retryOf:retryOf||''});draw();return true;}
+var nlW=newLog;newLog=function(){var x=nlW.apply(this,arguments);setCur(PENDING);PENDING=null;return x;};
+var elW=editLog;editLog=function(id){var x=elW.apply(this,arguments);try{var l=logById(id);setCur(l&&l.wo?{wo:l.wo,retryOf:l.retryOf||''}:null);}catch(e){}return x;};
+var rfW=readForm;readForm=function(){var l=rfW.apply(this,arguments);try{if(l){l.wo=CUR&&CUR.wo||'';l.retryOf=CUR&&CUR.wo&&CUR.retryOf||'';}}catch(e){}return l;};
+/* Sheet columns at the END: Work Order, Retry Of */
+var lrW=logRows;logRows=function(L){var R=lrW.apply(this,arguments);try{R[0]=R[0].concat(['Work Order','Retry Of']);for(var i=1;i<R.length;i++){var l=L[i-1]||{};R[i]=R[i].concat([l.wo||'',l.retryOf||'']);}}catch(e){}return R;};
+var lfW=logFromRow;logFromRow=function(r){var l=lfW.apply(this,arguments);try{if(l&&r){l.wo=String(r['Work Order']||'').trim();l.retryOf=String(r['Retry Of']||'').trim();}}catch(e){}return l;};
+/* after 💾 Save of a NEW bore on a work order: tell the office the result, then "What next?" */
+var SNAP=null;
+document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#lSave')){try{SNAP={id:normId($('lBore').value),cur:CUR,was:!!logById(normId($('lBore').value)),edit:EDIT};}catch(x){SNAP=null;}}},true);
+$('lSave').addEventListener('click',function(){var s=SNAP;SNAP=null;if(!s||!s.cur||!s.cur.wo)return;setTimeout(function(){var l=logById(s.id);if(!l||l.wo!==s.cur.wo)return;
+  if(s.was||s.edit)return;
+  tell(l.wo,'result',{bore:l.id,res:l.res||'',depth:l.depth||'',retryOf:l.retryOf||''});setCur(null);draw();afterSave(l);},700);});
+function afterSave(l){var w=byId(l.wo);if(!w)return;var f=/^f/i.test(l.res||''),L=logsOf(w.id),main=L.filter(function(x){return !x.retryOf;}).length,more=String(w.bores)==='Open'||!w.bores||main<+w.bores;
+  overlay('<div class="hd" style="background:linear-gradient(180deg,#42A5F5,#1565C0)">'+esc(T('Bore finished'))+' · '+esc(bsid(l.id))+' '+esc(T(f?'FAIL':'PASS'))+'</div><div class="in">'
+   +'<div class="wofl'+(f?'':' ok')+'"><b>'+esc(F(f?'FAIL at {ft} ft':'PASS at {ft} ft',{ft:l.depth||''}))+'</b><small>'+esc(F('Work order {id}',{id:w.id}))+' – '+esc(w.name||'')+'</small>'+(f?'<small>'+esc(T('This bore stays on record (failed casing etc.)'))+'</small>':'')+'</div>'
+   +'<b style="font-size:17px">'+esc(T('What next?'))+'</b><div style="height:8px"></div>'
+   +(f?'<button type="button" class="wobig g" data-nx="retry">'+esc(T('Try another bore next to it'))+'<small>'+esc(F('new bore on the same work order, marked "retry of {b}"',{b:bsid(l.id)}))+'</small></button>':'')
+   +(more?'<button type="button" class="wobig b" data-nx="next">'+esc(T('Next bore on work order'))+'<small>'+esc(T('a planned bore (if the work order has more)'))+'</small></button>':'')
+   +'<button type="button" class="wobig p" data-nx="stop">'+esc(T('Stop for today'))+'<small>'+esc(T('work order stays open – reschedule'))+'</small></button>'
+   +'<button type="button" class="wobig y" data-nx="done">'+esc(T('Work order done'))+'<small>'+esc(T('close it – office is told'))+'</small></button>'
+   +'<div class="hint">'+esc(T('A retry does not count toward a fixed number of bores.'))+'</div></div>');
+  OV.setAttribute('data-l',l.id);OV.setAttribute('data-id',w.id);
+  OV.addEventListener('click',function(e){var b=e.target.closest('[data-nx]');if(!b)return;var a=b.getAttribute('data-nx'),id=OV.getAttribute('data-id'),lid=OV.getAttribute('data-l');closeOv();
+    if(a==='retry')startBore(id,lid);else if(a==='next')startBore(id,'');
+    else if(a==='stop'){tell(id,'stop');toast(T('Stopped for today'));openOne(id);resched(id);}
+    else if(a==='done'){tell(id,'done');toast(T('Work order done – the office is told'));openOne(id);}});}
+/* ---------- clicks ---------- */
+function call(ph){var u=tel(ph);try{if(window.AndroidPrinter&&typeof window.AndroidPrinter.dial==='function'){window.AndroidPrinter.dial(u.slice(4));return;}}catch(e){}try{location.href=u;}catch(e){}window.__woCall=u;}
+document.addEventListener('click',function(e){var c=e.target.closest&&e.target.closest('[data-call]');if(c&&(V.contains(c)||(OV&&OV.contains(c)))){e.preventDefault();e.stopPropagation();call(c.getAttribute('data-call'));}},true);
+TILE.addEventListener('click',function(){OPEN=null;go('wo');});
+V.addEventListener('click',function(e){var b=e.target.closest('[data-wb],[data-wa],[data-wo]');if(!b)return;
+  if(b.hasAttribute('data-wb')){OPEN=null;draw();window.scrollTo(0,0);return;}
+  if(b.hasAttribute('data-wa')){var a=b.getAttribute('data-wa');if(a==='acc')accept(OPEN);else if(a==='start')startBore(OPEN,'');else if(a==='res')resched(OPEN);
+    else if(a==='done'){if(!confirm(T('Close this work order as done?')))return;tell(OPEN,'done');toast(T('Work order done – the office is told'));draw();}return;}
+  openOne(b.getAttribute('data-wo'));});
+/* ---------- sync: with ⟳ / Sync now, on start, when back online, every 3 minutes ---------- */
+function hook(){try{var s0=window.MBSYNC;if(typeof s0==='function'&&!s0.__wo41){window.MBSYNC=function(){try{pull();}catch(e){}return s0.apply(this,arguments);};window.MBSYNC.__wo41=1;}}catch(e){}}
+setTimeout(hook,2600);setTimeout(hook,7500);
+var ra=renderAll;renderAll=function(){var x=ra.apply(this,arguments);try{draw();}catch(e){}return x;};
+var al=applyLang;applyLang=function(){var x=al.apply(this,arguments);try{draw();}catch(e){}return x;};
+var sbw=showBw;showBw=function(f){var x=sbw.apply(this,arguments);if(!f)setTimeout(popNext,400);return x;};
+window.addEventListener('online',function(){setTimeout(pull,2000);});
+setInterval(function(){if(!document.hidden)pull();popNext();},180000);
+setTimeout(function(){draw();popNext();pull();},2200);draw();
+window.BLWO={pull:pull,list:all,byId:byId,draw:draw,open:openOne,accept:accept,resched:resched,startBore:startBore,cur:function(){return CUR;},badge:badge,sorted:sorted,popNext:popNext,afterSave:afterSave};
+})();}catch(e){try{console.log('work orders: '+e.message);}catch(x){}}
 
 })();
 
