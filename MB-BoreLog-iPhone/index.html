@@ -620,12 +620,12 @@ document.addEventListener&&document.addEventListener('DOMContentLoaded',ap);
 (function(){
 'use strict';
 var KEY='mb_borelog_v1',SKEY='mb_bl_settings',QKEY='mb_bl_mailq',EKEY='mb_bl_mailerr',LKEY='mb_bl_lang',SHKEY='mb_bl_shared',BKEY='mb_bl_billbores';
-var APPVER='4.1 · 28-Dec-2026';
+var APPVER='4.2 · 31-Dec-2026';
 var COMPANY='MANIKANTA BOREWELLS PVT LTD';
 var DEF={autoMail:'Yes',mailUrl:'https://script.google.com/macros/s/AKfycbzPbLxHSnNRd4hTyZ98Xjr0BYrgDhpABCywbIvF5fcPChPRHxSz9MOXS4IZVarpleXP/exec',mailKey:'',devCode:''};
 /* Shared lists + extra (flex) fields. Come from the "Settings" tab of the Google Sheet (Sheet -> phone only).
    flexN = "Label | type | options"  (type: text, number, list, yesno, date) */
-var SHDEF={crewRigs:'',crewInfo:'',dieselVendors:'',tankRig:'350',tankSup:'350',tankStore:'4000',AdminPin:'',BitLife:'12000',HammerLife:'50000',WarnPct:'90',drillers:'',drivers:'',drillDia:'6.5 inch, 8 inch',casingSizes:'7 inch, 10 inch',bitSizes:'6.5 inch, 8 inch, 9 inch, 10 inch',pipeFt:'20',hammers:'',bits:'',
+var SHDEF={crewRigs:'',crewInfo:'',dieselVendors:'',tankRig:'350',tankSup:'350',tankStore:'4000',AdminPin:'',BitLife:'12000',HammerLife:'25000',WarnPct:'90',drillers:'',drivers:'',drillDia:'6.5 inch, 8 inch',casingSizes:'7 inch, 10 inch',bitSizes:'6.5 inch, 8 inch, 9 inch, 10 inch',pipeFt:'20',hammers:'',bits:'',
   flex1:'Water yield (inches) | number',flex2:'Water found at (ft) | number',flex3:'Rock / soil type | list | Red soil, Black soil, Soft rock, Hard rock, Mixed, Boulders',
   flex4:'Collapse at (ft) | number',flex5:'Boulders at (ft) | number',flex6:'',flex7:'',flex8:'',flex9:'',flex10:'',flex11:'',flex12:'',flex13:'',flex14:'',flex15:''};
 var NFLEX=15;
@@ -1556,7 +1556,7 @@ function dcPdf(l){var d=new Doc(T('DRILLING & CASING'),l.id+' · '+dmy(l.date)),
   if(custDsl(l.id).length)d.kv([[T('Diesel filled by customer'),custDslTxt(l.id)]],3);
   return d.finish();}
 /* 3.37 hammer & bit life (Settings: BitLife, HammerLife, WarnPct) */
-function lifeOf(kind){var v=num(SH[kind==='Bit'?'BitLife':'HammerLife']);return v>0?v:(kind==='Bit'?12000:50000);}
+function lifeOf(kind){var v=num(SH[kind==='Bit'?'BitLife':'HammerLife']);return v>0?v:(kind==='Bit'?12000:25000);}
 function warnPct(){var w=num(SH.WarnPct);return w>0?w:90;}
 function lifeAll(){var m={};var add=function(kind,id,ft){ft=num(ft);if(!id||!(ft>0))return;var k=kind+'|'+id;m[k]=(m[k]||0)+ft;};
   db.logs.forEach(function(l){var g=stg(l);add('Hammer',l.dh,g.d);add('Bit',l.db,g.d);add('Hammer',l.ch,g.c);add('Bit',l.cb,g.c);if(l.sup==='Yes'){add('Hammer',l.sh,g.s);add('Bit',l.sb,g.s);}});return m;}
@@ -1766,7 +1766,7 @@ async function boot(){
       else memStore[k]=v;}
     try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){}}
   db=jget(KEY,{logs:[]});if(!db||!db.logs)db={logs:[]};if(!db.fills)db.fills=[];if(!db.loads)db.loads=[];if(!db.tools)db.tools=[];
-  fillLists();applyLang();newLog();newFill();newLoad();go('entry');
+  fillLists();applyLang();newLog();newFill();newLoad();window.__blBooted=1;go(window.BLSTART?window.BLSTART():'entry');
   syncBar();setTimeout(function(){loadShared(true);sendMails(false).then(function(){pullSheet(true);});},1500);}
 boot();
 try{if(!window.AndroidPrinter&&location.protocol==='https:'&&'serviceWorker' in navigator){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){try{r.update();}catch(e){}}).catch(function(){});}}catch(e){}
@@ -4374,8 +4374,7 @@ function draw(){var n=badge();TAB.innerHTML='📋 <span>'+esc(T('Work orders'))+
 function drawList(){var h='<div class="bwhead"><div><h2>📋 '+esc(T('Work orders'))+'</h2><small>'+esc(myRig())+' · '+esc(F('{n} open',{n:all().filter(isOpen).length}))+'</small></div></div>',last=null,S0=sorted();
   if(!S0.length)h+='<div class="empty">'+esc(T('No work orders for this rig'))+'</div>';
   S0.forEach(function(x){var w=x.w,g=x.k.charAt(0),c=chip(w);if(x.k!==last){last=x.k;h+='<div class="wog '+g+'">'+esc(glab(x.k))+'</div>';}
-    h+='<div class="wor '+(g==='a'?'a':g==='z'?'z':'')+'" data-wo="'+esc(w.id)+'"><b class="n">'+esc(w.name||'—')+'</b><span class="ph">'+esc(w.phone||'')+'</span><small>'+esc(w.vil||T('(no village)'))+'</small><small>'+esc(boresTxt(w))+'</small>'
-     +'<span class="wost" style="background:'+c[1]+'">'+esc(T(c[0]))+'</span>'+(w.pri==='Urgent'&&isOpen(w)?'<span class="woug">'+esc(T('URGENT'))+'</span>':'')
+    h+='<div class="wor '+(g==='a'?'a':g==='z'?'z':'')+'" data-wo="'+esc(w.id)+'"><span class="wochips"><span class="wost" style="background:'+c[1]+'">'+esc(T(c[0]))+'</span>'+(w.pri==='Urgent'&&isOpen(w)?'<span class="woug">'+esc(T('URGENT'))+'</span>':'')+'</span><b class="n">'+esc(w.name||'—')+'</b><span class="ph">'+esc(w.phone||'')+'</span><small>'+esc(w.vil||T('(no village)'))+'</small><small>'+esc(boresTxt(w))+'</small>'
      +(w.phone?'<button type="button" class="wocall" data-call="'+esc(w.phone)+'">📞 '+esc(T('Call'))+'</button>':'')+'</div>';});
   V.innerHTML=h;}
 function drawOne(w){var L=logsOf(w.id),c=chip(w),lastF=L.length&&/^f/i.test(L[L.length-1].res||'');
@@ -4488,6 +4487,526 @@ setInterval(function(){if(!document.hidden)pull();popNext();},180000);
 setTimeout(function(){draw();popNext();pull();},2200);draw();
 window.BLWO={pull:pull,list:all,byId:byId,draw:draw,open:openOne,accept:accept,resched:resched,startBore:startBore,cur:function(){return CUR;},badge:badge,sorted:sorted,popNext:popNext,afterSave:afterSave};
 })();}catch(e){try{console.log('work orders: '+e.message);}catch(x){}}
+
+/* ===== 4.2 (31-Dec-2026): WORK ORDERS FIRST. The 📋 Work orders tab is the first tab (Work orders, Borewells, Diesel, Casing, Tools) and the app
+   opens on it. A bore in progress still opens on Borewells with its CONTINUE card, as before. Inside try. ===== */
+try{(function(){
+var TAB=$('woTab'),tr=$('tabrow');if(!TAB||!tr)return;
+tr.insertBefore(TAB,tr.firstChild);
+function busy(){try{if(BWFORM)return true;}catch(e){}try{return !!(window.BLDRAFT&&window.BLDRAFT.get());}catch(e){return false;}}
+/* boot() asks for the opening tab (it may already have run when the phone has no IndexedDB) */
+/* work-order card: status chip + URGENT on one top row, the name and lines keep clear of the Call button */
+var st=document.createElement('style');st.textContent='.wor .wochips{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin:-2px 0 2px}.wor .wochips .wost,.wor .wochips .woug{position:static;display:inline-block;font-size:12px;padding:3px 12px;line-height:1.3}'
+ +'.wor b.n{padding-inline-end:0}.wor b.n,.wor .ph,.wor small{max-width:calc(100% - 118px);overflow-wrap:anywhere}';document.head.appendChild(st);
+window.BLSTART=function(){return busy()?'entry':'wo';};
+if(window.__blBooted&&VIEW==='entry'&&!busy())go('wo');
+})();}catch(e){try{console.log('work orders first: '+e.message);}catch(x){}}
+
+/* ===== 4.2 (31-Dec-2026): HAMMER & BIT FEET CLOCKS (shared by Bore Log and MB Office). No IDs: the bore size decides.
+   6.5 inch bore: drilling feet -> 6.5 hammer + 6.5 bit; casing feet -> 9/10 hammer + 9 or 10 bit (the casing bit chosen in the bore).
+   8 inch bore: drilling feet -> 7.5 hammer + 7.5 bit; casing feet -> 11 hammer + 11 bit. Support casing (clay bit) and filter pipes: not tracked.
+   Failed bore: drilled feet + casing drilling feet still count. One set of 9 clocks per rig; a clock starts at 0 when a new one is loaded
+   (MB Office -> Vendors). Cost per ft = price / life; feet past the life cost 0. Inside try. ===== */
+try{(function(){
+if(window.HB42)return;
+var ITEMS=[{k:'H65',kind:'Hammer',sz:'6.5'},{k:'B65',kind:'Bit',sz:'6.5'},{k:'H75',kind:'Hammer',sz:'7.5'},{k:'B75',kind:'Bit',sz:'7.5'},
+  {k:'H910',kind:'Hammer',sz:'9/10'},{k:'B9',kind:'Bit',sz:'9'},{k:'B10',kind:'Bit',sz:'10'},{k:'H11',kind:'Hammer',sz:'11'},{k:'B11',kind:'Bit',sz:'11'}];
+var BYK={};ITEMS.forEach(function(it){it.name=it.sz+' in '+it.kind;it.tag=it.kind+' '+it.sz;BYK[it.k]=it;});
+function n(v){var x=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(x)?x:0;}
+function hm(t){var m=/^(\d{1,2}):(\d{2})/.exec(String(t||'').trim());return m?('0'+m[1]).slice(-2)+':'+m[2]:'00:00';}
+function ymd(d){d=String(d||'').trim();var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(d);if(m)return m[0];
+  var M=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'],x=/^(\d{1,2})[-\/ ]([A-Za-z]{3})[a-z]*[-\/ ](\d{4})/.exec(d);
+  if(x&&M.indexOf(x[2].toLowerCase())>=0)return x[3]+'-'+('0'+(M.indexOf(x[2].toLowerCase())+1)).slice(-2)+'-'+('0'+x[1]).slice(-2);
+  var y=/^(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(d);if(y)return y[3]+'-'+('0'+y[2]).slice(-2)+'-'+('0'+y[1]).slice(-2);return d.slice(0,10);}
+function when(x){return ymd(x.date)+' '+hm(x.time);}
+/* item of a load row: "Clock Item" column (e.g. "Hammer 9/10") */
+function itemOf(s){s=String(s||'').trim().toLowerCase();for(var i=0;i<ITEMS.length;i++){if(ITEMS[i].tag.toLowerCase()===s||ITEMS[i].k.toLowerCase()===s)return ITEMS[i].k;}return '';}
+function big(d){return /^\s*8/.test(String(d||''));}
+/* feet a bore adds to each clock. l = {dia, depth, cas, cbs} (cas = casing ft, or casing drilling ft of a failed bore) */
+function feet(l){var o={},d=n(l.depth),c=n(l.cas);if(!String(l.dia||'').trim())return o;
+  if(big(l.dia)){if(d>0){o.H75=d;o.B75=d;}if(c>0){o.H11=c;o.B11=c;}}
+  else{if(d>0){o.H65=d;o.B65=d;}if(c>0){o.H910=c;o[/^\s*10/.test(String(l.cbs||''))?'B10':'B9']=c;}}
+  return o;}
+function life(k,S){S=S||{};var it=BYK[k];return it&&it.kind==='Bit'?(n(S.BitLife)||12000):(n(S.HammerLife)||25000);}
+/* loads: [{id,rig,item,date,time,amt,life,ven,bill}] logs: [{id,rig,date,time,dia,depth,cas,cbs}] */
+function sortL(a){return a.slice().sort(function(x,y){var p=when(x),q=when(y);return p<q?-1:p>q?1:(String(x.id)<String(y.id)?-1:1);});}
+function loadsOf(loads,rig,k){return sortL((loads||[]).filter(function(x){return x.item===k&&String(x.rig||'')===String(rig||'');}));}
+/* every period of one clock: load i runs until load i+1 */
+function periods(loads,logs,rig,k,S){var L=loadsOf(loads,rig,k),B=sortL((logs||[]).filter(function(l){return String(l.rig||'')===String(rig||'');})),out=[];
+  L.forEach(function(ld,i){var a=when(ld),b=i+1<L.length?when(L[i+1]):null,lf=n(ld.life)||life(k,S),pr=n(ld.amt),run=0,bores=[];
+    B.forEach(function(l){var t=when(l);if(t<a||(b&&t>=b))return;var f=n(feet(l)[k]);if(!(f>0))return;var paid=Math.max(0,Math.min(f,lf-run));bores.push({id:l.id,ft:f,paid:paid,past:f-paid,before:run});run+=f;});
+    out.push({load:ld,from:a,to:b,life:lf,price:pr,rate:pr>0&&lf>0?pr/lf:0,run:run,left:lf-run,pct:lf>0?run/lf*100:0,past:Math.max(0,run-lf),bores:bores,real:pr>0&&run>0?pr/run:0,cur:!b});});
+  return out;}
+function clocks(loads,logs,rig,S){return ITEMS.map(function(it){var P=periods(loads,logs,rig,it.k,S),c=P.length?P[P.length-1]:null;
+  return {item:it,k:it.k,cur:c,hist:P.slice(0,-1).reverse(),loaded:!!c,run:c?c.run:0,life:c?c.life:life(it.k,S),rate:c?c.rate:0,price:c?c.price:0};});}
+/* cost lines of one bore: [{k,name,ft,rate,paid,past,cost,noRate}] */
+function boreCost(bore,loads,logs,rig,S){var F=feet(bore),out=[],tot=0;
+  ITEMS.forEach(function(it){var f=n(F[it.k]);if(!(f>0))return;var P=periods(loads,(logs||[]).some(function(x){return x.id===bore.id;})?logs:(logs||[]).concat([bore]),rig,it.k,S),hit=null,b=null;
+    P.forEach(function(p){p.bores.forEach(function(x){if(x.id===bore.id){hit=p;b=x;}});});
+    if(!hit||!b){out.push({k:it.k,name:it.name,ft:f,rate:0,paid:f,past:0,cost:0,noRate:true});return;}
+    var c=b.paid*hit.rate;tot+=c;out.push({k:it.k,name:it.name,ft:f,rate:hit.rate,paid:b.paid,past:b.past,cost:c,noRate:!(hit.rate>0)});});
+  return {lines:out,total:tot};}
+window.HB42={ITEMS:ITEMS,BYK:BYK,feet:feet,life:life,clocks:clocks,periods:periods,boreCost:boreCost,itemOf:itemOf,when:when,ymd:ymd,num:n};
+})();}catch(e){try{console.log('hb42 core: '+e.message);}catch(x){}}
+
+/* ===== 4.2 (31-Dec-2026): THE SHORT BORE JOURNEY. While a bore is open it owns the whole phone screen (tabs, rig line and Sheet warning hidden):
+   Bore home (work order + 3 big moments) -> ARRIVED (one screen) -> DRILLING DONE (1 or 2 screens; a FAIL is one screen) -> LEAVING SITE (one screen)
+   -> CHECK & SAVE. Every screen fits a 412 x 915 phone without scrolling; the in-app keypad lifts the box being typed into a big live strip and
+   folds the other boxes into one-line summaries. It only fills the SAME hidden form fields as before (lDepth, lRods, lARig, lDRig, lDSup, lDTank,
+   lCM, lORig, lOSup, lRDrv, lSDrv, lDriller ...) and saves with the same Save button, so checks, drafts, the Google Sheet, emails, work orders,
+   diesel / odometer / compressor working, GPS and the IST clock stay the same. No hammer / bit IDs, no "more details", no "taken back" question:
+   hammers and bits run automatic feet clocks (hb42core.js). The full old form stays as admin-only "Expert view". Inside try. ===== */
+try{(function(){
+var F=$('bwForm');if(!F||!window.BLEZ)return;
+var EN={},TEL={
+"ARRIVED":"చేరుకున్నాం","DRILLING DONE":"డ్రిల్లింగ్ పూర్తి","LEAVING SITE":"సైట్ నుండి బయలుదేరడం","CHECK & SAVE":"చెక్ & సేవ్","1 screen":"1 స్క్రీన్","last":"చివరి",
+"Arrived":"చేరుకున్నాం","Drilling done":"డ్రిల్లింగ్ పూర్తి","Leaving site":"బయలుదేరడం","TAP NOW":"ఇప్పుడు నొక్కండి","Bore":"బోర్",
+"Work order":"వర్క్ ఆర్డర్","Customer":"కస్టమర్","Tap to add the customer":"కస్టమర్‌ను చేర్చడానికి నొక్కండి","Save bore":"బోర్ సేవ్","Save bore (after step 3)":"బోర్ సేవ్ (3వ దశ తర్వాత)",
+"Expert view (admin)":"పూర్తి ఫారం (అడ్మిన్)","time, size, crew, diesel, odometer":"సమయం, సైజు, సిబ్బంది, డీజిల్, ఓడోమీటర్","depth, Pass/Fail, casing":"లోతు, పాస్/ఫెయిల్, కేసింగ్",
+"diesel left, hour meter, save":"మిగిలిన డీజిల్, అవర్ మీటర్, సేవ్","Arrived at (auto)":"చేరిన సమయం (ఆటో)","Change":"మార్చు","Drilling size":"డ్రిల్లింగ్ సైజు",
+"Crew (same as last bore)":"సిబ్బంది (గత బోర్ లాగే)","tap only if changed":"మారితేనే నొక్కండి","Driller(s)":"డ్రిల్లర్(లు)","Rig truck driver":"రిగ్ లారీ డ్రైవర్","Support truck driver":"సపోర్ట్ లారీ డ్రైవర్",
+"Diesel now (on arrival)":"ఇప్పుడు డీజిల్ (చేరినప్పుడు)","litres":"లీటర్లు","Rig truck":"రిగ్ లారీ","Support truck":"సపోర్ట్ లారీ","last bore %1 L":"గత బోర్ %1 L","+ filled %1 L":"+ నింపినది %1 L",
+"Odometer now (km)":"ఇప్పుడు ఓడోమీటర్ (కి.మీ)","tap to type":"టైప్ చేయడానికి నొక్కండి","+%1 km since last bore":"గత బోర్ నుండి +%1 కి.మీ","first reading":"మొదటి రీడింగ్","DONE – Arrived":"పూర్తి – చేరుకున్నాం",
+"Back":"వెనుకకు","Drilling depth (ft)":"డ్రిల్లింగ్ లోతు (అడుగులు)","%1 rods (%2 ft rod) – worked out":"%1 రాడ్లు (%2 అడుగుల రాడ్) – లెక్కించినది","Clear":"తీసివేయి",
+"Drilling size: %1 (chosen on arrival)":"డ్రిల్లింగ్ సైజు: %1 (చేరినప్పుడు ఎంచుకున్నది)","Bore result":"బోర్ ఫలితం","PASS":"పాస్","FAIL":"ఫెయిల్","Total casing (ft)":"మొత్తం కేసింగ్ (అడుగులు)",
+"PVC":"PVC","Iron":"ఇనుము","Normal":"నార్మల్","Special":"స్పెషల్","Casing drilling (ft)":"కేసింగ్ డ్రిల్లింగ్ (అడుగులు)","for the bill":"బిల్ కోసం","Only the drilled feet – no pipes entered":"డ్రిల్ చేసిన అడుగులు మాత్రమే – పైపులు లేవు",
+"NEXT":"తర్వాత","DONE – Drilling":"పూర్తి – డ్రిల్లింగ్","Any customer casing in it?":"ఇందులో కస్టమర్ కేసింగ్ ఉందా?","No – all company":"లేదు – అంతా కంపెనీ","Yes – type ft":"అవును – అడుగులు టైప్",
+"Customer casing (ft)":"కస్టమర్ కేసింగ్ (అడుగులు)","Company = %1 − %2 = %3 ft":"కంపెనీ = %1 − %2 = %3 అడుగులు","Support casing / filter pipes":"సపోర్ట్ కేసింగ్ / ఫిల్టర్ పైపులు","0 = not done":"0 = చేయలేదు",
+"Support casing":"సపోర్ట్ కేసింగ్","feet":"అడుగులు","Filter pipes":"ఫిల్టర్ పైపులు","number of pipes":"పైపుల సంఖ్య","pipes":"పైపులు","Casing bit (6.5 inch bore)":"కేసింగ్ బిట్ (6.5 అంగుళాల బోర్)",
+"same as last bore":"గత బోర్ లాగే","Both use the 9/10 hammer. Other feet go to the right hammer + bit by themselves.":"రెండూ 9/10 హామర్ వాడతాయి. మిగతా అడుగులు సరైన హామర్ + బిట్‌కు ఆటోమేటిక్‌గా వెళ్తాయి.",
+"Rig truck diesel left":"రిగ్ లారీలో మిగిలిన డీజిల్","on arrival %1 L":"చేరినప్పుడు %1 L","Used for drilling %1 L":"డ్రిల్లింగ్‌కు వాడినది %1 L","Storage tank (compressor)":"స్టోరేజ్ ట్యాంక్ (కంప్రెసర్)",
+"expected %1 L":"ఉండాల్సినది %1 L","Used %1 L":"వాడినది %1 L","support truck: taken on arrival":"సపోర్ట్ లారీ: చేరినప్పుడే తీసుకున్నాం","Compressor hour meter now":"ఇప్పుడు కంప్రెసర్ అవర్ మీటర్",
+"This bore = %1 h":"ఈ బోర్ = %1 గం","last %1":"గత %1","tap a digit to change it":"మార్చడానికి అంకెపై నొక్కండి","looks too high!":"చాలా ఎక్కువగా ఉంది!","Last bore %1. Did you mean about %2?":"గత బోర్ %1. సుమారు %2 అనుకున్నారా?",
+"Lower than the last bore – check it":"గత బోర్ కంటే తక్కువ – చెక్ చేయండి","Hours for this bore (first reading)":"ఈ బోర్ గంటలు (మొదటి రీడింగ్)","REVIEW & SAVE":"చూసి సేవ్","Check everything":"అన్నీ చెక్ చేయండి",
+"tap a row to change":"మార్చడానికి వరుసపై నొక్కండి","Arrived / done":"చేరినది / పూర్తి","Odometer":"ఓడోమీటర్","Crew":"సిబ్బంది","Depth":"లోతు","Result":"ఫలితం","Casing":"కేసింగ్","Support / filter":"సపోర్ట్ / ఫిల్టర్",
+"Bits (auto)":"బిట్లు (ఆటో)","Diesel":"డీజిల్","Compressor":"కంప్రెసర్","SAVE BORE":"బోర్ సేవ్","company":"కంపెనీ","customer":"కస్టమర్","tank":"ట్యాంక్","support":"సపోర్ట్","filter":"ఫిల్టర్","none":"లేదు",
+"typing…":"టైప్ అవుతోంది…","OK":"సరే","Cancel":"రద్దు","Fill the red box":"ఎరుపు బాక్స్ నింపండి","Lower than the last reading":"చివరి రీడింగ్ కంటే తక్కువ","Last bore left %1 L · expected %2 L":"గత బోర్ మిగిలింది %1 L · ఉండాల్సినది %2 L",
+"hour minute, e.g. 940 = 9:40 am":"గంట నిమిషం, ఉదా. 940 = 9:40 am","Arrived at":"చేరిన సమయం","DONE":"పూర్తి","rig":"రిగ్","sup":"సప్","h":"గం","Drilled feet go to the clocks":"డ్రిల్ అడుగులు క్లాక్‌లకు వెళ్తాయి",
+"Arrived saved – sent to the office":"చేరుకున్నది సేవ్ అయింది – ఆఫీసుకు పంపబడింది","Arrived saved – will be sent to the office when online":"చేరుకున్నది సేవ్ అయింది – ఇంటర్నెట్ వచ్చాక ఆఫీసుకు పంపబడుతుంది",
+"Saved on this phone":"ఈ ఫోన్‌లో సేవ్ అయింది","Cannot save yet":"ఇంకా సేవ్ చేయలేము","Phone":"ఫోన్","Village":"గ్రామం","No GPS yet":"ఇంకా GPS లేదు","casing size":"కేసింగ్ సైజు","not chosen yet":"ఇంకా ఎంచుకోలేదు",
+"Drillers":"డ్రిల్లర్లు","Rig / support truck driver":"రిగ్ / సపోర్ట్ లారీ డ్రైవర్","Support truck diesel now":"ఇప్పుడు సపోర్ట్ లారీ డీజిల్","Rig truck diesel now":"ఇప్పుడు రిగ్ లారీ డీజిల్","Odometer rig / support":"ఓడోమీటర్ రిగ్ / సపోర్ట్",
+"Rig truck odometer":"రిగ్ లారీ ఓడోమీటర్","Support truck odometer":"సపోర్ట్ లారీ ఓడోమీటర్","Total casing":"మొత్తం కేసింగ్","Casing bit":"కేసింగ్ బిట్","Storage tank":"స్టోరేజ్ ట్యాంక్","Update bore":"బోర్ అప్‌డేట్",
+"last bores %1 ft":"గత బోర్లు %1 అడుగులు","Hammers & bits (feet)":"హామర్లు & బిట్లు (అడుగులు)","hammer":"హామర్","bit":"బిట్"};
+var TAM={
+"ARRIVED":"வந்தோம்","DRILLING DONE":"துளையிடல் முடிந்தது","LEAVING SITE":"தளத்திலிருந்து புறப்படுதல்","CHECK & SAVE":"சரிபார் & சேமி","1 screen":"1 திரை","last":"கடைசி",
+"Arrived":"வந்தோம்","Drilling done":"துளையிடல் முடிந்தது","Leaving site":"புறப்படுதல்","TAP NOW":"இப்போது தட்டவும்","Bore":"போர்",
+"Work order":"பணி ஆணை","Customer":"வாடிக்கையாளர்","Tap to add the customer":"வாடிக்கையாளரைச் சேர்க்க தட்டவும்","Save bore":"போர் சேமி","Save bore (after step 3)":"போர் சேமி (3வது படிக்குப் பின்)",
+"Expert view (admin)":"முழு படிவம் (அட்மின்)","time, size, crew, diesel, odometer":"நேரம், அளவு, குழு, டீசல், ஓடோமீட்டர்","depth, Pass/Fail, casing":"ஆழம், பாஸ்/ஃபெயில், கேசிங்",
+"diesel left, hour meter, save":"மீதி டீசல், மணி மீட்டர், சேமி","Arrived at (auto)":"வந்த நேரம் (தானாக)","Change":"மாற்று","Drilling size":"துளையிடும் அளவு",
+"Crew (same as last bore)":"குழு (கடந்த போர் போல)","tap only if changed":"மாறினால் மட்டும் தட்டவும்","Driller(s)":"டிரில்லர்(கள்)","Rig truck driver":"ரிக் லாரி டிரைவர்","Support truck driver":"சப்போர்ட் லாரி டிரைவர்",
+"Diesel now (on arrival)":"இப்போது டீசல் (வந்தபோது)","litres":"லிட்டர்","Rig truck":"ரிக் லாரி","Support truck":"சப்போர்ட் லாரி","last bore %1 L":"கடந்த போர் %1 L","+ filled %1 L":"+ நிரப்பியது %1 L",
+"Odometer now (km)":"இப்போது ஓடோமீட்டர் (கி.மீ)","tap to type":"டைப் செய்ய தட்டவும்","+%1 km since last bore":"கடந்த போரிலிருந்து +%1 கி.மீ","first reading":"முதல் அளவீடு","DONE – Arrived":"முடிந்தது – வந்தோம்",
+"Back":"பின்செல்","Drilling depth (ft)":"துளையிடும் ஆழம் (அடி)","%1 rods (%2 ft rod) – worked out":"%1 ராடுகள் (%2 அடி ராட்) – கணக்கிட்டது","Clear":"அழி",
+"Drilling size: %1 (chosen on arrival)":"துளையிடும் அளவு: %1 (வந்தபோது தேர்ந்தது)","Bore result":"போர் முடிவு","PASS":"பாஸ்","FAIL":"ஃபெயில்","Total casing (ft)":"மொத்த கேசிங் (அடி)",
+"PVC":"PVC","Iron":"இரும்பு","Normal":"சாதாரண","Special":"ஸ்பெஷல்","Casing drilling (ft)":"கேசிங் துளையிடல் (அடி)","for the bill":"பில்லுக்கு","Only the drilled feet – no pipes entered":"துளையிட்ட அடி மட்டும் – பைப்புகள் இல்லை",
+"NEXT":"அடுத்து","DONE – Drilling":"முடிந்தது – துளையிடல்","Any customer casing in it?":"இதில் வாடிக்கையாளர் கேசிங் உள்ளதா?","No – all company":"இல்லை – எல்லாம் நிறுவனம்","Yes – type ft":"ஆம் – அடி டைப் செய்",
+"Customer casing (ft)":"வாடிக்கையாளர் கேசிங் (அடி)","Company = %1 − %2 = %3 ft":"நிறுவனம் = %1 − %2 = %3 அடி","Support casing / filter pipes":"சப்போர்ட் கேசிங் / ஃபில்டர் பைப்புகள்","0 = not done":"0 = செய்யவில்லை",
+"Support casing":"சப்போர்ட் கேசிங்","feet":"அடி","Filter pipes":"ஃபில்டர் பைப்புகள்","number of pipes":"பைப்புகள் எண்ணிக்கை","pipes":"பைப்புகள்","Casing bit (6.5 inch bore)":"கேசிங் பிட் (6.5 அங்குல போர்)",
+"same as last bore":"கடந்த போர் போல","Both use the 9/10 hammer. Other feet go to the right hammer + bit by themselves.":"இரண்டும் 9/10 ஹேமரைப் பயன்படுத்தும். மற்ற அடிகள் சரியான ஹேமர் + பிட்டுக்கு தானாகச் செல்லும்.",
+"Rig truck diesel left":"ரிக் லாரியில் மீதி டீசல்","on arrival %1 L":"வந்தபோது %1 L","Used for drilling %1 L":"துளையிடலுக்கு %1 L","Storage tank (compressor)":"சேமிப்பு டேங்க் (கம்ப்ரசர்)",
+"expected %1 L":"இருக்க வேண்டியது %1 L","Used %1 L":"பயன்பாடு %1 L","support truck: taken on arrival":"சப்போர்ட் லாரி: வந்தபோதே எடுத்தது","Compressor hour meter now":"இப்போது கம்ப்ரசர் மணி மீட்டர்",
+"This bore = %1 h":"இந்த போர் = %1 ம","last %1":"கடைசி %1","tap a digit to change it":"மாற்ற இலக்கத்தைத் தட்டவும்","looks too high!":"மிக அதிகமாக உள்ளது!","Last bore %1. Did you mean about %2?":"கடந்த போர் %1. சுமார் %2 என்பதா?",
+"Lower than the last bore – check it":"கடந்த போரை விட குறைவு – சரிபார்க்கவும்","Hours for this bore (first reading)":"இந்த போர் மணிநேரம் (முதல் அளவீடு)","REVIEW & SAVE":"பார்த்து சேமி","Check everything":"அனைத்தையும் சரிபார்க்கவும்",
+"tap a row to change":"மாற்ற வரியைத் தட்டவும்","Arrived / done":"வந்தது / முடிந்தது","Odometer":"ஓடோமீட்டர்","Crew":"குழு","Depth":"ஆழம்","Result":"முடிவு","Casing":"கேசிங்","Support / filter":"சப்போர்ட் / ஃபில்டர்",
+"Bits (auto)":"பிட்கள் (தானாக)","Diesel":"டீசல்","Compressor":"கம்ப்ரசர்","SAVE BORE":"போர் சேமி","company":"நிறுவனம்","customer":"வாடிக்கையாளர்","tank":"டேங்க்","support":"சப்போர்ட்","filter":"ஃபில்டர்","none":"இல்லை",
+"typing…":"டைப் ஆகிறது…","OK":"சரி","Cancel":"ரத்து","Fill the red box":"சிவப்பு பெட்டியை நிரப்பவும்","Lower than the last reading":"கடைசி அளவை விட குறைவு","Last bore left %1 L · expected %2 L":"கடந்த போர் மீதி %1 L · இருக்க வேண்டியது %2 L",
+"hour minute, e.g. 940 = 9:40 am":"மணி நிமிடம், எ.கா. 940 = 9:40 am","Arrived at":"வந்த நேரம்","DONE":"முடிந்தது","rig":"ரிக்","sup":"சப்","h":"ம","Drilled feet go to the clocks":"துளையிட்ட அடி கடிகாரங்களுக்குச் செல்லும்",
+"Arrived saved – sent to the office":"வந்தது சேமிக்கப்பட்டது – அலுவலகத்திற்கு அனுப்பப்பட்டது","Arrived saved – will be sent to the office when online":"வந்தது சேமிக்கப்பட்டது – இணையம் வந்ததும் அனுப்பப்படும்",
+"Saved on this phone":"இந்த போனில் சேமிக்கப்பட்டது","Cannot save yet":"இன்னும் சேமிக்க முடியாது","Phone":"போன்","Village":"கிராமம்","No GPS yet":"இன்னும் GPS இல்லை","casing size":"கேசிங் அளவு","not chosen yet":"இன்னும் தேர்வு இல்லை",
+"Drillers":"டிரில்லர்கள்","Rig / support truck driver":"ரிக் / சப்போர்ட் லாரி டிரைவர்","Support truck diesel now":"இப்போது சப்போர்ட் லாரி டீசல்","Rig truck diesel now":"இப்போது ரிக் லாரி டீசல்","Odometer rig / support":"ஓடோமீட்டர் ரிக் / சப்போர்ட்",
+"Rig truck odometer":"ரிக் லாரி ஓடோமீட்டர்","Support truck odometer":"சப்போர்ட் லாரி ஓடோமீட்டர்","Total casing":"மொத்த கேசிங்","Casing bit":"கேசிங் பிட்","Storage tank":"சேமிப்பு டேங்க்","Update bore":"போர் புதுப்பி",
+"last bores %1 ft":"கடந்த போர்கள் %1 அடி","Hammers & bits (feet)":"ஹேமர்கள் & பிட்கள் (அடி)","hammer":"ஹேமர்","bit":"பிட்"};
+try{Object.assign(TE,TEL);Object.assign(TAMIL,TAM);}catch(e){}
+window.B42KEYS=Object.keys(TEL);
+function Tf(k){var s=T(k);for(var i=1;i<arguments.length;i++)s=s.split('%'+i).join(arguments[i]);return s;}
+function E(s){return esc(s);}
+function adm(){try{return isAdmin();}catch(e){try{return localStorage.getItem('mb_bl_admin')==='1';}catch(x){return false;}}}
+function rigName(){try{return window.BLRIG?window.BLRIG.mine():'';}catch(e){return '';}}
+function gv(id){var e=$(id);return e?String(e.value==null?'':e.value):'';}
+function fire(el){try{el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}
+function sv(id,v){var e=$(id);if(!e)return;e.value=(v===''||v==null)?'':String(v);fire(e);}
+function nn(v){return v===''||v==null?null:num(v);}
+function L(){try{var l=readForm();if(l&&!l.created)l.created='~';return l||{};}catch(e){return {};}}
+function t12(v){var m=/^(\d\d?):(\d\d)/.exec(v||'');if(!m)return '';var h=+m[1];return ((h+11)%12+1)+':'+m[2]+(h<12?' AM':' PM');}
+function hmNow(){var d=istNow();return ('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+function EZT(){return window.BLEZ.t();}function EZV(){return window.BLEZ.v?window.BLEZ.v():{};}
+function big8(){return /^\s*8/.test(String(DIA||''));}
+function rodLen(){try{return window.BLUI&&window.BLUI.rodLen?window.BLUI.rodLen():20;}catch(e){return 20;}}
+/* ---------- worked-out hints from the saved bores ---------- */
+function fillsFor(l,f){var p=prevLvl(l,f),a=p?kt(p):'',b=kt(l),s=0,any=false;(db.fills||[]).forEach(function(x){try{if(window.BLFILL(x,f,l,a,b)){s+=num(x.lit);any=true;}}catch(e){}});return {prev:p,pv:p?num(p[f]):null,fill:r2(s),exp:(p||any)?r2((p?num(p[f]):0)+s):null};}
+function km(f){try{var l=L(),k=kmOf(l,f);return k;}catch(e){return {prev:null,km:''};}}
+function prevOdo(f){try{return prevFor(L(),f);}catch(e){return null;}}
+function compPrev(){try{return compOf(L()).prev;}catch(e){return null;}}
+function usualH(){var a=[];try{db.logs.slice().sort(byNew).forEach(function(x){if(num(x.cHrs)>0&&num(x.cHrs)<=24&&a.length<10&&(!window.BLRIG||window.BLRIG.of(x)===rigName()))a.push(num(x.cHrs));});}catch(e){}if(!a.length)return 6;a.sort(function(p,q){return p-q;});return a[Math.floor(a.length/2)];}
+function lastDepths(){var a=[];try{db.logs.slice().sort(byNew).forEach(function(x){if(num(x.depth)>0&&a.length<5)a.push(num(x.depth));});}catch(e){}if(!a.length)return '';return Math.min.apply(null,a)+'-'+Math.max.apply(null,a);}
+/* ---------- the casing card's own state (written into the same form fields) ---------- */
+var CS={tot:0,cuOn:false,cu:0,sup:0,filt:0,fail:0},CB='9 inch';
+function csLoad(){var co=(CASBY==='Company'||CASBY==='Both')?num(gv('lCasCo')):0,cu=(CASBY==='Customer'||CASBY==='Both')?num(gv('lCasCu')):0;
+  CS={tot:co+cu,cuOn:cu>0,cu:cu,sup:SUP==='Yes'?num(gv('lSupFt')):0,filt:FILT==='Yes'?num(gv('lFiltN')):0,fail:num(gv('lCas'))};
+  CB=/^\s*10/.test(String(BS.C||''))?'10 inch':/^\s*9/.test(String(BS.C||''))?'9 inch':CB;}
+function csApply(){try{if(RES==='Fail'){sv('lCas',CS.fail>0?CS.fail:'');}
+  else{var tot=Math.max(0,CS.tot),cu=CS.cuOn?Math.min(Math.max(0,CS.cu),tot):0,co=Math.max(0,tot-cu),by=cu>0&&co>0?'Both':cu>0?'Customer':'Company';
+    CASBY=by;drawCasBy();sv('lCasCo',co>0?co:'');sv('lCasCu',cu>0?cu:'');
+    SUP=CS.sup>0?'Yes':'No';if(SUP==='Yes'&&!SUPBY)SUPBY='Company';drawSup();sv('lSupFt',CS.sup>0?CS.sup:'');
+    FILT=CS.filt>0?'Yes':'No';drawFilt();sv('lFiltN',CS.filt>0?CS.filt:'');}
+  BS.D=DIA?(big8()?'7.5 inch':'6.5 inch'):BS.D;if(!big8())BS.C=CB;
+  calc();}catch(e){}}
+function lct(){var b=document.querySelector('#lCType button.on');return b?b.getAttribute('data-v'):'Normal';}
+function setType(v){var b=document.querySelector('#lCType button[data-v="'+v+'"]');if(b)b.click();}
+function mat(v){try{return window.BLCAS?window.BLCAS.mat(v):'PVC';}catch(e){return 'PVC';}}
+function casSizeAuto(){var r=big8()?'10 inch':'7 inch';if(!CDIA||CDIA==='7 inch'||CDIA==='10 inch'){CDIA=r;try{drawDia();}catch(e){}}}
+/* ---------- screens ---------- */
+var COL={arr:'#1565C0',fin:'#2E7D32',fail:'#C62828',lv:'#E65100',rev:'#1B4D42'};
+var SCR='home',TY=null,BAD={},ERR='',ON=false,PREV=null;
+var BOX=document.createElement('div');BOX.id='b42';BOX.className='hidden';document.body.appendChild(BOX);
+function nameList(id){try{drawChips();}catch(e){}return Array.prototype.map.call(document.querySelectorAll('#'+id+'C button[data-n]'),function(b){return b.getAttribute('data-n');});}
+function sel(id){return splitList(gv(id));}
+function woInfo(){try{var c=window.BLWO&&window.BLWO.cur&&window.BLWO.cur();if(!c||!c.wo)return null;var w=window.BLWO.byId(c.wo)||{id:c.wo};return w;}catch(e){return null;}}
+function moments(){var v=EZV();return {arr:!!v.arr,fin:!!v.fin,end:!!v.end};}
+function fin(){return RES==='Fail';}
+function chips(list,cur,attr,col,lab){return '<div class="b4ch" style="--c:'+col+'">'+list.map(function(x){var on=Array.isArray(cur)?cur.indexOf(x)>=0:x===cur;return '<button type="button" '+attr+'="'+E(x)+'" class="'+(on?'on':'')+'">'+(on?'✓ ':'')+E(lab?lab(x):T(x))+'</button>';}).join('')+'</div>';}
+function card(title,col,right,body,o){o=o||{};return '<div class="b4c'+(o.bad?' bad':'')+(o.cls?' '+o.cls:'')+'"'+(o.k?' data-bk="'+o.k+'"':'')+'><div class="t" style="background:'+col+'"><b>'+E(title)+'</b>'+(right?'<span>'+right+'</span>':'')+'</div><div class="b">'+body+'</div></div>';}
+function line(lab,val,col,o){o=o||{};return '<div class="b4l'+(o.bad?' bad':'')+'" style="--c:'+col+'"'+(o.go?' data-go="'+o.go+'"':'')+(o.k?' data-bk="'+o.k+'"':'')+'><span class="lb">'+E(lab)+'</span><span class="vl">'+val+'</span>'+(o.btn||'')+'</div>';}
+function nbox(k,txt,col,o){o=o||{};var st=o.step||10;return '<div class="b4n'+(BAD[k]?' bad':'')+(o.sm?' sm':'')+'" style="--c:'+col+'"><button type="button" class="m" data-st="'+k+'" data-d="-'+st+'">−'+st+'</button><button type="button" class="v'+(o.dim?' dim':'')+'" data-ty="'+k+'">'+txt+'</button><button type="button" class="p" data-st="'+k+'" data-d="'+st+'">+'+st+'</button></div>';}
+/* ---------- the number fields (keypad, −/+ and the live hint) ---------- */
+var FD={
+ arrT:{t:'Arrived at',c:COL.arr,raw:1,max:4,get:function(){return EZT().arr||'';},set:function(v,raw){var s=String(raw||'').replace(/\D/g,'');if(s.length<3)return;var h=+s.slice(0,s.length-2),m=+s.slice(-2);if(h>23||m>59)return;EZT().arr=('0'+h).slice(-2)+':'+('0'+m).slice(-2);},
+   live:function(v,raw){var s=String(raw||'').replace(/\D/g,'');return E(T('hour minute, e.g. 940 = 9:40 am'))+(s.length>=3?' · <b>'+E(t12(('0'+s.slice(0,s.length-2)).slice(-2)+':'+s.slice(-2)))+'</b>':'');},show:function(){return t12(EZT().arr)||'–';}},
+ aRig:{t:'Rig truck diesel now',c:'#E53935',u:'L',dec:1,id:'lARig',base:function(){var x=fillsFor(L(),'dRig');return x.exp!=null?x.exp:0;},
+   live:function(v){var x=fillsFor(L(),'dRig');return x.prev?E(Tf('Last bore left %1 L · expected %2 L',fmt(x.pv),fmt(x.exp))):'';}},
+ dSup:{t:'Support truck diesel now',c:'#1E88E5',u:'L',dec:1,id:'lDSup',base:function(){var x=fillsFor(L(),'dSup');return x.exp!=null?x.exp:0;},
+   live:function(){var x=fillsFor(L(),'dSup');return x.prev?E(Tf('Last bore left %1 L · expected %2 L',fmt(x.pv),fmt(x.exp))):'';}},
+ oRig:{t:'Rig truck odometer',c:'#37474F',u:'km',dec:0,max:7,id:'lORig',live:function(v){return odoHint('oRig',v);}},
+ oSup:{t:'Support truck odometer',c:'#37474F',u:'km',dec:0,max:7,id:'lOSup',live:function(v){return odoHint('oSup',v);}},
+ depth:{t:'Drilling depth (ft)',c:COL.fin,u:'ft',dec:0,max:4,id:'lDepth',set:function(v){sv('lDepth',v>0?v:'');sv('lRods',v>0?Math.ceil(v/rodLen()-1e-9):'');},
+   live:function(v){return v>0?E(Tf('%1 rods (%2 ft rod) – worked out',Math.ceil(v/rodLen()-1e-9),fmt(rodLen())))+(lastDepths()?' · '+E(Tf('last bores %1 ft',lastDepths())):''):'';}},
+ tot:{t:'Total casing (ft)',c:'#6D4C41',u:'ft',dec:0,max:4,get:function(){return CS.tot||'';},set:function(v){CS.tot=v;if(CS.cu>v)CS.cu=v;csApply();},
+   live:function(v){return CS.cuOn&&CS.cu>0?E(Tf('Company = %1 − %2 = %3 ft',fmt(v),fmt(Math.min(CS.cu,v)),fmt(Math.max(0,v-CS.cu)))):'';}},
+ fail:{t:'Casing drilling (ft)',c:'#6D4C41',u:'ft',dec:0,max:4,get:function(){return CS.fail||'';},set:function(v){CS.fail=v;csApply();},live:function(){return E(T('Only the drilled feet – no pipes entered'));}},
+ cu:{t:'Customer casing (ft)',c:'#6D4C41',u:'ft',dec:0,max:4,get:function(){return CS.cu||'';},set:function(v){CS.cu=Math.min(v,CS.tot);CS.cuOn=true;csApply();},
+   live:function(v){var c=Math.min(v,CS.tot);return E(Tf('Company = %1 − %2 = %3 ft',fmt(CS.tot),fmt(c),fmt(Math.max(0,CS.tot-c))));}},
+ sup:{t:'Support casing',c:'#7B1FA2',u:'ft',dec:0,max:4,get:function(){return CS.sup||'';},set:function(v){CS.sup=v;csApply();},live:function(){return E(T('0 = not done'));}},
+ filt:{t:'Filter pipes',c:'#7B1FA2',u:'',dec:0,max:2,step:1,get:function(){return CS.filt||'';},set:function(v){CS.filt=Math.round(v);csApply();},live:function(){return E(T('number of pipes'));}},
+ dRig:{t:'Rig truck diesel left',c:'#E53935',u:'L',dec:1,id:'lDRig',base:function(){return num(gv('lARig'));},
+   live:function(v){var a=nn(gv('lARig'));return a!=null?E(Tf('on arrival %1 L',fmt(a)))+(v!==''&&v!=null?' · '+E(Tf('Used for drilling %1 L',fmt(r2(a-num(v))))):''):'';}},
+ dTank:{t:'Storage tank (compressor)',c:'#FB8C00',u:'L',dec:1,max:5,id:'lDTank',base:function(){var x=fillsFor(L(),'dTank');return x.exp!=null?x.exp:0;},
+   live:function(v){var x=fillsFor(L(),'dTank');return x.exp!=null?E(Tf('expected %1 L',fmt(x.exp)))+(v!==''&&v!=null?' · '+E(Tf('Used %1 L',fmt(r2(x.exp-num(v))))):''):'';}},
+ cm:{t:'Compressor hour meter now',c:'#6A1B9A',u:'',dec:2,max:7,id:'lCM',live:function(v){return meterHint(v);}},
+ chIn:{t:'Hours for this bore (first reading)',c:'#6A1B9A',u:'h',dec:2,max:4,id:'lCHIn',live:function(){return '';}}};
+function fget(k){var f=FD[k];if(f.get)return f.get();return gv(f.id);}
+function fset(k,v,raw){var f=FD[k];if(f.set)f.set(v,raw);else sv(f.id,v===''||v==null?'':v);BAD[k]=false;try{if(window.BLDRAFT)setTimeout(function(){try{window.BLDRAFT.save();}catch(e){}},50);}catch(e){}}
+function fshow(k){var f=FD[k];if(f.show)return f.show();var v=fget(k);if(v===''||v==null)return '–'+(f.u?' '+f.u:'');return fmt(num(v))+(f.u?' '+f.u:'');}
+function odoHint(f,v){var p=prevOdo(f);if(!p)return E(T('first reading'));var pv=num(p[f]);if(v===''||v==null||!(num(v)>0))return E(Tf('last %1',fmt(pv)));var d=r2(num(v)-pv);
+  return d<0?'<b class="b4red">'+E(T('Lower than the last reading'))+' ('+fmt(pv)+')</b>':E(Tf('+%1 km since last bore',fmt(d)));}
+function meterHint(v){var p=compPrev();if(!p)return '';var pv=num(p.cMeter);if(v===''||v==null||!(num(v)>0))return E(Tf('last %1',fmt(pv)));var h=r2(num(v)-pv);
+  if(h<0)return '<b class="b4red">'+E(T('Lower than the last bore – check it'))+' ('+fmt(pv)+')</b>';
+  if(h>24)return '<b class="b4red">'+E(Tf('This bore = %1 h',fmt(h)))+' – '+E(T('looks too high!'))+'</b><br><span class="b4red">'+E(Tf('Last bore %1. Did you mean about %2?',pv.toFixed(1),(pv+usualH()).toFixed(1)))+'</span>';
+  return '<b>'+E(Tf('This bore = %1 h',fmt(h)))+'</b> ('+E(Tf('last %1',pv.toFixed(1)))+')';}
+/* ---------- what each screen shows (full card + one-line summaries for the keypad view) ---------- */
+function crewNames(){return {dr:nameList('lDriller'),rd:nameList('lRDrv'),sd:nameList('lSDrv')};}
+function scrArr(){var c=crewNames(),it=[],wo=woInfo(),A=fillsFor(L(),'dRig'),Sx=fillsFor(L(),'dSup'),kr=km('oRig'),ks=km('oSup');
+  var hint=function(x){return x.prev?E(Tf('last bore %1 L',fmt(x.pv)))+(x.fill?' '+E(Tf('+ filled %1 L',fmt(x.fill))):''):'';};
+  it.push({lines:[{k:'arrT',l:T('Arrived at'),v:E(fshow('arrT'))}],html:line(T('Arrived at (auto)'),'<b class="b4pill" style="background:#6A1B9A">'+E(fshow('arrT'))+'</b>','#6A1B9A',{btn:'<button type="button" class="b4o" data-ty="arrT" style="--c:#6A1B9A">'+E(T('Change'))+'</button>'})});
+  it.push({lines:[{l:T('Drilling size'),v:E(T(DIA||'–'))}],html:line(T('Drilling size'),chips(diaList(),DIA,'data-dia','#7B1FA2',function(x){return x;}),'#7B1FA2',{bad:BAD.size,k:'size'})});
+  var crow=function(lab,names,cur,attr){return '<div class="b4cr"><span>'+E(lab)+'</span>'+(names.length?chips(names,cur,attr,'#1E88E5',function(x){return x;}):'<em>–</em>')+'</div>';};
+  it.push({lines:[{l:T('Drillers'),v:E(sel('lDriller').join(', ')||'–')},{l:T('Rig / support truck driver'),v:E((sel('lRDrv').join(', ')||'–')+' / '+(sel('lSDrv').join(', ')||'–'))}],
+    html:card(T('Crew (same as last bore)'),'#1E88E5',E(T('tap only if changed')),crow(T('Driller(s)'),c.dr,sel('lDriller'),'data-drl')+crow(T('Rig truck driver'),c.rd,sel('lRDrv'),'data-rdv')+crow(T('Support truck driver'),c.sd,sel('lSDrv'),'data-sdv'),{bad:BAD.crew,k:'crew'})});
+  it.push({lines:[{k:'aRig',l:T('Rig truck diesel now'),v:E(fshow('aRig'))},{k:'dSup',l:T('Support truck diesel now'),v:E(fshow('dSup'))}],
+    html:card(T('Diesel now (on arrival)'),'#E53935',E(T('litres')),'<div class="b4sl"><b style="color:#E53935">'+E(T('Rig truck'))+'</b><small>'+hint(A)+'</small></div>'+nbox('aRig',E(fshow('aRig')),'#E53935',{dim:gv('lARig')===''})
+      +'<div class="b4sl"><b style="color:#1E88E5">'+E(T('Support truck'))+'</b><small>'+hint(Sx)+'</small></div>'+nbox('dSup',E(fshow('dSup')),'#1E88E5',{dim:gv('lDSup')===''}))});
+  var ob=function(k,f,lab,kk){var v=gv(FD[k].id),d=kk.km!==''&&kk.km!=null&&v!==''?num(kk.km):null;return '<button type="button" class="b4od'+(BAD[k]?' bad':'')+'" data-ty="'+k+'"><small>'+E(lab)+'</small><b>'+(v===''?'–':fmt(num(v)))+'</b><i class="'+(d!=null&&d<0?'b4red':'')+'">'+(d!=null?(d<0?E(T('Lower than the last reading')):E(Tf('+%1 km since last bore',fmt(d)))):kk.prev?E(Tf('last %1',fmt(num(kk.prev[f])))):E(T('first reading')))+'</i></button>';};
+  it.push({lines:[{k:'oRig',l:T('Rig truck odometer'),v:E(gv('lORig')===''?'–':fmt(num(gv('lORig'))))},{k:'oSup',l:T('Support truck odometer'),v:E(gv('lOSup')===''?'–':fmt(num(gv('lOSup'))))}],
+    html:card(T('Odometer now (km)'),'#37474F',E(T('tap to type')),'<div class="b4o2">'+ob('oRig','oRig',T('Rig truck'),kr)+ob('oSup','oSup',T('Support truck'),ks)+'</div>')});
+  return it;}
+function scrD1(){var it=[],f=fin(),d=gv('lDepth'),rl=rodLen();
+  it.push({lines:[{k:'depth',l:T('Depth'),v:E(fshow('depth'))}],html:card(T('Drilling depth (ft)'),COL.fin,'',nbox('depth','<span class="b4bg">'+E(d===''?'–':fmt(num(d)))+'</span> ft',COL.fin,{dim:d===''})
+    +'<div class="b4q" style="--c:'+COL.fin+'"><button type="button" data-qk="depth" data-qv="20">+20</button><button type="button" data-qk="depth" data-qv="50">+50</button><button type="button" data-qk="depth" data-qv="100">+100</button><button type="button" class="cl" data-qk="depth" data-qv="clr">'+E(T('Clear'))+'</button></div>'
+    +(num(d)>0?'<div class="b4h2">'+E(Tf('%1 rods (%2 ft rod) – worked out',Math.ceil(num(d)/rl-1e-9),fmt(rl)))+'</div>':''),{bad:BAD.depth})});
+  it.push({lines:[{l:T('Drilling size'),v:E(T(DIA||'–'))}],html:'<div class="b4i">'+E(Tf('Drilling size: %1 (chosen on arrival)',T(DIA||'–')))+'</div>'});
+  it.push({lines:[{l:T('Bore result'),v:RES?'<b style="color:'+(f?COL.fail:COL.fin)+'">'+E(T(f?'FAIL':'PASS'))+'</b>':E(T('not chosen yet'))}],
+    html:card(T('Bore result'),'#FB8C00','','<div class="b4pf"><button type="button" data-res="Pass" class="ps'+(RES==='Pass'?' on':'')+'">'+(RES==='Pass'?'✓ ':'')+E(T('PASS'))+'</button><button type="button" data-res="Fail" class="fl'+(f?' on':'')+'">✗ '+E(T('FAIL'))+'</button></div>',{bad:BAD.res,k:'res'})});
+  if(f)it.push({lines:[{k:'fail',l:T('Casing drilling (ft)'),v:E(fshow('fail'))}],html:card(T('Casing drilling (ft)'),'#6D4C41',E(T('for the bill')),nbox('fail','<span class="b4bg">'+E(CS.fail?fmt(CS.fail):'0')+'</span> ft','#6D4C41',{dim:!CS.fail})+'<div class="b4h2" style="color:#6D4C41">'+E(T('Only the drilled feet – no pipes entered'))+'</div>')});
+  else{var cz=CDIA||'';
+    it.push({lines:[{k:'tot',l:T('Total casing'),v:E(fshow('tot')+' · '+[cz,T(mat()),T(lct())].filter(Boolean).join(' · '))}],
+      html:card(T('Total casing (ft)'),'#6D4C41','<button type="button" class="b4cz" data-cz="1">'+E(cz?T(cz):T('casing size'))+' ▾</button>',nbox('tot','<span class="b4bg">'+E(CS.tot?fmt(CS.tot):'–')+'</span> ft','#6D4C41',{dim:!CS.tot})
+        +'<div class="b4mt">'+chips(['PVC','Iron'],mat(),'data-mat','#6D4C41')+chips(['Normal','Special'],lct(),'data-cty','#BF360C')+'</div>',{bad:BAD.tot})});}
+  return it;}
+function scrD2(){var it=[],co=Math.max(0,CS.tot-(CS.cuOn?Math.min(CS.cu,CS.tot):0));
+  it.push({lines:[{l:T('Total casing'),v:E(fmt(CS.tot)+' ft')},{k:'cu',l:T('Customer casing (ft)'),v:E(CS.cuOn?fmt(CS.cu)+' ft':T('none'))}],
+    html:card(T('Any customer casing in it?'),'#6D4C41','',chips(['No','Yes'],CS.cuOn?'Yes':'No','data-cuon','#6D4C41',function(x){return T(x==='No'?'No – all company':'Yes – type ft');})
+     +(CS.cuOn?'<div class="b4gap"></div>'+nbox('cu','<span class="b4bg">'+E(CS.cu?fmt(CS.cu):'–')+'</span> ft','#6D4C41',{dim:!CS.cu,sm:1})+'<div class="b4h2">'+E(Tf('Company = %1 − %2 = %3 ft',fmt(CS.tot),fmt(Math.min(CS.cu,CS.tot)),fmt(co)))+'</div>':''),{bad:BAD.cu})});
+  it.push({lines:[{k:'sup',l:T('Support casing'),v:E(CS.sup?fmt(CS.sup)+' ft':'0')},{k:'filt',l:T('Filter pipes'),v:E(String(CS.filt||0))}],
+    html:card(T('Support casing / filter pipes'),'#7B1FA2',E(T('0 = not done')),'<div class="b4rw"><div class="lb"><b>'+E(T('Support casing'))+'</b><small>'+E(T('feet'))+' · '+E(T('tap to type'))+'</small></div>'+nbox('sup',E((CS.sup?fmt(CS.sup):'0')+' ft'),'#7B1FA2',{sm:1,dim:!CS.sup})+'</div>'
+     +'<div class="b4rw"><div class="lb"><b>'+E(T('Filter pipes'))+'</b><small>'+E(T('number of pipes'))+'</small></div>'+nbox('filt','<span class="b4bg2">'+(CS.filt||0)+'</span> <small class="b4u">'+E(T('pipes'))+'</small>','#7B1FA2',{sm:1,step:1,dim:!CS.filt})+'</div>',{bad:BAD.sup})});
+  if(!big8())it.push({lines:[{l:T('Casing bit'),v:E(T(CB))}],html:card(T('Casing bit (6.5 inch bore)'),'#455A64',E(T('same as last bore')),chips(['9 inch','10 inch'],CB,'data-cb','#455A64',function(x){return x;})+'<div class="b4h2">'+E(T('Both use the 9/10 hammer. Other feet go to the right hammer + bit by themselves.'))+'</div>')});
+  return it;}
+function scrLv(){var it=[],a=nn(gv('lARig')),dr=nn(gv('lDRig')),tk=fillsFor(L(),'dTank'),dt=nn(gv('lDTank')),cm=gv('lCM'),p=compPrev();
+  it.push({lines:[{k:'dRig',l:T('Rig truck diesel left'),v:E(fshow('dRig'))}],html:card(T('Rig truck diesel left'),'#E53935',a!=null?E(Tf('on arrival %1 L',fmt(a))):'',nbox('dRig',E(fshow('dRig')),'#E53935',{dim:dr==null})
+    +(a!=null&&dr!=null?'<div class="b4h2">'+E(Tf('Used for drilling %1 L',fmt(r2(a-dr))))+'</div>':''),{bad:BAD.dRig})});
+  it.push({lines:[{k:'dTank',l:T('Storage tank'),v:E(fshow('dTank'))}],html:card(T('Storage tank (compressor)'),'#FB8C00',tk.exp!=null?E(Tf('expected %1 L',fmt(tk.exp))):'',nbox('dTank',E(fshow('dTank')),'#FB8C00',{dim:dt==null})
+    +'<div class="b4h2">'+(tk.exp!=null&&dt!=null?E(Tf('Used %1 L',fmt(r2(tk.exp-dt))))+' · ':'')+E(T('support truck: taken on arrival'))+'</div>',{bad:BAD.dTank})});
+  var s=cm===''?(p?num(p.cMeter).toFixed(2):'0000.00'):num(cm).toFixed(2),pp=s.split('.'),ip=pp[0];while(ip.length<4)ip='0'+ip;
+  var dg='<button type="button" class="b4dl'+(cm===''?' dim':'')+'" data-ty="cm">'+ip.split('').map(function(x){return '<i>'+x+'</i>';}).join('')+'<em>.</em>'+(pp[1]||'00').split('').map(function(x){return '<i class="r">'+x+'</i>';}).join('')+'</button>';
+  var first=!p&&cm!=='';
+  it.push({lines:[{k:'cm',l:T('Compressor hour meter now'),v:E(cm===''?'–':num(cm).toFixed(2))}].concat(first?[{k:'chIn',l:T('Hours for this bore (first reading)'),v:E(gv('lCHIn')||'–')}]:[]),
+    html:card(T('Compressor hour meter now'),'#6A1B9A','',dg+'<div class="b4h2" style="color:#6A1B9A">'+(cm!==''?meterHint(cm):p?E(Tf('last %1',num(p.cMeter).toFixed(1))):'')+'</div>'
+     +(first?'<div class="b4rw"><div class="lb"><b>'+E(T('Hours for this bore (first reading)'))+'</b></div><button type="button" class="b4od sm'+(BAD.chIn?' bad':'')+'" data-ty="chIn"><b>'+E(gv('lCHIn')||'–')+'</b></button></div>':'')
+     +'<div class="b4h3">'+E(T('tap a digit to change it'))+'</div>',{bad:BAD.cm})});
+  return it;}
+function bitsTxt(){var l=L();if(!window.HB42)return '';var F2=window.HB42.feet({dia:l.dia,depth:l.depth,cas:l.cas,cbs:l.cbs}),o=[];
+  if(F2.H65)o.push('6.5: '+fmt(F2.H65)+' ft');if(F2.H75)o.push('7.5: '+fmt(F2.H75)+' ft');if(F2.H910)o.push((F2.B10?'9/10 (10)':'9/10 (9)')+': '+fmt(F2.H910)+' ft');if(F2.H11)o.push('11: '+fmt(F2.H11)+' ft');return o.join(' – ');}
+function scrRev(){var l=L(),k1=km('oRig'),k2=km('oSup'),cp=compPrev(),h=l.cHrs,rows=[];
+  var r=function(lab,val,go,col){rows.push('<button type="button" class="b4rr" data-go="'+go+'"><span>'+E(lab)+'</span><b'+(col?' style="color:'+col+'"':'')+'>'+E(val||'–')+'</b><i>›</i></button>');};
+  r(T('Customer'),[l.cust,l.vil].filter(Boolean).join(' – '),'cust');
+  r(T('Arrived / done'),[t12(EZT().arr),t12(l.time)].filter(Boolean).join(' – '),'arr');
+  r(T('Odometer'),[hasV(l.oRig)?T('rig')+' '+fmt(num(l.oRig)):'',hasV(l.oSup)?T('sup')+' '+fmt(num(l.oSup)):''].filter(Boolean).join(' – '),'arr');
+  r(T('Crew'),[l.driller,[l.rDrv,l.sDrv].filter(Boolean).join(' / ')].filter(Boolean).join(' – '),'arr');
+  r(T('Depth'),[hasV(l.depth)?fmt(num(l.depth))+' ft':'',l.dia?T(l.dia):'',hasV(l.rods)?fmt(num(l.rods))+' rods':''].filter(Boolean).join(' – '),'d1');
+  r(T('Result'),l.res?T(l.res==='Fail'?'FAIL':'PASS'):'','d1',l.res==='Fail'?COL.fail:COL.fin);
+  if(l.res==='Fail')r(T('Casing drilling (ft)'),hasV(l.cas)?fmt(num(l.cas))+' ft':'0','d1');
+  else{r(T('Casing'),[num(l.casCo)>0?fmt(num(l.casCo))+' ft '+T('company'):'',num(l.casCu)>0?fmt(num(l.casCu))+' ft '+T('customer'):'',l.cdia?T(l.cdia):'',T(mat()),T(lct())].filter(Boolean).join(' – '),'d1');
+    r(T('Support / filter'),T('support')+' '+(l.sup==='Yes'?fmt(num(l.supFt)):0)+' ft – '+T('filter')+' '+(l.filt==='Yes'?fmt(num(l.filtPipes)):0)+' '+T('pipes'),'d2');}
+  r(T('Bits (auto)'),bitsTxt(),l.res==='Fail'||big8()?'d1':'d2');
+  r(T('Diesel'),[hasV(l.aRig)&&hasV(l.dRig)?T('rig')+' '+fmt(num(l.aRig))+'>'+fmt(num(l.dRig)):'',hasV(l.dSup)?T('sup')+' '+fmt(num(l.dSup)):'',hasV(l.dTank)?T('tank')+' '+fmt(num(l.dTank)):''].filter(Boolean).join(' – '),'lv');
+  r(T('Compressor'),hasV(l.cMeter)?(h!==''&&h!=null?fmt(num(h))+' '+T('h')+' ':'')+'('+num(l.cMeter).toFixed(1)+')':'','lv');
+  return [{lines:[],html:card(T('Check everything'),COL.rev,E(T('tap a row to change')),'<div class="b4rv">'+rows.join('')+'</div>')+(ERR?'<div class="b4err">'+ERR+'</div>':'')}];}
+/* customer screen: the same customer boxes of the form, moved here while it is open */
+var MV=[];
+function moveIn(host){MV=[];['lBillW',$('lCust')&&$('lCust').closest('.row')?'::row':null,$('lVil')&&$('lVil').closest('.f')?'::vil':null].forEach(function(k){if(!k)return;var n=k==='::row'?$('lCust').closest('.row'):k==='::vil'?$('lVil').closest('.f'):$(k);
+  if(!n)return;MV.push({n:n,p:n.parentNode,s:n.nextSibling});host.appendChild(n);});}
+function moveOut(){MV.forEach(function(m){try{m.p.insertBefore(m.n,m.s);}catch(e){}});MV=[];}
+/* ---------- drawing ---------- */
+var META={home:{b:'',c:COL.rev},arr:{b:'ARRIVED',c:COL.arr,r:'1 screen',st:1},d1:{b:'DRILLING DONE',c:COL.fin,st:2},d2:{b:'DRILLING DONE',c:COL.fin,r:'2 / 2',st:2},lv:{b:'LEAVING SITE',c:COL.lv,r:'1 screen',st:3},rev:{b:'CHECK & SAVE',c:COL.rev,r:'last',st:4},cust:{b:'Customer',c:COL.arr,st:0}};
+function items(){return SCR==='arr'?scrArr():SCR==='d1'?scrD1():SCR==='d2'?scrD2():SCR==='lv'?scrLv():SCR==='rev'?scrRev():[];}
+function head(){var l={};try{l=L();}catch(e){}var w=woInfo(),cust=[l.cust,l.vil].filter(Boolean).join(', ');
+  return '<div class="b4hd"><button type="button" class="b4bk" data-act="hback">‹</button><div class="tt"><b>'+E(T('Bore'))+' '+E(l.id||'–')+'</b><small>'+E([rigName(),cust].filter(Boolean).join(' · '))+'</small></div>'
+   +'<div class="b4lg">'+['en','te','ta'].map(function(x){return '<button type="button" data-lang="'+x+'" class="'+(LANG===x?'on':'')+'">'+(x==='en'?'EN':x)+'</button>';}).join('')+'</div></div>';}
+function banner(){var m=META[SCR];if(!m||!m.b||SCR==='cust')return '';var c=SCR==='d1'||SCR==='d2'?(fin()?COL.fail:COL.fin):m.c,r=SCR==='d1'?(fin()?'1 screen':'1 / 2'):m.r,v=moments();
+  var seg=function(i,lab,done){var cur=m.st===i,col=done||cur?(i===1?COL.arr:i===2?(fin()?COL.fail:COL.fin):COL.lv):'#CFD8DC';if(done&&!cur)col=COL.fin;if(m.st===4)col=COL.fin;
+    return '<div class="'+(cur?'cur':'')+'"><i style="background:'+col+'"></i><span style="color:'+(cur?c:done?COL.fin:'#90A4AE')+'">'+(done&&!cur?'✓ ':'')+E(T(lab))+'</span></div>';};
+  return '<div class="b4mm"><div class="b4bn" style="background:'+c+'"><b>'+E(T(m.b))+'</b><span>'+E(T(r)||r)+'</span></div><div class="b4pg">'+seg(1,'Arrived',v.arr)+seg(2,'Drilling done',v.fin)+seg(3,'Leaving site',v.end)+'</div></div>';}
+function home(){var l=L(),w=woInfo(),v=moments(),nx=!v.arr?0:!v.fin?1:!v.end?2:3,h='';
+  var cust=[l.cust,l.phone,l.vil].filter(Boolean);
+  h+='<button type="button" class="b4wo" data-go="cust"><b>'+(w?E(T('Work order'))+' '+E(w.id):E(T('Customer')))+'</b><span>'+(cust.length?E(cust.join(' · ')):'<u>'+E(T('Tap to add the customer'))+'</u>')+'</span><small>'+E([T(DIA||''),CDIA?T(CDIA)+' '+T('Casing').toLowerCase():'',w&&w.note?w.note:''].filter(Boolean).join(' · '))+'</small></button>';
+  var M=[['arr','Arrived',COL.arr,'time, size, crew, diesel, odometer',function(){return [t12(EZT().arr),T(DIA||''),hasV(l.aRig)?T('rig')+' '+fmt(num(l.aRig))+' L':'',hasV(l.dSup)?T('support')+' '+fmt(num(l.dSup))+' L':''].filter(Boolean).join(' · ');}],
+    ['d1','Drilling done',fin()?COL.fail:COL.fin,'depth, Pass/Fail, casing',function(){return [hasV(l.depth)?fmt(num(l.depth))+' ft':'',l.res?T(l.res==='Fail'?'FAIL':'PASS'):'',num(l.cas)>0?T('Casing')+' '+fmt(num(l.cas))+' ft':''].filter(Boolean).join(' · ');}],
+    ['lv','Leaving site',COL.lv,'diesel left, hour meter, save',function(){return [hasV(l.dRig)?T('rig')+' '+fmt(num(l.dRig))+' L':'',hasV(l.dTank)?T('tank')+' '+fmt(num(l.dTank))+' L':'',hasV(l.cMeter)?num(l.cMeter).toFixed(1):''].filter(Boolean).join(' · ');}]];
+  M.forEach(function(m,i){var done=i===0?v.arr:i===1?v.fin:v.end,cur=i===nx,c=done||cur?m[2]:'#B0BEC5';
+    h+='<div class="b4mo'+(cur?' cur':'')+(done?' done':'')+(!done&&!cur?' wait':'')+'" style="--c:'+m[2]+'" data-mo="'+m[0]+'"><span class="dot" style="background:'+c+'">'+(done?'✓':(i+1))+'</span><div class="bd"><b style="color:'+c+'">'+E(T(m[1]))+'</b>'
+      +'<small>'+E(done?m[4]():T(m[3]))+'</small>'+(cur?'<button type="button" class="b4now" data-mo="'+m[0]+'" style="background:'+m[2]+'">'+E(T('TAP NOW'))+'</button>':'')+'</div></div>';});
+  if(adm())h+='<button type="button" class="b4ex" data-act="expert">📜 '+E(T('Expert view (admin)'))+'</button>';
+  return h;}
+function foot(){var v=moments(),ed=!!EDIT;
+  if(SCR==='home')return '<button type="button" class="b4go wide'+(v.end?'':' off')+'" data-act="tosave" style="background:'+(v.end?COL.rev:'#9EAFA9')+'">'+E(v.end?T(ed?'Update bore':'Save bore'):T('Save bore (after step 3)'))+'</button>';
+  var c=META[SCR].c,lab='',act='next';
+  if(SCR==='arr')lab='DONE – Arrived';else if(SCR==='d1'){lab=fin()?'DONE – Drilling':'NEXT';c=fin()?COL.fail:COL.fin;}else if(SCR==='d2'){lab='DONE – Drilling';c=COL.fin;}else if(SCR==='lv')lab='REVIEW & SAVE';else if(SCR==='rev'){lab=ed?'Update bore':'SAVE BORE';act='save';}else if(SCR==='cust')lab='DONE';
+  return '<button type="button" class="b4bkb" data-act="back">‹ '+E(T('Back'))+'</button><button type="button" class="b4go" data-act="'+act+'" style="background:'+c+'">'+E(T(lab))+(lab==='NEXT'?' ›':'')+'</button>';}
+function keypad(){var f=FD[TY.k],c=f.c,keys=[['1','2','3','B'],['4','5','6','C'],['7','8','9',f.dec?'.':''],['X','0','OK']];
+  return '<div class="b4kp" style="--c:'+c+'">'+keys.map(function(r){return r.map(function(k){if(k==='')return '<span></span>';var cl=k==='B'||k==='C'?'g':k==='X'?'x':k==='OK'?'ok':'';
+    return '<button type="button" data-pk="'+k+'" class="'+cl+'">'+(k==='B'?'⌫':k==='X'?E(T('Cancel')):k==='OK'?E(T('OK')):k)+'</button>';}).join('');}).join('')+'</div>';}
+function liveCard(){var f=FD[TY.k],raw=TY.v,v=raw===''||raw==='.'?'':(f.raw?raw:num(raw)),shown=raw===''?'':f.raw?raw:(function(){var p=raw.split('.'),w=p[0]||'0';try{w=Number(w).toLocaleString('en-IN');}catch(e){}return w+(p.length>1?'.'+p[1]:'');})();
+  var lv='';try{lv=f.live?f.live(v,raw):'';}catch(e){}
+  return '<div class="b4lv" style="--c:'+f.c+'"><div class="t"><b>'+E(T(f.t))+'</b><span>'+E(T('typing…'))+'</span></div><div class="v">'+E(shown)+'<i></i>'+(f.u?' <small>'+E(f.u)+'</small>':'')+'</div>'+(lv?'<div class="h">'+lv+'</div>':'')+'</div>';}
+function draw(){if(!ON)return;var it=items(),main='';
+  if(SCR==='home')main=home();
+  else if(SCR==='cust')main='<div class="b4cu" id="b4cu"></div>';
+  else if(TY){it.forEach(function(x){(x.lines||[]).forEach(function(ln){if(ln.k===TY.k)main+=liveCard();else main+='<div class="b4sm"><span>'+E(ln.l)+'</span><b>'+ln.v+'</b></div>';});});
+    if(main.indexOf('b4lv')<0)main+=liveCard();}
+  else it.forEach(function(x){main+=x.html;});
+  BOX.className=(LANG!=='en'?'tl ':'')+(TY?'ty':'');
+  BOX.innerHTML=head()+banner()+'<div class="b4main" id="b4main">'+main+'</div>'+(TY?keypad():'<div class="b4ft">'+foot()+'</div>');
+  if(SCR==='cust'){var host=$('b4cu');if(host)moveIn(host);}}
+/* ---------- moments ---------- */
+function stamp(m){var v=EZV(),t=EZT();
+  if(m==='arr'&&!t.arr){t.arr=hmNow();try{if(!EDIT&&(GPS.lat===''||GPS.lat==null)){clearTimeout(GPSRETRY);GPSERR='';getGps();}}catch(e){}}
+  if(m==='d1'&&!v.fin&&!EDIT){sv('lTime',hmNow());}}
+function open(s){if(SCR==='cust'&&s!=='cust')moveOut();TY=null;BAD={};ERR='';
+  if(s==='arr'){prefill();if(!DIA){var w=woInfo();if(w&&w.size&&diaList().indexOf(w.size)>=0){DIA=w.size;try{drawDia();}catch(e){}casSizeAuto();}}}
+  if(s==='d1'||s==='d2')csLoad();
+  SCR=s;draw();}
+function prefill(){['aRig','dSup'].forEach(function(k){if(gv(FD[k].id)===''){var x=fillsFor(L(),k==='aRig'?'dRig':'dSup');if(x.exp!=null)sv(FD[k].id,x.exp);}});}
+function saveDraft(){try{if(window.BLDRAFT)window.BLDRAFT.save();}catch(e){}
+  try{var k='mb_bl_draft|'+rigName(),d=JSON.parse(localStorage.getItem(k)||'null');if(d&&d.l){var M=window.BLEZ.M||[],v=EZV(),st=null;M.forEach(function(m,i){if(v[m.k])st=i;});d.step=st;localStorage.setItem(k,JSON.stringify(d));}}catch(e){}}
+function tellOffice(){try{if(window.BLONG){window.BLONG.tick();setTimeout(function(){try{window.BLONG.flush();}catch(e){}},300);}}catch(e){}}
+function done(m){var v=EZV();if(m==='arr')v.arr=1;if(m==='fin'){v.fin=1;v.cas=1;v.hb=1;}if(m==='end'){v.dsl=1;v.end=1;}saveDraft();tellOffice();}
+/* ---------- checks for each DONE button ---------- */
+function check(s){BAD={};var l=L();
+  if(s==='arr'){if(!sel('lDriller').length)BAD.crew=1;if(!DIA)BAD.size=1;if(gv('lARig')==='')BAD.aRig=1;
+    var pS=prevLvl(l,'dSup');if(pS&&gv('lDSup')==='')BAD.dSup=1;
+    ['oRig','oSup'].forEach(function(f){var p=prevOdo(f),v=gv(FD[f].id);if(p&&v==='')BAD[f]=1;if(p&&v!==''&&num(v)<num(p[f]))BAD[f]=1;});}
+  if(s==='d1'){if(!(num(gv('lDepth'))>0))BAD.depth=1;if(!RES)BAD.res=1;
+    if(RES==='Pass'){if(!(CS.tot>0))BAD.tot=1;if(CS.tot>0&&num(gv('lDepth'))>0&&CS.tot>num(gv('lDepth')))BAD.tot=1;}
+    if(RES==='Fail'&&CS.fail>0&&num(gv('lDepth'))>0&&CS.fail>num(gv('lDepth')))BAD.fail=1;}
+  if(s==='d2'){if(CS.cuOn&&!(CS.cu>0))BAD.cu=1;if(CS.sup>CS.tot&&CS.sup>0)BAD.sup=1;}
+  if(s==='lv'){if(gv('lDRig')==='')BAD.dRig=1;if(gv('lDTank')==='')BAD.dTank=1;var p=compPrev(),cm=gv('lCM');
+    if(!(num(cm)>0))BAD.cm=1;else if(p&&num(cm)<num(p.cMeter))BAD.cm=1;else if(!p&&!(num(gv('lCHIn'))>0))BAD.chIn=1;}
+  return Object.keys(BAD).length;}
+function next(){if(SCR==='cust'){moveOut();SCR='home';return draw();}
+  if(check(SCR)){draw();try{toast('⚠ '+T('Fill the red box'));}catch(e){}return;}
+  var all=moments().end;
+  if(SCR==='arr'){var first=!EZV().arr;done('arr');if(first&&!EDIT){var on=navigator.onLine!==false&&S.mailUrl&&S.mailKey;toast((on?'✓ '+T('Arrived saved – sent to the office'):'💾 '+T('Arrived saved – will be sent to the office when online')));}SCR=all?'rev':'home';return draw();}
+  if(SCR==='d1'){csApply();if(fin()){done('fin');SCR=all?'rev':'home';return draw();}csLoad();SCR='d2';return draw();}
+  if(SCR==='d2'){csApply();done('fin');SCR=all?'rev':'home';return draw();}
+  if(SCR==='lv'){done('end');SCR='rev';return draw();}}
+function back(){if(TY){TY=null;return draw();}if(SCR==='cust'){moveOut();SCR='home';return draw();}
+  if(SCR==='d2'){SCR='d1';return draw();}if(SCR==='rev'){SCR='lv';return draw();}if(SCR==='home'){try{$('bwBack').click();}catch(e){}return;}SCR='home';draw();}
+function doSave(){ERR='';csApply();try{$('lErr').textContent='';}catch(e){}var id=normId(gv('lBore'));
+  try{$('lSave').click();}catch(e){}
+  setTimeout(function(){if(!ON)return;var er=$('lErr'),t=er?er.innerHTML:'';if(t){ERR=t;SCR='rev';draw();}},120);}
+/* ---------- clicks ---------- */
+function step(k,d){var f=FD[k],cur=fget(k),base=cur===''||cur==null?(f.base?f.base():0):num(cur),x=Math.max(0,r2(base+d));fset(k,x);draw();}
+BOX.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button,[data-go],[data-mo]');if(!b)return;var a;
+  if((a=b.getAttribute('data-pk'))){var f=FD[TY.k];if(a==='OK'){var raw=TY.v,k=TY.k;TY=null;if(raw!==''||k!=='arrT'){fset(k,raw===''||raw==='.'?'':(f.raw?0:num(raw)),raw);}closePad();return draw();}
+    if(a==='X'){TY=null;closePad();return draw();}if(a==='C'){TY.v='';TY.fr=false;}else if(a==='B'){TY.v=TY.fr?'':TY.v.slice(0,-1);TY.fr=false;}
+    else{if(TY.fr){TY.v='';TY.fr=false;}if(a==='.'){if(!f.dec||TY.v.indexOf('.')>=0)return;TY.v=(TY.v===''?'0':TY.v)+'.';}else{var i=TY.v.indexOf('.');if(i>=0&&TY.v.length-i-1>=(f.dec||0))return;if(TY.v.replace('.','').length>=(f.max||5))return;TY.v=(TY.v==='0'?'':TY.v)+a;}}
+    var m=$('b4main');if(m){var lv=m.querySelector('.b4lv');if(lv)lv.outerHTML=liveCard();}return;}
+  if((a=b.getAttribute('data-ty'))){var cv=fget(a),ff=FD[a];TY={k:a,v:cv===''||cv==null?'':(ff.raw?String(cv).replace(/\D/g,''):String(ff.dec?r2(num(cv)):Math.round(num(cv)))),fr:true};openPad();return draw();}
+  if((a=b.getAttribute('data-st'))){return step(a,+b.getAttribute('data-d'));}
+  if((a=b.getAttribute('data-qk'))){var q=b.getAttribute('data-qv');if(q==='clr')fset(a,'');else step(a,+q);return draw();}
+  if((a=b.getAttribute('data-lang'))){setLang(a);return;}
+  if((a=b.getAttribute('data-dia'))){DIA=a;try{drawDia();}catch(x){}casSizeAuto();BAD.size=false;try{calc();}catch(x){}saveDraft();return draw();}
+  if((a=b.getAttribute('data-drl'))){var s=sel('lDriller'),i2=s.indexOf(a);if(i2>=0)s.splice(i2,1);else s.push(a);sv('lDriller',s.join(', '));BAD.crew=false;try{drawChips();}catch(x){}saveDraft();return draw();}
+  if((a=b.getAttribute('data-rdv'))){sv('lRDrv',gv('lRDrv')===a?'':a);try{drawChips();}catch(x){}saveDraft();return draw();}
+  if((a=b.getAttribute('data-sdv'))){sv('lSDrv',gv('lSDrv')===a?'':a);try{drawChips();}catch(x){}saveDraft();return draw();}
+  if((a=b.getAttribute('data-res'))){var rb=document.querySelector('#lRes button[data-v="'+a+'"]');if(rb)rb.click();else{RES=a;try{drawRes();calc();}catch(x){}}BAD.res=false;csApply();saveDraft();return draw();}
+  if((a=b.getAttribute('data-mat'))){mat(a);try{calc();}catch(x){}saveDraft();return draw();}
+  if((a=b.getAttribute('data-cty'))){setType(a);saveDraft();return draw();}
+  if(b.hasAttribute('data-cz')){var zs=[];try{zs=sizes().slice();}catch(x){zs=['7 inch','10 inch'];}if(CDIA&&zs.indexOf(CDIA)<0)zs.push(CDIA);var zi=zs.indexOf(CDIA);CDIA=zs[(zi+1)%zs.length];try{drawDia();calc();}catch(x){}saveDraft();return draw();}
+  if((a=b.getAttribute('data-cuon'))){CS.cuOn=a==='Yes';if(!CS.cuOn)CS.cu=0;BAD.cu=false;csApply();saveDraft();return draw();}
+  if((a=b.getAttribute('data-cb'))){CB=a;BS.C=a;try{calc();}catch(x){}saveDraft();return draw();}
+  if((a=b.getAttribute('data-mo'))){var m2=a;if(m2==='arr'){stamp('arr');open('arr');}else if(m2==='d1'){if(!EZV().arr){toast('⚠ '+T('ARRIVED'));return;}stamp('d1');open('d1');}else{if(!EZV().fin){toast('⚠ '+T('DRILLING DONE'));return;}open('lv');}return;}
+  if((a=b.getAttribute('data-go'))){open(a==='d2'&&fin()?'d1':a);return;}
+  if((a=b.getAttribute('data-act'))){if(a==='next')return next();if(a==='back')return back();if(a==='hback'){if(TY){TY=null;closePad();return draw();}if(SCR==='home')return back();if(SCR==='cust')moveOut();SCR='home';return draw();}
+    if(a==='tosave'){if(!moments().end){toast('⚠ '+T('LEAVING SITE'));return;}return open('rev');}if(a==='save')return doSave();
+    if(a==='expert'){try{window.BLEZ.home();var x=$('ezExp');if(x)x.click();}catch(z){}return sync();}}});
+function setLang(x){var n=0;while(LANG!==x&&n<4){try{$('btnLang').click();}catch(e){break;}n++;}setTimeout(draw,80);}
+/* phone Back while typing = Cancel */
+var PH=false,IGN=0;function openPad(){try{if(!PH){history.pushState({b42pad:1},'');PH=true;}}catch(e){}}
+function closePad(){if(PH){PH=false;IGN=Date.now();try{history.back();}catch(e){}}}
+window.addEventListener('popstate',function(){if(IGN&&Date.now()-IGN<1500){IGN=0;return;}if(TY){PH=false;TY=null;draw();}});
+/* ---------- show / hide with the bore form ---------- */
+function want(){try{return VIEW==='entry'&&!F.classList.contains('hidden')&&F.classList.contains('ez');}catch(e){return false;}}
+function sync(){var w=want();if(w&&!ON){ON=true;SCR='home';TY=null;BAD={};ERR='';csLoad();}if(!w&&ON){if(SCR==='cust')moveOut();ON=false;TY=null;}
+  document.body.classList.toggle('b42on',ON);BOX.classList.toggle('hidden',!ON);if(ON)draw();else BOX.innerHTML='';}
+function forceEasy(){try{if(!adm()&&localStorage.getItem('mb_bl_ez')==='0')localStorage.setItem('mb_bl_ez','1');}catch(e){}}
+var sbJ=showBw;showBw=function(f){if(f)forceEasy();var x=sbJ.apply(this,arguments);setTimeout(sync,0);return x;};
+var goJ=go;go=function(){var x=goJ.apply(this,arguments);setTimeout(sync,0);return x;};
+try{new MutationObserver(function(){setTimeout(sync,0);}).observe(F,{attributes:true,attributeFilter:['class']});}catch(e){}
+/* new bores: no hammer / bit IDs any more; casing material, type and casing bit as on the last bore; size from the work order */
+var nlJ=newLog;newLog=function(){var x=nlJ.apply(this,arguments);try{['lDH','lDB','lCH','lCB','lSH','lSB'].forEach(function(id){setV(id,'');});BS={D:'',C:'',S:''};
+  var p=lastLog();CB=p&&/^\s*10/.test(String(p.cbs||''))?'10 inch':'9 inch';mat(p&&p.casMat||'PVC');setType(p&&p.ctype==='Special'?'Special':'Normal');
+  var w=woInfo();if(w&&w.size&&diaList().indexOf(w.size)>=0){DIA=w.size;drawDia();}casSizeAuto();if(!big8())BS.C=CB;CS={tot:0,cuOn:false,cu:0,sup:0,filt:0,fail:0};SCR='home';}catch(e){}return x;};
+var elJ=editLog;editLog=function(id){var x=elJ.apply(this,arguments);try{csLoad();SCR='home';}catch(e){}return x;};
+/* drilling bit size / casing bit size follow the bore size (only for bores with no hammer / bit IDs – old bores keep theirs) */
+var rfJ=readForm;readForm=function(){var l=rfJ.apply(this,arguments);try{if(l&&!l.dh&&!l.db&&!l.ch&&!l.cb&&l.dia){var b8=/^\s*8/.test(l.dia);l.dbs=b8?'7.5 inch':'6.5 inch';l.cbs=num(l.cas)>0?(b8?'11 inch':(CB||'9 inch')):'';}}catch(e){}return l;};
+try{$('btnLang').addEventListener('click',function(){setTimeout(function(){if(ON)draw();},70);});}catch(e){}
+document.addEventListener('keydown',function(e){if(!TY)return;var k=e.key;if(/^[0-9.]$/.test(k)||k==='Backspace'||k==='Enter'||k==='Escape'){var m={'Backspace':'B','Enter':'OK','Escape':'X'}[k]||k,b=BOX.querySelector('[data-pk="'+m+'"]');if(b){e.preventDefault();b.click();}}});
+var st=document.createElement('style');st.id='b42css';st.textContent=
+ 'body.b42on>header,body.b42on>nav,body.b42on>main,body.b42on #rigBar,body.b42on #mbBn{display:none!important}body.b42on{overflow:hidden}body.b42on .toast{z-index:400}'
++'#b42{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:#EEF1F0;color:#14201C;font-size:15px;line-height:1.25;-webkit-text-size-adjust:100%}#b42.hidden{display:none}'
++'#b42 button{font-family:inherit;cursor:pointer}'
++'.b4hd{flex:0 0 auto;display:flex;align-items:center;gap:8px;background:#1B4D42;color:#fff;padding:8px 10px;padding-top:calc(8px + env(safe-area-inset-top))}'
++'.b4bk{flex:0 0 40px;height:40px;border:2px solid #fff;border-radius:10px;background:none;color:#fff;font-size:28px;font-weight:900;line-height:1;padding:0 0 4px}'
++'.b4hd .tt{flex:1;min-width:0}.b4hd .tt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b4hd .tt small{display:block;font-size:12px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
++'.b4lg{flex:0 0 auto;display:flex;background:rgba(255,255,255,.16);border-radius:16px;padding:2px}.b4lg button{border:0;background:none;color:#fff;font-weight:800;font-size:13px;padding:6px 5px;border-radius:14px;min-width:28px}.b4lg button.on{background:#fff;color:#1B4D42}'
++'.b4mm{flex:0 0 auto;padding:8px 12px 0}.b4bn{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff;border-radius:12px;padding:9px 14px}.b4bn b{font-size:21px;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.b4bn span{font-size:13px;font-weight:800;white-space:nowrap}'
++'.b4pg{display:flex;gap:6px;margin-top:6px}.b4pg div{flex:1;min-width:0;text-align:center}.b4pg i{display:block;height:6px;border-radius:3px}.b4pg span{display:block;font-size:12px;font-weight:800;margin-top:2px;line-height:1.1;overflow-wrap:anywhere}'
++'.b4main{flex:1 1 auto;min-height:0;overflow-y:auto;padding:8px 12px 4px}'
++'.b4ft{flex:0 0 auto;display:flex;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -2px 8px rgba(0,0,0,.12)}'
++'.b4bkb{flex:0 0 31%;height:58px;border:3px solid #1565C0;border-radius:14px;background:#fff;color:#1565C0;font-size:19px;font-weight:900}'
++'.b4go{flex:1;min-width:0;height:58px;border:0;border-radius:14px;color:#fff;font-size:20px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 8px}.b4go.off{opacity:.85}'
++'.b4c{background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(0,0,0,.13);margin-bottom:8px;overflow:hidden}.b4c.bad{box-shadow:0 0 0 3px #D32F2F}'
++'.b4c>.t{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#fff;padding:7px 12px;font-size:15px;line-height:1.2}.b4c>.t b{min-width:0}.b4c>.t span{font-size:12px;font-weight:700;white-space:nowrap;flex:0 0 auto}.b4c>.b{padding:8px 10px}'
++'.b4l{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;border-inline-start:5px solid var(--c);padding:5px 8px 5px 10px;margin-bottom:8px;min-height:46px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.b4l.bad{box-shadow:0 0 0 3px #D32F2F}'
++'.b4l .lb{flex:1 1 auto;min-width:0;font-size:14px;color:#455A64;font-weight:700}.b4l .vl{flex:0 1 auto;min-width:0;font-weight:900}.b4pill{display:inline-block;color:#fff;border-radius:18px;padding:7px 14px;font-size:15px}'
++'.b4o{border:2px solid var(--c);background:#fff;color:var(--c);border-radius:18px;padding:6px 12px;font-weight:900;font-size:14px}'
++'.b4ch{display:flex;gap:6px;flex-wrap:wrap}.b4ch button{min-height:38px;padding:4px 12px;border:2px solid var(--c);border-radius:20px;background:#fff;color:var(--c);font-weight:900;font-size:15px;white-space:nowrap}.b4ch button.on{background:var(--c);color:#fff}'
++'.b4cr{display:flex;align-items:center;gap:8px;min-height:42px;padding:2px 0}.b4cr>span{flex:0 0 34%;font-size:13px;font-weight:800;color:#37474F;line-height:1.15}.b4cr .b4ch{flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.b4cr .b4ch::-webkit-scrollbar{display:none}.b4cr .b4ch button{min-height:36px;padding:3px 11px;font-size:14px}'
++'.b4sl{display:flex;justify-content:space-between;align-items:baseline;gap:6px;margin:2px 2px 3px}.b4sl b{font-size:14px}.b4sl small{font-size:12px;color:#546E7A;text-align:end}'
++'.b4n{display:flex;align-items:center;gap:6px;border:3px solid var(--c);border-radius:12px;padding:3px;margin-bottom:6px}.b4n.bad{border-color:#D32F2F;box-shadow:0 0 0 2px #FFCDD2}'
++'.b4n .m,.b4n .p{flex:0 0 62px;height:46px;border:0;border-radius:10px;color:#fff;font-weight:900;font-size:18px;padding:0}.b4n .m{background:#E53935}.b4n .p{background:#43A047}'
++'.b4n .v{flex:1;min-width:0;height:46px;border:0;background:none;color:#111;font-size:27px;font-weight:900;white-space:nowrap;overflow:hidden;padding:0}.b4n .v.dim{color:#9E9E9E}.b4n .v .b4bg{font-size:34px}'
++'.b4n.sm .m,.b4n.sm .p{flex-basis:46px;height:40px;font-size:15px}.b4n.sm .v{height:40px;font-size:21px}'
++'.b4q{display:flex;gap:6px}.b4q button{flex:1;min-width:0;height:42px;border:2px solid var(--c);border-radius:21px;background:#fff;color:var(--c);font-weight:900;font-size:16px}.b4q button.cl{border-color:#90A4AE;color:#607D8B}'
++'.b4h2{font-size:13px;font-weight:800;color:#00695C;margin-top:5px}.b4h3{font-size:11px;color:#78909C;margin-top:2px}.b4i{background:#F3E5F5;color:#6A1B9A;font-weight:800;font-size:14px;border-radius:10px;padding:10px 12px;margin-bottom:8px}'
++'.b4pf{display:flex;gap:10px}.b4pf button{flex:1;height:44px;border-radius:10px;font-size:18px;font-weight:900;background:#fff}.b4pf .ps{border:3px solid #2E7D32;color:#2E7D32}.b4pf .ps.on{background:#2E7D32;color:#fff}.b4pf .fl{border:3px solid #C62828;color:#C62828}.b4pf .fl.on{background:#C62828;color:#fff}'
++'.b4mt{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}.b4mt .b4ch button{min-height:34px;font-size:14px;padding:3px 12px}'
++'.b4cz{border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:12px;padding:3px 9px;font-weight:800;font-size:12px}'
++'.b4o2{display:flex;gap:10px}.b4od{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;border:2px solid #B0BEC5;border-radius:10px;background:#FFF8E1;padding:5px 4px;color:#111}.b4od.bad{border-color:#D32F2F;box-shadow:0 0 0 2px #FFCDD2}'
++'.b4od small{font-size:11px;font-weight:800;color:#455A64}.b4od b{font-size:22px;font-weight:900}.b4od i{font-style:normal;font-size:11px;font-weight:800;color:#2E7D32;text-align:center;line-height:1.1;max-width:100%;overflow-wrap:anywhere}.b4u{font-size:12px;font-weight:800}.b4od.sm{flex:0 0 40%;padding:4px}'
++'#b42.tl .b4od i{font-size:10px}#b42.tl .b4pg span{font-size:10px}.b4red{color:#C62828!important}.b4gap{height:8px}'
++'.b4rw{display:flex;align-items:center;gap:8px;margin-bottom:4px}.b4rw .lb{flex:0 0 36%;min-width:0}.b4rw .lb b{display:block;font-size:14px;color:#7B1FA2}.b4rw .lb small{display:block;font-size:11px;color:#78909C}.b4rw .b4n{flex:1;min-width:0;margin:0}'
++'.b4dl{display:flex;align-items:center;gap:5px;border:0;background:none;padding:2px 0}.b4dl i{font-style:normal;width:44px;height:58px;border-radius:8px;background:#212121;color:#fff;font-size:34px;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:monospace}.b4dl i.r{background:#C62828}.b4dl em{font-style:normal;font-size:30px;font-weight:900;color:#212121}.b4dl.dim i{opacity:.4}'
++'.b4rv{display:flex;flex-direction:column}.b4rr{display:flex;align-items:center;gap:8px;border:0;border-bottom:1px solid #E3E8E6;background:none;padding:0 2px;min-height:41px;text-align:start;color:#14201C}.b4rr:last-child{border-bottom:0}'
++'.b4rr span{flex:0 0 30%;font-size:13px;color:#546E7A;font-weight:700}.b4rr b{flex:1;min-width:0;font-size:13px;text-align:end;overflow-wrap:anywhere}.b4rr i{font-style:normal;color:#90A4AE;font-weight:900}'
++'.b4err{background:#FFEBEE;color:#B71C1C;border:2px solid #E53935;border-radius:10px;padding:8px 10px;font-size:13px;font-weight:800;margin-bottom:8px}'
++'.b4wo{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:start;border:2px solid #90CAF9;background:#E3F2FD;border-radius:12px;padding:10px 12px;margin-bottom:12px;color:#0D47A1}.b4wo b{font-size:16px}.b4wo span{font-size:14px;color:#1565C0;font-weight:700}.b4wo small{font-size:13px;color:#37474F}'
++'.b4mo{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:14px;padding:14px 12px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.1)}.b4mo.cur{border:3px solid var(--c)}.b4mo.wait{background:#E9EDEC;box-shadow:none}'
++'.b4mo .dot{flex:0 0 46px;height:46px;border-radius:50%;color:#fff;font-size:22px;font-weight:900;display:flex;align-items:center;justify-content:center}.b4mo .bd{flex:1;min-width:0}.b4mo .bd b{display:block;font-size:24px;font-weight:900}.b4mo .bd small{display:block;font-size:13px;color:#455A64;margin-top:3px;overflow-wrap:anywhere}'
++'.b4now{display:block;width:100%;height:46px;margin-top:10px;border:0;border-radius:10px;color:#fff;font-size:18px;font-weight:900}'
++'.b4ex{display:block;margin:4px auto 0;border:0;background:none;color:#546E7A;font-size:14px;font-weight:800;text-decoration:underline}'
++'.b4cu .f{margin-bottom:10px}.b4cu .row{display:block}.b4cu label{font-weight:800}.b4cu input,.b4cu select{font-size:18px;min-height:48px}'
++'.b4sm{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:0 12px;min-height:40px;margin-bottom:6px;box-shadow:0 1px 3px rgba(0,0,0,.08)}.b4sm span{font-size:13px;color:#546E7A;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.b4sm b{font-size:14px;text-align:end;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:62%}'
++'.b4lv{background:#fff;border:3px solid var(--c);border-radius:14px;padding:8px 12px;margin-bottom:6px}.b4lv .t{display:flex;justify-content:space-between;color:var(--c);font-size:15px}.b4lv .t span{font-size:12px;font-weight:700}'
++'.b4lv .v{text-align:center;font-size:46px;font-weight:900;color:#111;line-height:1.15;white-space:nowrap;overflow:hidden}.b4lv .v small{font-size:28px}.b4lv .v i{display:inline-block;width:3px;height:42px;background:var(--c);margin-inline-start:3px;vertical-align:-6px;animation:b4c 1s steps(1) infinite}@keyframes b4c{50%{opacity:0}}'
++'.b4lv .h{font-size:13px;color:#37474F;font-weight:700}'
++'.b4kp{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#263238;padding:12px 12px calc(12px + env(safe-area-inset-bottom))}.b4kp button{height:60px;border:0;border-radius:12px;background:#ECEFF1;color:#111;font-size:27px;font-weight:900}'
++'.b4kp button.g{background:#455A64;color:#fff}.b4kp button.x{background:#455A64;color:#fff;font-size:18px}.b4kp button.ok{grid-column:span 2;background:var(--c);color:#fff}'
++'#b42.ty .b4bn{padding:7px 14px}#b42.ty .b4bn b{font-size:18px}'
+/* shorter phones (status + navigation bars take part of the screen): everything a little tighter, still no scrolling */
++'@media (max-height:880px){.b4hd{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}.b4mm{padding-top:6px}.b4bn{padding:6px 14px}.b4bn b{font-size:19px}.b4pg{margin-top:4px}.b4main{padding-top:6px}'
++'.b4l{min-height:40px;margin-bottom:6px;padding-top:3px;padding-bottom:3px}.b4pill{padding:5px 12px}.b4o{padding:4px 10px}.b4ch button{min-height:34px}.b4c{margin-bottom:6px}.b4c>.t{padding:5px 12px}.b4c>.b{padding:5px 10px}'
++'.b4cr{min-height:36px;padding:1px 0}.b4cr .b4ch button{min-height:32px}.b4n .m,.b4n .p,.b4n .v{height:40px}.b4n{margin-bottom:4px}.b4sl{margin-bottom:2px}.b4od{padding:3px 4px}.b4od b{font-size:20px}'
++'.b4ft{padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}.b4bkb,.b4go{height:52px}.b4kp{gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}.b4kp button{height:52px}.b4sm{min-height:36px;margin-bottom:5px}.b4lv .v{font-size:40px}.b4lv .v i{height:36px}'
++'.b4mo{padding:10px 12px;margin-bottom:10px}.b4q button{height:38px}.b4pf button{height:40px}.b4dl i{height:52px}}'
++'#b42.tl .b4mo .bd b{font-size:20px}#b42.tl .b4bn b{font-size:17px}#b42.tl .b4go{font-size:17px}#b42.tl .b4bkb{font-size:16px}#b42.tl .b4c>.t{font-size:14px}#b42.tl .b4cr>span{font-size:12px}#b42.tl .b4l .lb{font-size:13px}#b42.tl .b4pg span{font-size:11px}#b42.tl .b4h2{font-size:12px}#b42.tl .b4rr span,#b42.tl .b4rr b{font-size:12px}#b42.tl .b4kp button.x{font-size:15px}';
+document.head.appendChild(st);
+window.BL42={sync:sync,open:open,draw:draw,scr:function(){return SCR;},on:function(){return ON;},CS:function(){return CS;},check:check,typing:function(){return TY;},items:items};
+forceEasy();setTimeout(sync,0);
+})();}catch(e){try{console.log('4.2 journey: '+e.message);}catch(x){}}
+
+/* ===== 4.2 (31-Dec-2026): TOOLS TAB = 9 FEET CLOCKS of this rig (view only): hammers 6.5, 7.5, 9/10, 11 and bits 6.5, 7.5, 9, 10, 11.
+   Each clock = bore feet since that item was loaded on this rig in MB Office -> Vendors ("Clock Item" column of the Hammers & Bits tab).
+   Bar turns orange at 80 %, red past the life (extra feet cost 0). Replaces the old ID list. Each bore also shows the feet it added. Inside try. ===== */
+try{(function(){
+if(!window.HB42||!$('tListV'))return;var H=window.HB42;
+var TEL={"Hammer":"హామర్","Bit":"బిట్","%1 ft left":"%1 అడుగులు మిగిలింది","PAST LIFE +%1 ft – extra feet cost ₹0":"జీవితం దాటింది +%1 అడుగులు – అదనపు అడుగులకు ఖర్చు ₹0",
+ "not loaded yet – load it in MB Office → Vendors":"ఇంకా లోడ్ చేయలేదు – MB Office → వెండర్స్‌లో లోడ్ చేయండి","green = OK · orange = 80% used · red = past life":"ఆకుపచ్చ = బాగుంది · నారింజ = 80% వాడారు · ఎరుపు = జీవితం దాటింది",
+ "Feet clocks – %1":"అడుగుల క్లాక్‌లు – %1","view only, clocks run by bore feet":"చూడటానికి మాత్రమే, బోర్ అడుగులతో క్లాక్ నడుస్తుంది","loaded %1":"లోడ్ %1","Hammers & bits (feet)":"హామర్లు & బిట్లు (అడుగులు)","no price":"ధర లేదు"};
+var TAM={"Hammer":"ஹேமர்","Bit":"பிட்","%1 ft left":"%1 அடி மீதம்","PAST LIFE +%1 ft – extra feet cost ₹0":"ஆயுள் கடந்தது +%1 அடி – கூடுதல் அடிக்கு செலவு ₹0",
+ "not loaded yet – load it in MB Office → Vendors":"இன்னும் ஏற்றவில்லை – MB Office → வெண்டர்களில் ஏற்றவும்","green = OK · orange = 80% used · red = past life":"பச்சை = சரி · ஆரஞ்சு = 80% பயன்பாடு · சிவப்பு = ஆயுள் கடந்தது",
+ "Feet clocks – %1":"அடி கடிகாரங்கள் – %1","view only, clocks run by bore feet":"பார்க்க மட்டும், போர் அடிகளால் கடிகாரம் ஓடும்","loaded %1":"ஏற்றியது %1","Hammers & bits (feet)":"ஹேமர்கள் & பிட்கள் (அடி)","no price":"விலை இல்லை"};
+try{Object.assign(TE,TEL);Object.assign(TAMIL,TAM);}catch(e){}
+window.TL42KEYS=Object.keys(TEL);
+function Tf(k){var s=T(k);for(var i=1;i<arguments.length;i++)s=s.split('%'+i).join(arguments[i]);return s;}
+/* the Clock Item column of the Hammers & Bits tab */
+try{var tfH=toolFromRow;toolFromRow=function(r){var t=tfH.apply(this,arguments);try{t.item=H.itemOf(r['Clock Item']);}catch(e){}return t;};}catch(e){}
+try{TCOLS.push('Clock Item');var trH=toolRows;toolRows=function(L){var r=trH.apply(this,arguments);for(var i=1;i<r.length;i++){var t=L[i-1]||{},b=H.BYK[t.item];r[i].push(b?b.tag:'');}return r;};}catch(e){}
+function rg(x){try{return window.BLRIG?(x?window.BLRIG.of(x):window.BLRIG.mine()):'';}catch(e){return '';}}
+function loads(){return (db.tools||[]).filter(function(t){return t.item&&t.act==='Loaded';}).map(function(t){return {id:t.id,rig:t.rig||'',item:t.item,date:t.date,time:t.time,amt:t.amt,life:t.life,ven:t.ven,bill:t.bill};});}
+function logs(){return ((db.__all?db.__all.logs:db.logs)||db.logs||[]).map(function(l){return {id:l.id,rig:rg(l),date:l.date,time:l.time,dia:l.dia,depth:l.depth,cas:l.cas,cbs:l.cbs};});}
+function clocks(r){return H.clocks(loads(),logs(),r||rg(),SH);}
+window.TL42={clocks:clocks,loads:loads,logs:logs};
+function card(c){var it=c.item,nm=it.sz+' in '+T(it.kind),p=c.cur;
+  if(!p)return '<div class="hbk off"><div class="r"><b>'+esc(nm)+'</b><span>– / '+fmt(c.life)+' ft</span></div><div class="bar"><i style="width:0"></i></div><small>'+esc(T('not loaded yet – load it in MB Office → Vendors'))+'</small></div>';
+  var pc=Math.min(100,p.pct),col=p.pct>=100?'#C62828':p.pct>=80?'#EF6C00':'#2E7D32';
+  return '<div class="hbk'+(p.pct>=100?' red':'')+'"><div class="r"><b>'+esc(nm)+'</b><span style="color:'+col+'">'+fmt(Math.round(p.run))+' / '+fmt(p.life)+' ft</span></div><div class="bar"><i style="width:'+pc.toFixed(1)+'%;background:'+col+'"></i></div>'
+   +(p.pct>=100?'<small class="pl">'+esc(Tf('PAST LIFE +%1 ft – extra feet cost ₹0',fmt(Math.round(p.past))))+'</small>'
+     :'<small>'+(p.rate>0?'₹'+fmt(r2(p.rate))+'/ft':esc(T('no price')))+' · '+esc(Tf('%1 ft left',fmt(Math.round(p.left))))+' · '+esc(Tf('loaded %1',dmy(p.load.date)))+'</small>')+'</div>';}
+function render(){var V=$('tListV');if(!V)return;V.classList.add('hb42');var box=$('hb42');if(!box){box=document.createElement('div');box.id='hb42';var hd=V.querySelector('.bwhead');V.insertBefore(box,hd?hd.nextSibling:V.firstChild);}
+  var C=clocks();box.innerHTML='<div class="hbh">'+esc(Tf('Feet clocks – %1',rg()))+' <small>'+esc(T('view only, clocks run by bore feet'))+'</small></div>'+C.map(card).join('')+'<div class="hbl">'+esc(T('green = OK · orange = 80% used · red = past life'))+'</div>';}
+try{var rtH=renderTools;renderTools=function(){var x;try{x=rtH.apply(this,arguments);}catch(e){}try{render();}catch(e){}return x;};}catch(e){}
+/* each bore: the feet it added to the clocks */
+function feetTxt(l){var F2=H.feet({dia:l.dia,depth:l.depth,cas:l.cas,cbs:l.cbs}),o=[];H.ITEMS.forEach(function(it){if(F2[it.k]&&it.kind==='Hammer'){var b=it.k==='H65'?'B65':it.k==='H75'?'B75':it.k==='H11'?'B11':(F2.B10?'B10':'B9');o.push(it.sz+' '+T('hammer')+' + '+H.BYK[b].sz+' '+T('bit')+' +'+fmt(F2[it.k])+' ft');}});return o.join(' · ');}
+try{var lkH=logKv;logKv=function(l){var k=lkH.apply(this,arguments);try{if(k&&k.hb&&!l.dh&&!l.db&&!l.ch&&!l.cb){var t=feetTxt(l);if(t)k.hb.push(['Hammers & bits (feet)',t]);}}catch(e){}return k;};}catch(e){}
+var st=document.createElement('style');st.textContent='#tListV.hb42>:not(.bwhead):not(#hb42){display:none!important}'
++'.hbh{font-weight:900;font-size:15px;margin:2px 2px 5px}.hbh small{display:inline;font-size:12px;color:var(--mu,#666);font-weight:700;margin-inline-start:6px}#tListV.hb42 .bwhead small{display:none}#tListV.hb42 .bwhead h2{margin:0}'
++'.hbk{background:var(--card,#fff);border:1px solid var(--bd,#dde);border-radius:10px;padding:4px 10px;margin-bottom:5px}.hbk.red{background:#FFEBEE;border:2px solid #C62828}.hbk.off{opacity:.7}'
++'.hbk .r{display:flex;justify-content:space-between;gap:8px;font-size:14px;line-height:1.25}.hbk .r span{font-weight:900;white-space:nowrap}.hbk .bar{height:7px;border-radius:4px;background:#DDE3E1;margin:3px 0 2px;overflow:hidden}.hbk .bar i{display:block;height:100%;border-radius:5px}'
++'.hbk small{display:block;font-size:11px;color:var(--mu,#666)}.hbk small.pl{color:#C62828;font-weight:900}.hbl{background:#E8F5E9;color:#2E7D32;font-weight:800;font-size:12px;border-radius:8px;padding:6px 10px;margin-top:4px}';
+document.head.appendChild(st);
+try{render();}catch(e){}
+})();}catch(e){try{console.log('4.2 tools: '+e.message);}catch(x){}}
 
 })();
 
